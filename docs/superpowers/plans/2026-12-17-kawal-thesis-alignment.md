@@ -279,13 +279,13 @@ Known defects that this plan must fix:
 - Test: `tests/test_thesis_evaluation_runner.py`
 
 **Steps:**
-- [ ] Remove `generate_standard_thesis_eval_samples` as the source of thesis results.
-- [ ] Load frozen threads and gold labels separately.
-- [ ] Execute every system on every thread with the same frozen manifest and config.
-- [ ] Emit per-case JSONL plus report JSON and regenerated Markdown and LaTeX tables.
-- [ ] Compute paired cluster bootstrap confidence intervals on the real predictions and report sample size, failures, and missing runs.
-- [ ] Mark old simulated results as superseded and remove them from thesis-facing documents.
-- [ ] Add a test that a report cannot be generated from hardcoded metric constants.
+- [x] Remove `generate_standard_thesis_eval_samples` as the source of thesis results.
+- [x] Load frozen threads and gold labels separately.
+- [x] Execute every system on every thread with the same frozen manifest and config.
+- [x] Emit per-case JSONL plus report JSON and regenerated Markdown and LaTeX tables.
+- [x] Compute paired cluster bootstrap confidence intervals on the real predictions and report sample size, failures, and missing runs.
+- [x] Mark old simulated results as superseded and remove them from thesis-facing documents.
+- [x] Add a test that a report cannot be generated from hardcoded metric constants.
 
 **Acceptance:** Running the CLI on a small fixture produces traceable per-case artifacts and regenerated tables; no mock tables remain.
 

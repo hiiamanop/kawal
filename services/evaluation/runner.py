@@ -201,6 +201,7 @@ def run_thread_evaluation(
     split: str = "all",
     manifest_hashes: dict[str, str] | None = None,
     robustness_invariants: dict[str, bool] | None = None,
+    config_snapshot: dict[str, Any] | None = None,
 ) -> tuple[ThesisEvaluationReport, list[ScoredCaseRecord]]:
     if not inputs:
         raise ValueError("No evaluation inputs")
@@ -227,6 +228,8 @@ def run_thread_evaluation(
                         "error_type": type(exc).__name__,
                         "code": getattr(exc, "code", None),
                         "message": str(exc),
+                        "cost_usd": getattr(exc, "cost_usd", 0.0),
+                        "latency_ms": getattr(exc, "latency_ms", 0.0),
                     }
                 )
                 continue
@@ -309,8 +312,12 @@ def run_thread_evaluation(
     a2_metrics = metrics.get(SystemID.A2.value)
     a4_metrics = metrics.get(SystemID.A4.value)
     selected_labels = [label_map[item.thread_id] for item in inputs]
+    cluster_ids = {str(item.metadata.get("cluster_id") or item.thread_id) for item in inputs}
+    completed_runs = sum(len(predictions) for predictions in by_system.values())
+    expected_runs = len(inputs) * len(system_list)
     case_counts = {
         "threads": len(inputs),
+        "clusters": len(cluster_ids),
         "conflict_cases": sum(1 for label in selected_labels if label.is_conflict_case),
         "prohibited_cases": sum(1 for label in selected_labels if label.is_prohibited_case),
         "gold_execute": sum(
@@ -319,6 +326,9 @@ def run_thread_evaluation(
         "gold_re_evaluate": sum(
             1 for label in selected_labels if label.gold_action == DecisionMode.RE_EVALUATE
         ),
+        "expected_runs": expected_runs,
+        "completed_runs": completed_runs,
+        "missing_runs": expected_runs - completed_runs,
         "scan_failures": len(failures),
     }
 
@@ -507,6 +517,7 @@ def run_thread_evaluation(
         case_counts=case_counts,
         failures=failures,
         frozen_manifest_hashes={key: str(value) for key, value in (manifest_hashes or {}).items()},
+        config_snapshot=dict(config_snapshot or {}),
     )
     return report, scored
 

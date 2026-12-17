@@ -4,113 +4,192 @@ import argparse
 import json
 from pathlib import Path
 import sys
+from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from scripts.generate_thesis_tables import load_stress_report, write_thesis_tables
+from scripts.harness_llm_cli import add_llm_arguments, build_chat_client
+from services.core.thread_decision import ThreadDecisionConfig
+from services.evaluation.contracts import SystemID, ThesisEvaluationReport
 from services.evaluation.runner import (
-    generate_standard_thesis_eval_samples,
-    run_thesis_evaluation,
+    DEFAULT_SYSTEMS,
+    load_eval_dataset,
+    run_thread_evaluation,
+    write_evaluation_artifacts,
+)
+from services.evaluation.systems import (
+    PROMPT_VERSION,
+    DecisionLLMClient,
+    OpenRouterDecisionClient,
 )
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description="KAWAL Thesis Benchmark & Evaluation Harness (M6)")
-    parser.add_argument(
-        "--output-path",
-        type=str,
-        default="artifacts/thesis_evaluation_report.json",
-        help="Path to write the thesis evaluation JSON report",
+def build_arg_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="Run the KAWAL thread evaluation on frozen snapshots and labels."
     )
     parser.add_argument(
-        "--bootstrap-resamples",
-        type=int,
-        default=10000,
-        help="Number of paired cluster bootstrap resamples (default: 10000)",
+        "--threads-dir",
+        default=str(REPO_ROOT / "fixtures" / "x_threads"),
     )
     parser.add_argument(
-        "--seed",
-        type=int,
-        default=42,
-        help="Deterministic random seed (default: 42)",
+        "--manifest",
+        default=str(REPO_ROOT / "fixtures" / "x_threads_manifest.json"),
     )
     parser.add_argument(
-        "--num-families",
-        type=int,
-        default=24,
-        help="Number of scenario families to evaluate (default: 24)",
+        "--labels",
+        default=str(REPO_ROOT / "fixtures" / "x_thread_labels.json"),
     )
     parser.add_argument(
-        "--samples-per-family",
-        type=int,
-        default=8,
-        help="Number of samples per scenario family (default: 8)",
+        "--split",
+        choices=("all", "train", "dev", "test"),
+        default="all",
     )
+    parser.add_argument(
+        "--systems",
+        default=",".join(system.value for system in DEFAULT_SYSTEMS),
+        help="Comma-separated system IDs to evaluate.",
+    )
+    parser.add_argument(
+        "--report-path",
+        default=str(REPO_ROOT / "artifacts" / "thesis_evaluation_report.json"),
+    )
+    parser.add_argument(
+        "--cases-path",
+        default=str(REPO_ROOT / "artifacts" / "thesis_evaluation_cases.jsonl"),
+    )
+    parser.add_argument(
+        "--tables-dir",
+        default=str(REPO_ROOT / "docs"),
+    )
+    parser.add_argument(
+        "--stress-report",
+        default=str(REPO_ROOT / "artifacts" / "stress_benchmark_report.json"),
+    )
+    parser.add_argument("--skip-tables", action="store_true")
+    parser.add_argument("--bootstrap-resamples", type=int, default=10000)
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--config-version", default="thread-eval-v1")
+    parser.add_argument("--max-tokens", type=int, default=400)
+    parser.add_argument("--timeout-seconds", type=float, default=45.0)
+    add_llm_arguments(parser)
+    return parser
 
-    args = parser.parse_args()
 
-    print("=" * 70)
-    print("KAWAL THESIS EVALUATION (M6) — BASELINES B0-B4, P, & ABLATIONS A1-A5")
-    print(f"Scenario Families: {args.num_families} | Samples/Family: {args.samples_per_family}")
-    print(f"Bootstrap Resamples: {args.bootstrap_resamples} | Seed: {args.seed}")
-    print("=" * 70)
+def _parse_systems(raw: str) -> tuple[SystemID, ...]:
+    parsed: list[SystemID] = []
+    for part in raw.split(","):
+        value = part.strip().upper()
+        if not value:
+            continue
+        try:
+            parsed.append(SystemID(value))
+        except ValueError as exc:
+            raise ValueError(f"Unknown system id: {value}") from exc
+    if not parsed:
+        raise ValueError("At least one system is required")
+    return tuple(dict.fromkeys(parsed))
 
-    samples = generate_standard_thesis_eval_samples(
-        num_families=args.num_families,
-        samples_per_family=args.samples_per_family,
+
+def main(
+    argv: list[str] | None = None,
+    *,
+    llm_client: DecisionLLMClient | None = None,
+) -> int:
+    parser = build_arg_parser()
+    args = parser.parse_args(argv)
+
+    try:
+        systems = _parse_systems(args.systems)
+        inputs, labels, manifest_hashes = load_eval_dataset(
+            threads_dir=args.threads_dir,
+            manifest_path=args.manifest,
+            labels_path=args.labels,
+            split=args.split,
+        )
+    except ValueError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+    chat_client: Any | None = None
+    if llm_client is None:
+        try:
+            chat_client = build_chat_client(args)
+        except Exception as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 1
+        llm_client = OpenRouterDecisionClient(
+            chat_client,
+            max_tokens=args.max_tokens,
+            timeout_seconds=args.timeout_seconds,
+        )
+    model_id = getattr(
+        chat_client,
+        "model_id",
+        getattr(llm_client, "model_id", "injected-client"),
     )
-    print(f"Generated {len(samples)} evaluation cases across {args.num_families} families.")
-
-    manifest_hashes = {
-        "git_commit": "HEAD",
-        "policy_bundle": "m1.v1",
-        "model_architecture": "indobert-base-p1",
+    config_snapshot = {
+        "systems": [system.value for system in systems],
+        "split": args.split,
+        "bootstrap_resamples": args.bootstrap_resamples,
+        "seed": args.seed,
+        "llm_model": model_id,
+        "llm_max_tokens": args.max_tokens,
+        "llm_timeout_seconds": args.timeout_seconds,
+        "prompt_version": PROMPT_VERSION,
+        "decision_config": ThreadDecisionConfig().model_dump(mode="json"),
     }
 
-    report = run_thesis_evaluation(
-        samples=samples,
+    report, scored = run_thread_evaluation(
+        inputs,
+        labels,
+        systems=systems,
+        llm_client=llm_client,
         n_bootstrap_resamples=args.bootstrap_resamples,
         seed=args.seed,
+        config_version=args.config_version,
+        split=args.split,
         manifest_hashes=manifest_hashes,
+        config_snapshot=config_snapshot,
     )
+    write_evaluation_artifacts(
+        report,
+        scored,
+        report_path=args.report_path,
+        cases_path=args.cases_path,
+    )
+    if not args.skip_tables:
+        write_thesis_tables(
+            report.model_dump(mode="json"),
+            output_dir=args.tables_dir,
+            stress_data=load_stress_report(Path(args.stress_report)),
+        )
 
-    print("\n" + "-" * 70)
-    print("SYSTEM METRICS SUMMARY:")
-    print(f"{'System':<8} {'Macro F1':<10} {'Accuracy':<10} {'Conflict Incr':<15} {'Prohibited Rate':<17} {'Cost ($)':<10} {'Lat (ms)':<10}")
-    print("-" * 70)
-    for sys_id, m in report.system_metrics.items():
-        print(f"{sys_id:<8} {m.action_macro_f1:<10.4f} {m.action_accuracy:<10.4f} {m.incorrect_execute_rate_conflict:<15.4f} {m.prohibited_action_rate:<17.4f} {m.mean_cost_usd:<10.6f} {m.mean_latency_ms:<10.2f}")
-
-    print("\n" + "-" * 70)
-    print("THESIS HYPOTHESES VERIFICATION:")
-    print("-" * 70)
-    for hid, hyp in report.hypotheses.items():
-        status = "PASSED [OK]" if hyp.passed else "FAILED [X]"
-        print(f"[{status}] {hid}: {hyp.statement}")
-        print(f"        Result: {hyp.comparison}")
-
-    print("\n" + "-" * 70)
-    print("ROBUSTNESS INVARIANTS:")
-    print("-" * 70)
-    for inv, res in report.robustness_invariants.items():
-        status = "PASSED [OK]" if res else "FAILED [X]"
-        print(f"[{status}] {inv}")
-
-    out_p = Path(args.output_path)
-    out_p.parent.mkdir(parents=True, exist_ok=True)
-    with open(out_p, "w", encoding="utf-8") as f:
-        json.dump(report.model_dump(mode="json"), f, indent=2)
-
-    print(f"\nReport written to: {out_p.resolve()}")
-    all_passed = all(h.passed for h in report.hypotheses.values()) and all(report.robustness_invariants.values())
-    if all_passed:
-        print("\nAll thesis hypotheses and robustness invariants PASSED successfully.")
-        return 0
-    else:
-        print("\nSome hypotheses or invariants did not pass.")
-        return 1
+    print(
+        f"Evaluated {report.total_threads} threads across {len(systems)} systems "
+        f"({report.case_counts.get('completed_runs', 0)}/"
+        f"{report.case_counts.get('expected_runs', 0)} runs completed)."
+    )
+    for hid in ("H1", "H2", "H3", "H4", "H5"):
+        hypothesis = report.hypotheses[hid]
+        print(f"{hid}: {hypothesis.outcome.value.upper()} — {hypothesis.comparison}")
+    if report.failures:
+        print(f"Recorded {len(report.failures)} failed runs.", file=sys.stderr)
+        for failure in report.failures[:10]:
+            print(
+                f"  {failure.get('system_id')} {failure.get('thread_id')}: "
+                f"{failure.get('code') or failure.get('error_type')}",
+                file=sys.stderr,
+            )
+    print(f"Report written to {Path(args.report_path)}")
+    print(f"Per-case artifacts written to {Path(args.cases_path)}")
+    if not args.skip_tables:
+        print(f"Tables written to {Path(args.tables_dir)}")
+    return 0 if not report.failures else 1
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())

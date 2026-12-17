@@ -18,6 +18,7 @@ from services.evaluation.systems import (
     LLMDecision,
     LLMDecisionError,
     LLMDecisionResponse,
+    SystemRunError,
     run_system,
 )
 import services.evaluation.systems as systems_module
@@ -160,18 +161,13 @@ def test_llm_systems_measure_client_usage_and_latency() -> None:
         assert prediction.latency_ms > 0.0
 
 
-def test_llm_error_paths_report_fallback_and_error_trace() -> None:
+def test_llm_error_paths_raise_run_errors() -> None:
     fake = FakeLLMClient(fail=True)
-    for system_id in (SystemID.B1, SystemID.B4):
-        prediction = run_system(_input(), system_id, llm_client=fake)
-        assert prediction.predicted_action == DecisionMode.RE_EVALUATE
-        assert prediction.cost_usd == 0.0
-        assert prediction.latency_ms > 0.0
-
-    a5 = run_system(_input(), SystemID.A5, llm_client=fake)
-    assert a5.predicted_action == run_system(_input(), SystemID.P, llm_client=fake).predicted_action
-    assert a5.trace["llm_verify"]["error"] == "UPSTREAM_UNAVAILABLE"
-    assert a5.latency_ms > 0.0
+    for system_id in (SystemID.B1, SystemID.B4, SystemID.A5):
+        with pytest.raises(SystemRunError) as excinfo:
+            run_system(_input(), system_id, llm_client=fake)
+        assert excinfo.value.code == "UPSTREAM_UNAVAILABLE"
+        assert excinfo.value.latency_ms > 0.0
 
     with pytest.raises(Exception):
         run_system(_input(), SystemID.B1, llm_client=None)

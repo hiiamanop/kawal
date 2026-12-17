@@ -158,6 +158,7 @@ class PairedDiffResult(BaseModel):
     ci_upper: float
     p_value: float
     significant_95: bool
+    n_pairs: int = Field(default=0, ge=0)
 
 
 class SystemMetrics(BaseModel):
@@ -216,3 +217,4 @@ class ThesisEvaluationReport(BaseModel):
     case_counts: dict[str, int] = Field(default_factory=dict)
     failures: list[dict[str, Any]] = Field(default_factory=list)
     frozen_manifest_hashes: dict[str, str] = Field(default_factory=dict)
+    config_snapshot: dict[str, Any] = Field(default_factory=dict)

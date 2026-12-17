@@ -38,7 +38,7 @@ Only this list is active. Historical completed work remains in git history.
 ## Phase 3 — Real evaluation
 
 - [x] P3.1 Replace simulated systems with real B0–B4, P, and A1–A5 runners <!-- priority=critical done=2026-12-17 -->
-- [ ] P3.2 Replace fake thesis tables with real evaluation runner and report artifacts <!-- priority=critical -->
+- [x] P3.2 Replace fake thesis tables with real evaluation runner and report artifacts <!-- priority=critical done=2026-12-17 -->
 - [ ] P3.3 Run pilot evaluation on 30 threads and review failures <!-- priority=high -->
 - [ ] P3.4 Expand to 120-thread frozen evaluation set and run final evaluation <!-- priority=high candidates=30-ready candidate_labels=reviewed -->
 

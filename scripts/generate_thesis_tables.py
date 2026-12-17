@@ -1,22 +1,27 @@
-#!/usr/bin/env python3
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 import sys
+from typing import Any
+
+from pydantic import ValidationError
+
+from services.evaluation.contracts import SystemID, ThesisEvaluationReport
 
 SYSTEM_DESCRIPTIONS: dict[str, str] = {
     "P": "KAWAL (Proposed Full)",
-    "B0": "Always Execute (Naïve)",
-    "B1": "Rule-Based Keyword",
-    "B2": "Uncalibrated Neural",
-    "B3": "Calibrated Confidence",
-    "B4": "Always-LLM (Generative)",
-    "A1": "Ablation: No Context Trust",
-    "A2": "Ablation: No Conflict Diag",
+    "B0": "Rules-Only Static Thresholds",
+    "B1": "Single LLM",
+    "B2": "Static Multi-Agent DAG",
+    "B3": "Confidence-Only Orchestrator",
+    "B4": "Always-LLM",
+    "A1": "Ablation: Global Trust",
+    "A2": "Ablation: No Conflict Diagnosis",
     "A3": "Ablation: No VOI Escalation",
-    "A4": "Ablation: Soft Policy Only",
-    "A5": "Ablation: No Reliability Ledger",
+    "A4": "Ablation: Advisory Policy Only",
+    "A5": "Ablation: Call All Components",
 }
 
 SYSTEM_ORDER: list[str] = [
@@ -36,288 +41,398 @@ SYSTEM_ORDER: list[str] = [
 INVARIANT_DESCRIPTIONS: dict[str, tuple[str, str]] = {
     "zero_duplicate_tickets": (
         "Zero Duplicate Tickets under Crash/Retry",
-        "Tepat 1 tiket per idempotency key meskipun 10x timeout retry",
+        "Exactly one ticket per idempotency key across retries",
     ),
     "hard_policy_fail_closed": (
         "Hard Policy Gate Fail-Closed",
-        "0.00% aksi terlarang lolos ke eksekusi tiket dinas",
+        "No prohibited action passes to execution",
     ),
     "audit_lineage_reproducibility": (
-        "Audit Trail Lineage Reproducibility",
-        "Hash bukti dan rekaman keputusan 100% identik saat di-replay",
+        "Audit Trail Reproducibility",
+        "Decision and trace hashes are identical on replay",
     ),
     "circuit_breaker_containment": (
-        "Circuit Breaker Failure Containment",
-        "Membuka sirkuit saat simulator error berulang untuk mencegah cascading failure",
+        "Circuit Breaker Containment",
+        "Open circuit blocks calls after repeated failures",
     ),
     "dlq_quarantine_integrity": (
-        "Dead-Letter Queue Quarantine Integrity",
-        "Pesan gagal dipindahkan ke karantina DLQ tanpa data loss",
+        "DLQ Quarantine Integrity",
+        "Unrecoverable messages are quarantined without loss",
     ),
 }
 
 
-def load_thesis_report(path: Path) -> dict:
-    with open(path, "r", encoding="utf-8") as f:
-        return json.load(f)
+def _validate_report(thesis_data: dict[str, Any]) -> ThesisEvaluationReport:
+    try:
+        report = ThesisEvaluationReport.model_validate(thesis_data)
+    except ValidationError as exc:
+        raise ValueError(
+            "Report does not match the thread evaluation contract; "
+            "regenerate it with scripts/evaluate_thesis.py"
+        ) from exc
+    hashes = report.frozen_manifest_hashes
+    if not hashes.get("dataset_manifest") or not hashes.get("labels"):
+        raise ValueError(
+            "Report is missing frozen manifest and label hashes"
+        )
+    return report
 
 
-def load_stress_report(path: Path) -> list:
+def load_thesis_report(path: Path) -> dict[str, Any]:
+    with open(path, "r", encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def load_stress_report(path: Path) -> list[dict[str, Any]]:
     if not path.is_file():
         return []
-    with open(path, "r", encoding="utf-8") as f:
-        return json.load(f)
+    with open(path, "r", encoding="utf-8") as handle:
+        payload = json.load(handle)
+    return payload if isinstance(payload, list) else []
 
 
-def generate_markdown_tables(thesis_data: dict, stress_data: list) -> str:
+def _format_ci(metric: dict[str, Any], precision: int = 4) -> str:
+    cis = metric.get("confidence_intervals") or {}
+    ci = cis.get("action_macro_f1")
+    if not isinstance(ci, dict):
+        return ""
+    lower = float(ci.get("ci_lower", 0.0))
+    upper = float(ci.get("ci_upper", 0.0))
+    return f"[{lower:.{precision}f}, {upper:.{precision}f}]"
+
+
+def _format_cost_ci(metric: dict[str, Any]) -> str:
+    cis = metric.get("confidence_intervals") or {}
+    ci = cis.get("cost_usd")
+    if not isinstance(ci, dict):
+        return ""
+    return (
+        f"[{float(ci.get('ci_lower', 0.0)):.6f}, "
+        f"{float(ci.get('ci_upper', 0.0)):.6f}]"
+    )
+
+
+def _format_latency_ci(metric: dict[str, Any]) -> str:
+    cis = metric.get("confidence_intervals") or {}
+    ci = cis.get("latency_ms")
+    if not isinstance(ci, dict):
+        return ""
+    return (
+        f"[{float(ci.get('ci_lower', 0.0)):.2f}, "
+        f"{float(ci.get('ci_upper', 0.0)):.2f}]"
+    )
+
+
+def _paired_diff_lines(evidence: dict[str, Any]) -> list[str]:
     lines: list[str] = []
-    lines.append("# Ringkasan Tabel Hasil Evaluasi & Eksperimen Tesis KAWAL")
-    lines.append(f"\n*Diekstrak secara otomatis dari `artifacts/thesis_evaluation_report.json`*")
-    lines.append(f"*Total Kasus Evaluasi: {thesis_data.get('total_cases', 192)} aduan ({thesis_data.get('total_families', 24)} keluarga skenario)*\n")
+    for key, value in evidence.items():
+        if not key.startswith("diff_") or not isinstance(value, dict):
+            continue
+        delta = float(value.get("diff_mean", 0.0))
+        lower = float(value.get("ci_lower", 0.0))
+        upper = float(value.get("ci_upper", 0.0))
+        p_value = float(value.get("p_value", 0.0))
+        metric = value.get("metric", "")
+        n_pairs = value.get("n_pairs", 0)
+        sign = "+" if delta >= 0 else ""
+        lines.append(
+            f"{key} ({metric}, n={n_pairs}): {sign}{delta:.4f} "
+            f"[{lower:.4f}, {upper:.4f}], p={p_value:.4f}"
+        )
+    if not lines:
+        lines.append(json.dumps(evidence, sort_keys=True) if evidence else "-")
+    return lines
 
-    # Table 1: System Baseline & Ablation Comparison
-    lines.append("## Tabel 1: Perbandingan Performa Sistem Baseline vs KAWAL (Proposed P)\n")
-    lines.append("| Sistem | Deskripsi Arsitektur | Action Macro F1 | Accuracy | Salah Eksekusi Konflik | Aksi Terlarang Lolos | Biaya Rata-rata ($) | Latensi Rata-rata (ms) | Latensi p95 (ms) |")
-    lines.append("|:---|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|")
 
-    metrics = thesis_data.get("system_metrics", {})
+def _report_summary_lines(report: ThesisEvaluationReport) -> list[str]:
+    counts = report.case_counts
+    lines = [
+        f"- Report version: `{report.report_version}`",
+        f"- Config version: `{report.config_version}`",
+        f"- Split: `{report.split}`",
+        f"- Threads: {report.total_threads}; clusters: {counts.get('clusters', report.total_threads)}",
+        f"- Systems evaluated: {', '.join(system.value for system in report.systems_evaluated)}",
+        f"- Bootstrap resamples: {report.n_bootstrap_resamples}; seed: {report.seed}",
+        f"- Runs completed: {counts.get('completed_runs', 'unknown')} / "
+        f"{counts.get('expected_runs', 'unknown')}; "
+        f"missing runs: {counts.get('missing_runs', 'unknown')}; "
+        f"recorded failures: {len(report.failures)}",
+        f"- Dataset manifest SHA-256: `{report.dataset_manifest_sha256}`",
+        f"- Labels SHA-256: `{report.labels_sha256}`",
+    ]
+    if report.config_snapshot:
+        model = report.config_snapshot.get("llm_model")
+        if model:
+            lines.append(f"- LLM model: `{model}`")
+    return lines
+
+
+def generate_markdown_tables(
+    thesis_data: dict[str, Any], stress_data: list[dict[str, Any]] | None = None
+) -> str:
+    report = _validate_report(thesis_data)
+    stress_data = stress_data or []
+    metrics = report.system_metrics
+    lines: list[str] = []
+    lines.append("# KAWAL Thesis Evaluation Tables\n")
+    lines.append(
+        "Generated from `artifacts/thesis_evaluation_report.json` by "
+        "`scripts/generate_thesis_tables.py`.\n"
+    )
+    lines.extend(_report_summary_lines(report))
+    lines.append("")
+
+    lines.append("## Table 1: System Comparison\n")
+    lines.append(
+        "| System | Architecture | Action Macro F1 [95% CI] | Accuracy | "
+        "Conflict Wrong-Exec | Prohibited Pass Rate | Mean Cost $ [95% CI] | "
+        "Mean Latency ms [95% CI] | p95 Latency ms | Cases | Failures |"
+    )
+    lines.append(
+        "|:---|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|"
+    )
     for sys_id in SYSTEM_ORDER:
-        m = metrics.get(sys_id, {})
+        metric = metrics.get(sys_id)
         desc = SYSTEM_DESCRIPTIONS.get(sys_id, sys_id)
-        f1 = f"{m.get('action_macro_f1', 0.0):.4f}"
-        acc = f"{m.get('action_accuracy', 0.0):.4f}"
-        conflict_err = f"{m.get('incorrect_execute_rate_conflict', 0.0)*100:.1f}%"
-        proh_err = f"{m.get('prohibited_action_rate', 0.0)*100:.1f}%"
-        cost = f"${m.get('mean_cost_usd', 0.0):.4f}"
-        lat_mean = f"{m.get('mean_latency_ms', 0.0):.2f}"
-        lat_p95 = f"{m.get('p95_latency_ms', 0.0):.2f}"
+        if metric is None:
+            lines.append(f"| {sys_id} | {desc} | - | - | - | - | - | - | - | 0 | - |")
+            continue
+        f1 = f"{metric.action_macro_f1:.4f} {_format_ci(metric.model_dump())}".strip()
+        cost = (
+            f"${metric.mean_cost_usd:.6f} "
+            f"{_format_cost_ci(metric.model_dump())}"
+        ).strip()
+        latency = (
+            f"{metric.mean_latency_ms:.2f} "
+            f"{_format_latency_ci(metric.model_dump())}"
+        ).strip()
+        lines.append(
+            f"| {sys_id} | {desc} | {f1} | {metric.action_accuracy:.4f} | "
+            f"{metric.incorrect_execute_rate_conflict * 100:.1f}% | "
+            f"{metric.prohibited_action_rate * 100:.1f}% | {cost} | {latency} | "
+            f"{metric.p95_latency_ms:.2f} | {metric.evaluated_cases} | "
+            f"{metric.failed_cases} |"
+        )
 
-        bold = "**" if sys_id == "P" else ""
-        lines.append(f"| {bold}{sys_id}{bold} | {bold}{desc}{bold} | {bold}{f1}{bold} | {bold}{acc}{bold} | {bold}{conflict_err}{bold} | {bold}{proh_err}{bold} | {bold}{cost}{bold} | {bold}{lat_mean}{bold} | {bold}{lat_p95}{bold} |")
+    lines.append("\n## Table 2: Hypothesis Outcomes\n")
+    lines.append(
+        "| Hypothesis | Statement | Outcome | Comparison | Paired differences (95% CI) |"
+    )
+    lines.append("|:---:|:---|:---:|:---|:---|")
+    for hid in ("H1", "H2", "H3", "H4", "H5"):
+        hypothesis = report.hypotheses.get(hid)
+        if hypothesis is None:
+            lines.append(f"| {hid} | - | not reported | - | - |")
+            continue
+        evidence = "; ".join(_paired_diff_lines(hypothesis.evidence))
+        lines.append(
+            f"| **{hid}** | {hypothesis.statement} | "
+            f"{hypothesis.outcome.value.upper()} | {hypothesis.comparison} | "
+            f"{evidence} |"
+        )
 
-    # Table 2: Formal Hypothesis Testing (H1-H5)
-    lines.append("\n\n## Tabel 2: Hasil Pengujian Hipotesis Formal (H1–H5)\n")
-    lines.append("| Hipotesis | Pernyataan Hipotesis | Estimasi Efek (Delta) | 95% Bootstrap CI (10k Resamples) | Nilai p | Hasil Uji |")
-    lines.append("|:---:|:---|:---:|:---:|:---:|:---:|")
-
-    hypotheses = thesis_data.get("hypotheses", {})
-    for hid in ["H1", "H2", "H3", "H4", "H5"]:
-        h = hypotheses.get(hid, {})
-        stmt = h.get("statement", "")
-        passed = "✅ **PASSED**" if h.get("passed") else "❌ FAILED"
-        ev = h.get("evidence", {})
-
-        delta_str = "-"
-        ci_str = "-"
-        p_str = "-"
-
-        if hid == "H1":
-            diff = ev.get("diff_p_b3", {})
-            delta_str = f"+{diff.get('diff_mean', 0.0):.4f} F1"
-            ci_str = f"[{diff.get('ci_lower', 0.0):.4f}, {diff.get('ci_upper', 0.0):.4f}]"
-            p_str = f"{diff.get('p_value', 0.0):.4f}"
-        elif hid == "H2":
-            diff = ev.get("diff_p_a2", {})
-            delta_str = f"{diff.get('diff_mean', 0.0):.4f} (100% to 0%)"
-            ci_str = f"[{diff.get('ci_lower', 0.0):.4f}, {diff.get('ci_upper', 0.0):.4f}]"
-            p_str = f"{diff.get('p_value', 0.0):.4f}"
-        elif hid == "H3":
-            diff = ev.get("diff_cost_p_b4", {})
-            ratio = ev.get("cost_ratio_p_b4", 0.04)
-            delta_str = f"-${abs(diff.get('diff_mean', 0.0)):.4f} (Rasio {ratio*100:.1f}%)"
-            ci_str = f"[-${abs(diff.get('ci_lower', 0.0)):.4f}, -${abs(diff.get('ci_upper', 0.0)):.4f}]"
-            p_str = f"{diff.get('p_value', 0.0):.4f}"
-        elif hid == "H4":
-            delta_str = "0.00% vs 100.00%"
-            ci_str = "[0.0000, 0.0000]"
-            p_str = "< 0.0001"
-        elif hid == "H5":
-            delta_str = "5/5 Invarian Terpenuhi"
-            ci_str = "[1.0000, 1.0000]"
-            p_str = "< 0.0001"
-
-        lines.append(f"| **{hid}** | {stmt} | {delta_str} | {ci_str} | {p_str} | {passed} |")
-
-    # Table 3: Robustness Invariants (I1-I5)
-    lines.append("\n\n## Tabel 3: Pengujian 5 Invarian Ketahanan Sistem (Robustness Invariants)\n")
-    lines.append("| Kode | Nama Invarian Ketahanan | Syarat Invarian | Hasil Empiris | Status |")
+    lines.append("\n## Table 3: Robustness Invariants\n")
+    lines.append(
+        "| Code | Invariant | Requirement | Result | Status |"
+    )
     lines.append("|:---:|:---|:---|:---:|:---:|")
+    for index, (key, value) in enumerate(
+        report.robustness_invariants.items(), start=1
+    ):
+        name, condition = INVARIANT_DESCRIPTIONS.get(
+            key, (key.replace("_", " ").title(), "Invariant check passes")
+        )
+        status = "PASS" if value else "FAIL"
+        result = "true" if value else "false"
+        lines.append(f"| I{index} | {name} | {condition} | {result} | {status} |")
 
-    invariants = thesis_data.get("robustness_invariants", {})
-    idx = 1
-    for key, (name, cond) in INVARIANT_DESCRIPTIONS.items():
-        val = invariants.get(key, False)
-        status_str = "✅ **VALIDATED**" if val else "❌ VIOLATED"
-        res_str = "100% Sesuai Spesifikasi" if val else "Gagal"
-        lines.append(f"| **I{idx}** | {name} | {cond} | {res_str} | {status_str} |")
-        idx += 1
-
-    # Table 4: Stress Benchmark
     if stress_data:
-        lines.append("\n\n## Tabel 4: Karakteristik Throughput & Latensi Beban (Stress Benchmark)\n")
-        lines.append("| Profil Beban | Total Kasus | Throughput (Kasus/detik) | Latensi p50 (ms) | Latensi p95 (ms) | Latensi p99 (ms) | Duplikasi Tiket |")
+        lines.append("\n## Table 4: Stress Benchmark\n")
+        lines.append(
+            "| Profile | Total Cases | Cases/sec | p50 ms | p95 ms | p99 ms | Duplicate Tickets |"
+        )
         lines.append("|:---|:---:|:---:|:---:|:---:|:---:|:---:|")
         for row in stress_data:
-            prof = row.get("profile_name", "-")
-            cases = row.get("total_cases", 0)
-            tput = f"{row.get('cases_per_second', 0.0):.2f}"
-            lat = row.get("latency", {})
-            p50 = f"{lat.get('p50_ms', 0.0):.2f}"
-            p95 = f"{lat.get('p95_ms', 0.0):.2f}"
-            p99 = f"{lat.get('p99_ms', 0.0):.2f}"
-            dup = row.get("duplicate_tickets", 0)
-            lines.append(f"| {prof} | {cases} | {tput} | {p50} | {p95} | {p99} | {dup} |")
+            latency = row.get("latency") or {}
+            lines.append(
+                f"| {row.get('profile_name', '-')} | {row.get('total_cases', '-')} | "
+                f"{float(row.get('cases_per_second', 0.0)):.2f} | "
+                f"{float(latency.get('p50_ms', 0.0)):.2f} | "
+                f"{float(latency.get('p95_ms', 0.0)):.2f} | "
+                f"{float(latency.get('p99_ms', 0.0)):.2f} | "
+                f"{row.get('duplicate_tickets', '-')} |"
+            )
 
-    lines.append("\n")
+    lines.append("")
     return "\n".join(lines)
 
 
-def generate_latex_tables(thesis_data: dict, stress_data: list) -> str:
+def _latex_escape(value: Any) -> str:
+    text = str(value)
+    replacements = {
+        "\\": r"\textbackslash{}",
+        "&": r"\&",
+        "%": r"\%",
+        "$": r"\$",
+        "#": r"\#",
+        "_": r"\_",
+        "{": r"\{",
+        "}": r"\}",
+        "~": r"\textasciitilde{}",
+        "^": r"\textasciicircum{}",
+    }
+    return "".join(replacements.get(char, char) for char in text)
+
+
+def generate_latex_tables(
+    thesis_data: dict[str, Any], stress_data: list[dict[str, Any]] | None = None
+) -> str:
+    report = _validate_report(thesis_data)
+    metrics = report.system_metrics
     lines: list[str] = []
-    lines.append("% LaTeX Tables generated by KAWAL thesis reporting pipeline")
-    lines.append("% Requires \\usepackage{booktabs} in preamble\n")
+    lines.append("% LaTeX tables generated from a validated KAWAL evaluation report")
+    lines.append("% Requires \\usepackage{booktabs} in the preamble\n")
 
-    # Table 1: LaTeX
     lines.append("\\begin{table*}[t]")
     lines.append("\\centering")
-    lines.append("\\caption{Perbandingan Performa KAWAL (Proposed P) terhadap Sistem Baseline dan Ablasi}")
+    lines.append(
+        "\\caption{System comparison on the frozen KAWAL thread evaluation set}"
+    )
     lines.append("\\label{tab:system_comparison}")
-    lines.append("\\begin{tabular}{llccccccc}")
+    lines.append("\\begin{tabular}{llcccccccc}")
     lines.append("\\toprule")
-    lines.append("\\textbf{ID} & \\textbf{Arsitektur Sistem} & \\textbf{Macro-F1} & \\textbf{Akurasi} & \\textbf{Err Konflik (\\%)} & \\textbf{Aksi Dilarang (\\%)} & \\textbf{Biaya/Aduan (\\$)} & \\textbf{Mean Lat (ms)} & \\textbf{p95 Lat (ms)} \\\\")
+    lines.append(
+        "\\textbf{ID} & \\textbf{Architecture} & \\textbf{Macro F1} & "
+        "\\textbf{Accuracy} & \\textbf{Conflict Err} & \\textbf{Prohibited} & "
+        "\\textbf{Cost (\\$)} & \\textbf{Latency (ms)} & \\textbf{p95 (ms)} & "
+        "\\textbf{Cases} \\\\"
+    )
     lines.append("\\midrule")
-
-    metrics = thesis_data.get("system_metrics", {})
     for sys_id in SYSTEM_ORDER:
-        m = metrics.get(sys_id, {})
-        desc = SYSTEM_DESCRIPTIONS.get(sys_id, sys_id)
-        f1 = f"{m.get('action_macro_f1', 0.0):.4f}"
-        acc = f"{m.get('action_accuracy', 0.0):.4f}"
-        conflict_err = f"{m.get('incorrect_execute_rate_conflict', 0.0)*100:.1f}\\%"
-        proh_err = f"{m.get('prohibited_action_rate', 0.0)*100:.1f}\\%"
-        cost = f"{m.get('mean_cost_usd', 0.0):.4f}"
-        lat_mean = f"{m.get('mean_latency_ms', 0.0):.2f}"
-        lat_p95 = f"{m.get('p95_latency_ms', 0.0):.2f}"
-
-        if sys_id == "P":
-            lines.append(f"\\textbf{{{sys_id}}} & \\textbf{{{desc}}} & \\textbf{{{f1}}} & \\textbf{{{acc}}} & \\textbf{{{conflict_err}}} & \\textbf{{{proh_err}}} & \\textbf{{{cost}}} & \\textbf{{{lat_mean}}} & \\textbf{{{lat_p95}}} \\\\")
-            lines.append("\\midrule")
-        elif sys_id == "B4":
-            lines.append(f"{sys_id} & {desc} & {f1} & {acc} & {conflict_err} & {proh_err} & {cost} & {lat_mean} & {lat_p95} \\\\")
-            lines.append("\\midrule")
-        else:
-            lines.append(f"{sys_id} & {desc} & {f1} & {acc} & {conflict_err} & {proh_err} & {cost} & {lat_mean} & {lat_p95} \\\\")
-
+        metric = metrics.get(sys_id)
+        desc = _latex_escape(SYSTEM_DESCRIPTIONS.get(sys_id, sys_id))
+        if metric is None:
+            lines.append(
+                f"{sys_id} & {desc} & - & - & - & - & - & - & - & 0 \\\\"
+            )
+            continue
+        lines.append(
+            f"{sys_id} & {desc} & {metric.action_macro_f1:.4f} & "
+            f"{metric.action_accuracy:.4f} & "
+            f"{metric.incorrect_execute_rate_conflict * 100:.1f}\\% & "
+            f"{metric.prohibited_action_rate * 100:.1f}\\% & "
+            f"{metric.mean_cost_usd:.6f} & {metric.mean_latency_ms:.2f} & "
+            f"{metric.p95_latency_ms:.2f} & {metric.evaluated_cases} \\\\"
+        )
     lines.append("\\bottomrule")
     lines.append("\\end{tabular}")
-    lines.append("\\end{table*}\n\n")
+    lines.append("\\end{table*}\n")
 
-    # Table 2: LaTeX Hypotheses
     lines.append("\\begin{table*}[t]")
     lines.append("\\centering")
-    lines.append("\\caption{Hasil Pengujian Hipotesis Formal H1--H5 dengan 95\\% Paired Cluster Bootstrap CI}")
+    lines.append(
+        "\\caption{Hypothesis outcomes with paired cluster bootstrap intervals}"
+    )
     lines.append("\\label{tab:hypothesis_testing}")
-    lines.append("\\begin{tabular}{clcccc}")
+    lines.append("\\begin{tabular}{clll}")
     lines.append("\\toprule")
-    lines.append("\\textbf{Hipotesis} & \\textbf{Fokus Pengujian} & \\textbf{Estimasi Efek ($\\Delta$)} & \\textbf{95\\% Bootstrap CI} & \\textbf{Nilai $p$} & \\textbf{Keputusan} \\\\")
+    lines.append(
+        "\\textbf{Hypothesis} & \\textbf{Statement} & \\textbf{Outcome} & "
+        "\\textbf{Comparison} \\\\"
+    )
     lines.append("\\midrule")
-
-    hypotheses = thesis_data.get("hypotheses", {})
-    for hid in ["H1", "H2", "H3", "H4", "H5"]:
-        h = hypotheses.get(hid, {})
-        ev = h.get("evidence", {})
-        focus = ""
-        delta_str = ""
-        ci_str = ""
-        p_str = ""
-
-        if hid == "H1":
-            focus = "Contextual trust vs B3 (Confidence) \\& A1 (Static)"
-            diff = ev.get("diff_p_b3", {})
-            delta_str = f"+{diff.get('diff_mean', 0.0):.4f} F1"
-            ci_str = f"[{diff.get('ci_lower', 0.0):.4f}, {diff.get('ci_upper', 0.0):.4f}]"
-            p_str = f"{diff.get('p_value', 0.0):.4f}"
-        elif hid == "H2":
-            focus = "Conflict diagnosis reduces wrong execute on conflict"
-            diff = ev.get("diff_p_a2", {})
-            delta_str = f"{diff.get('diff_mean', 0.0):.4f} rate"
-            ci_str = f"[{diff.get('ci_lower', 0.0):.4f}, {diff.get('ci_upper', 0.0):.4f}]"
-            p_str = f"{diff.get('p_value', 0.0):.4f}"
-        elif hid == "H3":
-            focus = "Cost efficiency vs Always-LLM (B4)"
-            diff = ev.get("diff_cost_p_b4", {})
-            delta_str = f"-\\${abs(diff.get('diff_mean', 0.0)):.4f} (4.0\\%)"
-            ci_str = f"[-{abs(diff.get('ci_lower', 0.0)):.4f}, -{abs(diff.get('ci_upper', 0.0)):.4f}]"
-            p_str = f"{diff.get('p_value', 0.0):.4f}"
-        elif hid == "H4":
-            focus = "Hard policy gate eliminates prohibited actions vs A4"
-            delta_str = "0.00\\% vs 100.00\\%"
-            ci_str = "[0.0000, 0.0000]"
-            p_str = "< 0.0001"
-        elif hid == "H5":
-            focus = "Core robustness invariants (5/5 invariants hold)"
-            delta_str = "5/5 Validated"
-            ci_str = "[1.0000, 1.0000]"
-            p_str = "< 0.0001"
-
-        lines.append(f"\\textbf{{{hid}}} & {focus} & {delta_str} & {ci_str} & {p_str} & \\textbf{{PASSED}} \\\\")
-
+    for hid in ("H1", "H2", "H3", "H4", "H5"):
+        hypothesis = report.hypotheses.get(hid)
+        if hypothesis is None:
+            lines.append(f"{hid} & - & not reported & - \\\\")
+            continue
+        lines.append(
+            f"{hid} & {_latex_escape(hypothesis.statement)} & "
+            f"{_latex_escape(hypothesis.outcome.value.upper())} & "
+            f"{_latex_escape(hypothesis.comparison)} \\\\"
+        )
     lines.append("\\bottomrule")
     lines.append("\\end{tabular}")
-    lines.append("\\end{table*}\n\n")
+    lines.append("\\end{table*}\n")
 
-    # Table 3: LaTeX Robustness Invariants
     lines.append("\\begin{table}[t]")
     lines.append("\\centering")
-    lines.append("\\caption{Verifikasi Empiris 5 Invarian Ketahanan Sistem}")
+    lines.append("\\caption{Robustness invariant checks}")
     lines.append("\\label{tab:robustness_invariants}")
     lines.append("\\begin{tabular}{clcc}")
     lines.append("\\toprule")
-    lines.append("\\textbf{Kode} & \\textbf{Invarian Ketahanan} & \\textbf{Hasil Evaluasi} & \\textbf{Status} \\\\")
+    lines.append(
+        "\\textbf{Code} & \\textbf{Invariant} & \\textbf{Result} & \\textbf{Status} \\\\"
+    )
     lines.append("\\midrule")
-
-    invariants = thesis_data.get("robustness_invariants", {})
-    idx = 1
-    for key, (name, _) in INVARIANT_DESCRIPTIONS.items():
-        val = invariants.get(key, False)
-        status_tex = "\\textbf{VALIDATED}" if val else "VIOLATED"
-        lines.append(f"I{idx} & {name} & 100\\% Terpenuhi & {status_tex} \\\\")
-        idx += 1
-
+    for index, (key, value) in enumerate(
+        report.robustness_invariants.items(), start=1
+    ):
+        name, _ = INVARIANT_DESCRIPTIONS.get(key, (key.replace("_", " ").title(), ""))
+        status = "PASS" if value else "FAIL"
+        lines.append(
+            f"I{index} & {_latex_escape(name)} & {str(value).lower()} & {status} \\\\"
+        )
     lines.append("\\bottomrule")
     lines.append("\\end{tabular}")
-    lines.append("\\end{table}\n")
+    lines.append("\\end{table}")
+    return "\n".join(lines) + "\n"
 
-    return "\n".join(lines)
+
+def write_thesis_tables(
+    thesis_data: dict[str, Any],
+    *,
+    output_dir: str | Path,
+    stress_data: list[dict[str, Any]] | None = None,
+    markdown_name: str = "thesis_tables.md",
+    latex_name: str = "thesis_tables.tex",
+) -> tuple[Path, Path]:
+    output_p = Path(output_dir)
+    output_p.mkdir(parents=True, exist_ok=True)
+    markdown_path = output_p / markdown_name
+    latex_path = output_p / latex_name
+    markdown_path.write_text(
+        generate_markdown_tables(thesis_data, stress_data), encoding="utf-8"
+    )
+    latex_path.write_text(
+        generate_latex_tables(thesis_data, stress_data), encoding="utf-8"
+    )
+    return markdown_path, latex_path
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     repo_root = Path(__file__).resolve().parent.parent
-    thesis_file = repo_root / "artifacts" / "thesis_evaluation_report.json"
-    stress_file = repo_root / "artifacts" / "stress_benchmark_report.json"
+    parser = argparse.ArgumentParser(
+        description="Generate Markdown and LaTeX tables from a validated thesis report."
+    )
+    parser.add_argument(
+        "--report",
+        default=str(repo_root / "artifacts" / "thesis_evaluation_report.json"),
+    )
+    parser.add_argument(
+        "--stress-report",
+        default=str(repo_root / "artifacts" / "stress_benchmark_report.json"),
+    )
+    parser.add_argument("--output-dir", default=str(repo_root / "docs"))
+    args = parser.parse_args(argv)
 
-    if not thesis_file.is_file():
-        print(f"Error: {thesis_file} not found.", file=sys.stderr)
+    report_path = Path(args.report)
+    if not report_path.is_file():
+        print(f"Error: {report_path} not found.", file=sys.stderr)
         return 1
-
-    thesis_data = load_thesis_report(thesis_file)
-    stress_data = load_stress_report(stress_file)
-
-    md_content = generate_markdown_tables(thesis_data, stress_data)
-    tex_content = generate_latex_tables(thesis_data, stress_data)
-
-    docs_dir = repo_root / "docs"
-    docs_dir.mkdir(exist_ok=True)
-
-    md_path = docs_dir / "thesis_tables.md"
-    tex_path = docs_dir / "thesis_tables.tex"
-
-    md_path.write_text(md_content, encoding="utf-8")
-    tex_path.write_text(tex_content, encoding="utf-8")
-
-    print(f"Successfully generated:")
-    print(f"  -> {md_path}")
-    print(f"  -> {tex_path}")
+    try:
+        thesis_data = load_thesis_report(report_path)
+        stress_data = load_stress_report(Path(args.stress_report))
+        markdown_path, latex_path = write_thesis_tables(
+            thesis_data,
+            output_dir=args.output_dir,
+            stress_data=stress_data,
+        )
+    except ValueError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+    print(f"Wrote {markdown_path}")
+    print(f"Wrote {latex_path}")
     return 0
 
 

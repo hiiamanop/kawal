@@ -88,7 +88,7 @@ Status: `DALAM_PROGRES` (Fondasi logika & arsitektur offline selesai; menunggu b
 |---|---|---|---|---|
 | EVA-01 | Baseline B0–B4 dan ablasi A1–A5 | `SELESAI` | [`services/evaluation/`](../services/evaluation/), [`scripts/evaluate_thesis.py`](../scripts/evaluate_thesis.py), [`tests/test_m6_evaluation.py`](../tests/test_m6_evaluation.py) | Paired execution 11 sistem (P, B0–B4, A1–A5) pada 192 sample/24 family; membuktikan hipotesis H1, H2, H3, H4, H5. |
 | EVA-02 | Robustness, invariant, dan benchmark latency | `SELESAI` | [`services/evaluation/robustness.py`](../services/evaluation/robustness.py), [`services/evaluation/statistics.py`](../services/evaluation/statistics.py) | Paired cluster bootstrap 10.000 resample untuk 95% CI (action macro-F1, prohibited rate, cost, latency); fault suite memverifikasi nol tiket ganda, hard policy fail-closed, dan audit trail lineage. |
-| EVA-03 | Panduan reproduksibilitas dan laporan hasil | `SELESAI` | [`scripts/evaluate_thesis.py`](../scripts/evaluate_thesis.py), `artifacts/thesis_evaluation_report.json` | Runner CLI reproduktibel mengekspor laporan tesis terstruktur dengan metadata manifest, tabel metrik paired, 95% CI, dan status hipotesis. |
+| EVA-03 | Panduan reproduksibilitas dan laporan hasil | `BERTAHAP` | [`scripts/evaluate_thesis.py`](../scripts/evaluate_thesis.py) | Runner CLI nyata membaca snapshot thread dan label terpisah, menghitung paired cluster bootstrap, dan menulis laporan JSON, kasus JSONL, serta tabel Markdown/LaTeX. Evaluasi pilot dan final belum dijalankan. |
 
 ## Riwayat
 

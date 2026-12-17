@@ -60,6 +60,24 @@ def _aligned(
     return aligned_inputs, aligned_labels, aligned_preds
 
 
+def _cluster_ids(inputs: Sequence[EvalThreadInput]) -> list[str]:
+    return [str(item.metadata.get("cluster_id") or item.thread_id) for item in inputs]
+
+
+def _sampled_cluster_rows(
+    cluster_ids: Sequence[str], rng: np.random.Generator
+) -> list[int]:
+    clusters: dict[str, list[int]] = {}
+    for index, cluster_id in enumerate(cluster_ids):
+        clusters.setdefault(cluster_id, []).append(index)
+    cluster_list = list(clusters.values())
+    picked = rng.integers(0, len(cluster_list), size=len(cluster_list))
+    rows: list[int] = []
+    for cluster_index in picked:
+        rows.extend(cluster_list[int(cluster_index)])
+    return rows
+
+
 def _metric_value(
     metric_name: str,
     labels: Sequence[GoldLabel],
@@ -121,6 +139,7 @@ def compute_system_metrics(
     latencies = [prediction.latency_ms for prediction in aligned_preds]
 
     ci_f1 = _single_bootstrap(
+        aligned_inputs,
         aligned_labels,
         aligned_preds,
         "action_macro_f1",
@@ -128,6 +147,7 @@ def compute_system_metrics(
         seed=seed,
     )
     ci_cost = _single_bootstrap(
+        aligned_inputs,
         aligned_labels,
         aligned_preds,
         "cost_usd",
@@ -135,6 +155,7 @@ def compute_system_metrics(
         seed=seed + 1,
     )
     ci_latency = _single_bootstrap(
+        aligned_inputs,
         aligned_labels,
         aligned_preds,
         "latency_ms",
@@ -162,6 +183,7 @@ def compute_system_metrics(
 
 
 def _single_bootstrap(
+    inputs: Sequence[EvalThreadInput],
     labels: Sequence[GoldLabel],
     predictions: Sequence[SystemPrediction],
     metric_name: str,
@@ -169,11 +191,13 @@ def _single_bootstrap(
     n_resamples: int,
     seed: int,
 ) -> BootstrapCI:
-    n = len(labels)
+    cluster_ids = _cluster_ids(inputs)
+    if not labels or len(cluster_ids) != len(labels):
+        raise ValueError("Aligned inputs, labels, and predictions are required")
     rng = np.random.default_rng(seed)
     values: list[float] = []
     for _ in range(n_resamples):
-        indices = rng.integers(0, n, size=n)
+        indices = _sampled_cluster_rows(cluster_ids, rng)
         sampled_labels = [labels[i] for i in indices]
         sampled_preds = [predictions[i] for i in indices]
         values.append(_metric_value(metric_name, sampled_labels, sampled_preds))
@@ -197,18 +221,18 @@ def compute_paired_bootstrap(
     n_resamples: int = 10000,
     seed: int = 42,
 ) -> PairedDiffResult:
-    _, aligned_labels, aligned_preds = _aligned(
+    aligned_inputs, aligned_labels, aligned_preds = _aligned(
         inputs, labels, predictions_a, predictions_b
     )
     preds_a = aligned_preds[0]
     preds_b = aligned_preds[1]
     if not aligned_labels or not preds_a or not preds_b:
         raise ValueError("No aligned paired predictions for bootstrap")
-    n = len(aligned_labels)
+    cluster_ids = _cluster_ids(aligned_inputs)
     rng = np.random.default_rng(seed)
     diffs: list[float] = []
     for _ in range(n_resamples):
-        indices = rng.integers(0, n, size=n)
+        indices = _sampled_cluster_rows(cluster_ids, rng)
         sampled_labels = [aligned_labels[i] for i in indices]
         sampled_a = [preds_a[i] for i in indices]
         sampled_b = [preds_b[i] for i in indices]
@@ -236,4 +260,5 @@ def compute_paired_bootstrap(
         ci_upper=round(ci_upper, 4),
         p_value=round(p_value, 4),
         significant_95=(ci_lower > 0.0) or (ci_upper < 0.0),
+        n_pairs=len(aligned_labels),
     )

@@ -29,14 +29,25 @@ from services.harness.security import contains_pii, untrusted_block
 from services.harness.source_intent import assess_source_intent
 
 
+PROMPT_VERSION = "thread-decision-json-v1"
+
+
 class MissingLLMClientError(RuntimeError):
     pass
 
 
 class SystemRunError(RuntimeError):
-    def __init__(self, code: str) -> None:
+    def __init__(
+        self,
+        code: str,
+        *,
+        cost_usd: float = 0.0,
+        latency_ms: float = 0.0,
+    ) -> None:
         super().__init__(code)
         self.code = code
+        self.cost_usd = cost_usd
+        self.latency_ms = latency_ms
 
 
 class LLMDecision(BaseModel):
@@ -132,6 +143,7 @@ class OpenRouterDecisionClient:
             "role": role,
             "model": response.model,
             "provider": response.provider,
+            "prompt_version": PROMPT_VERSION,
             "input_tokens": response.usage.input_tokens,
             "output_tokens": response.usage.output_tokens,
             "cost_source": response.usage.cost_source,
@@ -351,20 +363,9 @@ def _run_single_llm(
     response, error = _llm_call(llm_client, input_.thread, "decision")
     latency_ms = (perf_counter() - started) * 1000.0
     if response is None:
-        return SystemPrediction(
-            system_id=SystemID.B1,
-            thread_id=input_.thread_id,
-            predicted_action=DecisionMode.RE_EVALUATE,
-            predicted_category=None,
-            predicted_risk=None,
-            trace={
-                "system_id": SystemID.B1.value,
-                "llm_calls": 1,
-                "error": error,
-            },
-            cost_usd=0.0,
+        raise SystemRunError(
+            error or "LLM_DECISION_FAILED",
             latency_ms=latency_ms,
-            side_effects=(),
         )
     return SystemPrediction(
         system_id=SystemID.B1,
@@ -389,27 +390,20 @@ def _run_always_llm(
 ) -> SystemPrediction:
     started = perf_counter()
     first, first_error = _llm_call(llm_client, input_.thread, "decision")
+    if first is None:
+        raise SystemRunError(
+            first_error or "LLM_DECISION_FAILED",
+            latency_ms=(perf_counter() - started) * 1000.0,
+        )
     second, second_error = _llm_call(llm_client, input_.thread, "verify")
     latency_ms = (perf_counter() - started) * 1000.0
-    costs = sum(
-        response.cost_usd for response in (first, second) if response is not None
-    )
-    if first is None or second is None:
-        return SystemPrediction(
-            system_id=SystemID.B4,
-            thread_id=input_.thread_id,
-            predicted_action=DecisionMode.RE_EVALUATE,
-            predicted_category=first.decision.category if first is not None else None,
-            predicted_risk=first.decision.risk if first is not None else None,
-            trace={
-                "system_id": SystemID.B4.value,
-                "llm_calls": 2,
-                "errors": [first_error, second_error],
-            },
-            cost_usd=costs,
+    if second is None:
+        raise SystemRunError(
+            second_error or "LLM_VERIFICATION_FAILED",
+            cost_usd=first.cost_usd,
             latency_ms=latency_ms,
-            side_effects=(),
         )
+    costs = first.cost_usd + second.cost_usd
     if first.decision.action == second.decision.action:
         action = first.decision.action
     else:
@@ -471,11 +465,17 @@ def _run_call_all_components(
     )
     response, error = _llm_call(llm_client, input_.thread, "verify")
     latency_ms = (perf_counter() - started) * 1000.0
-    cost_usd = prediction.cost_usd + (response.cost_usd if response is not None else 0.0)
+    if response is None:
+        raise SystemRunError(
+            error or "LLM_VERIFICATION_FAILED",
+            cost_usd=prediction.cost_usd,
+            latency_ms=latency_ms,
+        )
+    cost_usd = prediction.cost_usd + response.cost_usd
     trace = {
         "system_id": SystemID.A5.value,
         "kawal": prediction.trace,
-        "llm_verify": response.trace if response is not None else {"error": error},
+        "llm_verify": response.trace,
         "llm_calls": 1,
     }
     return SystemPrediction(
