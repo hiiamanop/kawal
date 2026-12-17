@@ -1,6 +1,6 @@
 # KAWAL Direction Contract
 
-Status: active, frozen 2026-12-17
+Status: active, amended 2026-12-17 to include the city operations dashboard track
 
 This document is the single reference for what KAWAL is building and what counts
 as evidence. If another note conflicts with this contract, follow this document
@@ -20,6 +20,13 @@ simpler baselines on public-complaint threads.
 A complaint thread arrives with multiple possible signals. The decision layer
 chooses what to do next and records why. Analysis agents are replaceable
 workers; the decision layer is the object being evaluated.
+
+KAWAL also has an official **city operations dashboard track**. It is a separate
+product application built with **Laravel Rust**, the full-stack Rust framework
+on Axum and Tokio. It uses the same decision and routing semantics. The Python
+research stack remains the thesis reference implementation; dashboard outcomes
+are product evidence, not thesis evaluation evidence unless they are evaluated
+separately.
 
 ## Source path and analysis unit
 
@@ -67,6 +74,46 @@ simulator. `EXECUTE` may create an idempotent simulator ticket.
 `REQUEST_CLARIFICATION` produces a local draft only. `ESCALATE_TO_HUMAN`
 produces a local review record only.
 
+## City operations dashboard track
+
+The city operations dashboard is in scope as an official KAWAL product track.
+Its purpose is to show how the decision layer becomes an operational workflow:
+one dashboard for one city or regency, containing multiple municipal agencies
+(dinas or units) that can receive and follow up tickets.
+
+- **One Laravel Rust application.** The dashboard is built with the Laravel Rust
+  framework rather than PHP Laravel plus a separate Rust service. Laravel Rust
+  is a full-stack Rust framework on Axum and Tokio with routing, middleware,
+  models and migrations, queues and workflows, authentication, sessions, tests,
+  and Inertia page integration.
+- **Application responsibilities.** The Laravel Rust app owns per-city
+  jurisdiction configuration, agency and unit directories, ticket intake,
+  assignment, status lifecycle, internal comments and follow-up records, SLA
+  timers, audit timeline, reporting, authentication and roles, and the dashboard
+  interface.
+- **Rust decision and auto-routing module.** The KAWAL routing engine lives in
+  the same Rust codebase as a deterministic domain module with clear boundaries
+  from HTTP, database, and queue adapters. It resolves jurisdiction authority
+  routes, evaluates the KAWAL decision contract and policy gates, and returns
+  assignment results with an auditable decision trace. The app persists the
+  ticket and trace; routing decisions remain deterministic and replayable.
+- **Scope boundary.** One dashboard is scoped to one `jurisdiction_id` city or
+  regency. Agencies, tickets, users, and reports in that dashboard are isolated
+  to that jurisdiction. `EXECUTE` creates a ticket in the application database
+  assigned to the routed agency. `REQUEST_CLARIFICATION` and
+  `ESCALATE_TO_HUMAN` create review or clarification records, not external
+  dispatch. Operators may reassign a ticket with a recorded reason. Internal
+  status updates and follow-up notes are in scope.
+- **Not included yet.** Real government system integrations, real outbound
+  messages or replies to citizens, and production external dispatch remain out
+  of scope. Dashboard operations happen inside the local application database
+  and simulator boundaries until a separate integration task is approved.
+- **Evaluation separation.** Production routing must preserve the KAWAL decision
+  contract and authority directory semantics, but changes in the Laravel Rust
+  application do not retroactively alter frozen Python thesis results. Any
+  production implementation claims require their own contract and evaluation
+  evidence.
+
 ## Evaluation contract
 
 One frozen thread is one evaluation case. Every system receives only a raw
@@ -103,18 +150,20 @@ across 12 categories with at least 20 percent independently double-annotated.
 
 - Production government integrations and real external dispatch.
 - Outbound messages or replies to citizens.
-- Monitor UI expansion.
+- Further expansion of the legacy monitor console UI beyond the official city
+  operations dashboard track defined above.
 - Semantic-cache or pgvector optimization.
 - IndoBERT or NER training.
-- Live OPA deployment and multi-tenant infrastructure.
+- Live OPA deployment and production cloud multi-tenant infrastructure.
 - Additional social channels beyond the evaluated X thread path.
 - Reviving the earlier timed message pipeline.
-- Presenting simulated metrics as thesis results.
+- Presenting simulated metrics or dashboard demo data as thesis results.
 
 ## References
 
 - Active plan: `docs/superpowers/plans/2026-12-17-kawal-thesis-alignment.md`
 - Active checklist: `TODO.md`
+- Laravel Rust documentation: `https://laravel.com/rust/docs`
 - KAWAL design notes: `docs/KAWAL.md`
 - Source guide: `docs/sources.md`
 - PRD: `docs/PRD.md`
