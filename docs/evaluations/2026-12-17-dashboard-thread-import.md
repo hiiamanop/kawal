@@ -57,14 +57,16 @@ resolved example for the workflow test.
 
 ## Board adjustments made for this test
 
-- Added a distinct `Ditolak` column for `rejected` records, with resolved and
-  closed tickets remaining in `Selesai`. Rejected non-complaints are excluded
-  from completion metrics, workload, and attention queues. Completion is
-  computed over valid tickets only.
+- Tickets without an assigned dinas (including waiting clarification and
+  escalated tickets) and rejected non-complaints are displayed in the Backlog
+  column only. The separate `Ditolak` column was removed, so the board has the
+  four reference columns Backlog, Diproses, Perlu tindakan, and Selesai.
+  Resolved and closed tickets remain in Selesai. Rejected non-complaints are
+  excluded from completion metrics, workload, and attention queues.
 - Added a five-card limit per lane/status cell. When a cell has more than five
   cards it scrolls vertically inside the cell, using the measured height of
-  the first five cards. For example the `Belum ditugaskan` / `Ditolak` cell
-  holds 22 cards and showed exactly 5 inside a scrollable cell.
+  the first five cards. For example the `Belum ditugaskan` / `Backlog` cell
+  holds 26 cards and showed exactly 5 inside a scrollable cell.
 - Made the workspace footer fixed to the bottom of the viewport across content
   heights, with content, bulk bar, and toast spacing adjusted so nothing stays
   hidden behind it.
@@ -73,12 +75,13 @@ resolved example for the workflow test.
 
 Headless Chrome at 1440x1100 on the public URL reported:
 
-- Columns and counts: Backlog 0, Diproses 4, Perlu tindakan 4, Selesai 1,
-  Ditolak 22; total cards 31.
+- Columns and counts: Backlog 26, Diproses 4, Perlu tindakan 0, Selesai 1;
+  total cards 31.
 - Pulse: `1 / 9 tiket`, 11% completion, 8 active, 22 rejected, with mini counts
-  0/4/4/1/22.
-- Scrollable rejected cell: 22 cards, `clientHeight=750`,
-  `scrollHeight=3230`, `overflow-y:auto`, exactly 5 cards fully visible.
+  26/4/0/1.
+- Scrollable Backlog cell in the `Belum ditugaskan` lane: 26 cards,
+  `clientHeight=813`, `scrollHeight=4122`, `overflow-y:auto`, exactly 5 cards
+  fully visible.
 - Footer: `position: fixed`, bottom edge equals the 1100px viewport both at
   top and after scrolling to the bottom of the page; mobile width 390px had no
   horizontal overflow.
@@ -89,6 +92,7 @@ Headless Chrome at 1440x1100 on the public URL reported:
 - This is a controlled demo import of reviewed threads. The Python thesis
   evidence dataset and frozen manifests are unchanged.
 - Users can still add, follow up, reassign, or close these demo tickets through
-  the dashboard. To avoid presentation clutter, the status filter `Ditolak`
-  isolates the 22 rejected non-complaints; the active columns stay focused on
-  the 8 valid complaints plus the example resolved ticket.
+  the dashboard. The Backlog column holds the 26 unassigned or rejected tickets
+  in a five-card scrollable cell, while Diproses and Selesai show the active
+  and resolved work. The status filter `Ditolak` still isolates the 22 rejected
+  non-complaints when needed.

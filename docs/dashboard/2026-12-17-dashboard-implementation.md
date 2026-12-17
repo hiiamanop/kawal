@@ -135,10 +135,12 @@ The React interface follows the reference layout and interaction grammar:
 - View tabs Papan, Backlog, and Laporan with arrow-key tab navigation.
 - Board toolbar with grouping select (Dinas, Prioritas, Kategori) and Atur
   papan settings.
-- Board with five status columns (Backlog, Diproses, Perlu tindakan, Selesai,
-  Ditolak), colored column headers and cells, collapsible swimlanes, card
-  selection, per-column add buttons, and empty states. Rejected non-complaints
-  are kept out of Selesai and out of completion metrics.
+- Board with four status columns (Backlog, Diproses, Perlu tindakan, Selesai),
+  colored column headers and cells, collapsible swimlanes, card selection,
+  per-column add buttons, and empty states. Tickets awaiting clarification or
+  escalation without an assigned dinas, plus rejected non-complaints, are
+  displayed in Backlog. Rejected records are kept out of Selesai and out of
+  completion metrics.
 - Each lane/status cell shows at most five cards and scrolls vertically inside
   the cell when more tickets are present, using measured card heights.
 - Cards showing category mark and label, public code, title, priority, SLA
