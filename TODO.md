@@ -52,7 +52,7 @@ Only this list is active. Historical completed work remains in git history.
 
 Start only after Phase 4 passes unless explicitly reprioritized.
 
-- [ ] P5.1 Install Laravel Rust toolchain and scaffold dashboard on webos <!-- priority=high -->
+- [x] P5.1 Install Laravel Rust toolchain and scaffold dashboard on webos <!-- priority=high done=2026-12-17 -->
 - [ ] P5.2 Model cities, agencies, tickets, roles, and audit events <!-- priority=high -->
 - [ ] P5.3 Implement deterministic Rust auto-routing and ticket workflow <!-- priority=high -->
 - [ ] P5.4 Build city dashboard UI from the KAWAL sprint board reference <!-- priority=high -->

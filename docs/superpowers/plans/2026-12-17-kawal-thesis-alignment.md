@@ -387,11 +387,11 @@ Start only after the Phase 4 final gate passes unless the owner explicitly repri
 - Create: deployment notes under `docs/dashboard/`
 
 **Steps:**
-- [ ] Install the official Laravel CLI and prerequisites for Laravel Rust on `webos`.
-- [ ] Confirm Rust toolchain satisfies Laravel Rust requirements and install frontend dependencies needed by the scaffold.
-- [ ] Scaffold a new Laravel Rust application with the Rust option and verify it boots locally on the server.
-- [ ] Add database configuration for the dashboard and run initial migrations in development.
-- [ ] Record exact versions, commands, and rollback notes.
+- [x] Install the official Laravel CLI and prerequisites for Laravel Rust on `webos`.
+- [x] Confirm Rust toolchain satisfies Laravel Rust requirements and install frontend dependencies needed by the scaffold.
+- [x] Scaffold a new Laravel Rust application with the Rust option and verify it boots locally on the server.
+- [x] Add database configuration for the dashboard and run initial migrations in development.
+- [x] Record exact versions, commands, and rollback notes.
 
 **Acceptance:** A fresh Laravel Rust application builds, migrates, and serves its default page on `webos`.
 
