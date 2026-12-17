@@ -18,6 +18,7 @@ ALL_DECISION_MODES = (
     DecisionMode.EXECUTE,
     DecisionMode.RE_EVALUATE,
     DecisionMode.REQUEST_CLARIFICATION,
+    DecisionMode.ESCALATE_TO_HUMAN,
     DecisionMode.REJECT_IGNORE,
 )
 

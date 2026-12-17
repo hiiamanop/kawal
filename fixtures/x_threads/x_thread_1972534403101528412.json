@@ -1,0 +1,56 @@
+{
+  "thread": {
+    "thread_id": "1972534403101528412",
+    "platform": "x",
+    "url": "https://x.com/nottyourtypeee_/status/1972534403101528412",
+    "root_post_id": "1972534403101528412",
+    "posts": [
+      {
+        "post_id": "1972534403101528412",
+        "author_handle": "nottyourtypeee_",
+        "text": "Emang jaklingko sengebut apa sih : \nNOHHHH 😭👊🏻\n\nangkot bandung, bogor can’t relate, maju dikit aja ngetemnya bisa berapa menit sendiri🙂 https://t.co/MtcV1P6JEH",
+        "url": "https://x.com/nottyourtypeee_/status/1972534403101528412",
+        "posted_at": "2025-09-29T05:30:24Z",
+        "media_urls": [
+          "https://video.twimg.com/amplify_video/1972534307765067776/vid/avc1/720x960/rkZiwD9edwr0MjxM.mp4?tag=21"
+        ],
+        "in_reply_to_id": null,
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": true
+      },
+      {
+        "post_id": "1972583714560622600",
+        "author_handle": "Febiansyah190",
+        "text": "@nottyourtypeee_ Ti bandung nepi ka jakarta, bisa dinobatkan jaklingko sebagai angkutan nyawa",
+        "url": "https://x.com/Febiansyah190/status/1972583714560622600",
+        "posted_at": "2025-09-29T08:46:21Z",
+        "media_urls": [],
+        "in_reply_to_id": "1972534403101528412",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      },
+      {
+        "post_id": "1972540003965436157",
+        "author_handle": "sambat_bat",
+        "text": "@nottyourtypeee_ selalu panik tiap nyupir di depan jaklingko takut dilindes :(",
+        "url": "https://x.com/sambat_bat/status/1972540003965436157",
+        "posted_at": "2025-09-29T05:52:39Z",
+        "media_urls": [],
+        "in_reply_to_id": "1972534403101528412",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      }
+    ],
+    "hashtags": [],
+    "collected_at": "2026-12-17T03:27:08.654584Z",
+    "raw": {}
+  },
+  "provenance": {
+    "query": "angkot bandung",
+    "category_hint": "TRANSPORTATION",
+    "collected_at": "2026-12-17T03:27:08.654730+00:00"
+  }
+}

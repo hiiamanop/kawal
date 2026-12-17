@@ -1,0 +1,40 @@
+{
+  "thread": {
+    "thread_id": "2124708020500463822",
+    "platform": "x",
+    "url": "https://x.com/Metro_TV/status/2124708020500463822",
+    "root_post_id": "2124708020500463822",
+    "posts": [
+      {
+        "post_id": "2124708020500463822",
+        "author_handle": "Metro_TV",
+        "text": "Tumpukan sampah yang menggunung setinggi hampir tiga meter terlihat menumpuk di area Taman Tegalega, Kota Bandung, Jawa Barat, Senin (23/11/2026) pagi. Kondisi tersebut membuat warga dan pengunjung yang tengah beraktivitas pagi seperti joging maupun bersepeda merasa sangat terganggu.\n\n#Bandung #Sampah #SPIMetroTV",
+        "url": "https://x.com/Metro_TV/status/2124708020500463822",
+        "posted_at": "2026-11-23T03:34:01Z",
+        "media_urls": [
+          "https://video.twimg.com/amplify_video/2124707782154973184/vid/avc1/1080x1920/aBweKg_KRk_dCT_D.mp4?tag=29"
+        ],
+        "in_reply_to_id": null,
+        "quoted_post_id": null,
+        "hashtags": [
+          "#Bandung",
+          "#Sampah",
+          "#SPIMetroTV"
+        ],
+        "is_root": true
+      }
+    ],
+    "hashtags": [
+      "#Bandung",
+      "#Sampah",
+      "#SPIMetroTV"
+    ],
+    "collected_at": "2026-12-17T03:25:06.907931Z",
+    "raw": {}
+  },
+  "provenance": {
+    "query": "sampah menumpuk bandung",
+    "category_hint": "WASTE",
+    "collected_at": "2026-12-17T03:25:06.908067+00:00"
+  }
+}

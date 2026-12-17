@@ -240,3 +240,65 @@ def test_replay_thread_source_reads_thread_fixture(tmp_path: Path) -> None:
     assert thread.thread_id == "root-1"
     assert len(thread.posts) == 2
     assert "setengah meter" in thread.to_social_post().text
+
+
+def test_agent_reach_parses_nested_raw_fields_and_twitter_dates() -> None:
+    payload = {
+        "ok": True,
+        "items": [
+            {
+                "title": None,
+                "url": "https://x.com/i/status/555",
+                "author": "warga",
+                "published_at": "Thu Dec 17 02:10:43 +0000 2026",
+                "text": "Wilujeng enjing #BanjirBandung",
+                "raw": {
+                    "id": "555",
+                    "author": "warga",
+                    "text": "Wilujeng enjing #BanjirBandung",
+                    "created_at": "Thu Dec 17 02:10:43 +0000 2026",
+                    "url": "https://x.com/i/status/555",
+                    "hashtags": ["#BanjirBandung"],
+                    "media_urls": ["https://video.twimg.com/example.mp4"],
+                },
+            },
+            {
+                "title": None,
+                "url": "https://x.com/i/status/556",
+                "author": "warga",
+                "published_at": "Thu Dec 17 02:20:00 +0000 2026",
+                "text": "Lokasinya di Jl. Kopo",
+                "raw": {
+                    "id": "556",
+                    "in_reply_to": "555",
+                    "quoted_tweet": {"id": "444"},
+                    "created_at": "Thu Dec 17 02:20:00 +0000 2026",
+                },
+            },
+        ],
+    }
+
+    def runner(command: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
+        return subprocess.CompletedProcess(
+            args=command,
+            returncode=0,
+            stdout=json.dumps(payload),
+            stderr="",
+        )
+
+    thread = AgentReachXThreadSource(binary="agent-reach", runner=runner).fetch(
+        "https://x.com/i/status/555"
+    )
+    root = thread.root_post()
+    assert root.post_id == "555"
+    assert root.posted_at is not None and root.posted_at.year == 2026
+    assert root.media_urls == ("https://video.twimg.com/example.mp4",)
+    assert "#BanjirBandung" in root.hashtags
+    reply = thread.posts[1]
+    assert reply.in_reply_to_id == "555"
+    assert reply.quoted_post_id == "444"
+    assert reply.posted_at is not None
+
+    post = AgentReachXSource(binary="agent-reach", runner=runner).fetch("banjir", limit=2)[0]
+    assert post.media_urls == ("https://video.twimg.com/example.mp4",)
+    assert post.posted_at is not None and post.posted_at.year == 2026

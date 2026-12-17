@@ -1,0 +1,104 @@
+{
+  "thread": {
+    "thread_id": "2131200665276035206",
+    "platform": "x",
+    "url": "https://x.com/your9winewine/status/2131200665276035206",
+    "root_post_id": "2131200665276035206",
+    "posts": [
+      {
+        "post_id": "2131200665276035206",
+        "author_handle": "your9winewine",
+        "text": "siapa disini yg kerja di disduk bandung???? Info dong gmn cara nya mau ganti nama di ktp sama foto baru di ktp karna nama berubah dan bengeut pun berubah 🤣",
+        "url": "https://x.com/your9winewine/status/2131200665276035206",
+        "posted_at": "2026-12-11T01:33:29Z",
+        "media_urls": [],
+        "in_reply_to_id": null,
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": true
+      },
+      {
+        "post_id": "2131261154244923424",
+        "author_handle": "WidjayaKarta",
+        "text": "@your9winewine Curiga kabehan nana nu berubah 🤔😁🤣🤣",
+        "url": "https://x.com/WidjayaKarta/status/2131261154244923424",
+        "posted_at": "2026-12-11T05:33:50Z",
+        "media_urls": [],
+        "in_reply_to_id": "2131200665276035206",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      },
+      {
+        "post_id": "2131254198939627674",
+        "author_handle": "rikidilondi",
+        "text": "@your9winewine aku kemaren ganti nama teh gara gara nama di akta kelahiran sama kk ga sama. lsg aja ke disduk nanti prosesnya 2-3 hari",
+        "url": "https://x.com/rikidilondi/status/2131254198939627674",
+        "posted_at": "2026-12-11T05:06:12Z",
+        "media_urls": [],
+        "in_reply_to_id": "2131200665276035206",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      },
+      {
+        "post_id": "2131241990838976685",
+        "author_handle": "RintSo",
+        "text": "@your9winewine Ke kelurahan dl, bawa akte lahir, kk. Nanti baru dirujuk ke kecamatan buat foto",
+        "url": "https://x.com/RintSo/status/2131241990838976685",
+        "posted_at": "2026-12-11T04:17:41Z",
+        "media_urls": [],
+        "in_reply_to_id": "2131200665276035206",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      },
+      {
+        "post_id": "2131204967977631748",
+        "author_handle": "edwinbazz",
+        "text": "@your9winewine Prosedurna lumayan panjang. https://t.co/oMLZGeNAw7",
+        "url": "https://x.com/edwinbazz/status/2131204967977631748",
+        "posted_at": "2026-12-11T01:50:34Z",
+        "media_urls": [
+          "https://pbs.twimg.com/media/HZOPnX3asAE5FfA.jpg"
+        ],
+        "in_reply_to_id": "2131200665276035206",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      },
+      {
+        "post_id": "2131202354368463105",
+        "author_handle": "catcvltism",
+        "text": "@your9winewine Ganti nama alesannya apa? Kalo alesannya jelas kaya typo bisa minta di kecamatan, foto juga bisa ngobrol aja ke kecamatan",
+        "url": "https://x.com/catcvltism/status/2131202354368463105",
+        "posted_at": "2026-12-11T01:40:11Z",
+        "media_urls": [],
+        "in_reply_to_id": "2131200665276035206",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      },
+      {
+        "post_id": "2131201338168291396",
+        "author_handle": "flyingsyalom",
+        "text": "@your9winewine Perubahan nama harus ada putusan pengadilan kak",
+        "url": "https://x.com/flyingsyalom/status/2131201338168291396",
+        "posted_at": "2026-12-11T01:36:09Z",
+        "media_urls": [],
+        "in_reply_to_id": "2131200665276035206",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      }
+    ],
+    "hashtags": [],
+    "collected_at": "2026-12-17T03:25:57.780848Z",
+    "raw": {}
+  },
+  "provenance": {
+    "query": "ktp dukcapil bandung",
+    "category_hint": "CIVIL_ADMIN",
+    "collected_at": "2026-12-17T03:25:57.780991+00:00"
+  }
+}

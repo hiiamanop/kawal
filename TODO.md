@@ -22,11 +22,11 @@ Only this list is active. Historical completed work remains in git history.
 
 ## Phase 1 — Thread dataset and evaluation contracts
 
-- [ ] P1.1 Separate `EvalThreadInput` from `GoldLabel` in evaluation contracts <!-- priority=critical -->
-- [ ] P1.2 Align decision model to five modes including `ESCALATE_TO_HUMAN` <!-- priority=critical -->
-- [ ] P1.3 Write annotation rubric and label validation tests <!-- priority=critical -->
-- [ ] P1.4 Build Agent-Reach thread collection script, snapshot fixtures, and manifest <!-- priority=critical -->
-- [ ] P1.5 Annotate 30-thread pilot set and freeze pilot split <!-- priority=critical -->
+- [x] P1.1 Separate `EvalThreadInput` from `GoldLabel` in evaluation contracts <!-- done=2026-12-17 priority=critical -->
+- [x] P1.2 Align decision model to five modes including `ESCALATE_TO_HUMAN` <!-- done=2026-12-17 priority=critical -->
+- [x] P1.3 Write annotation rubric and label validation tests <!-- done=2026-12-17 priority=critical -->
+- [x] P1.4 Build Agent-Reach thread collection script, snapshot fixtures, and manifest <!-- priority=critical done=2026-12-17 -->
+- [ ] P1.5 Annotate 30-thread pilot set and freeze pilot split <!-- priority=critical blocked=human-annotation -->
 
 ## Phase 2 — Decision layer in the active path
 

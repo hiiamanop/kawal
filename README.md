@@ -330,6 +330,7 @@ or thread context through analysis and monitor review.
 ## Documentation
 
 - [Direction contract](docs/DIRECTION.md)
+- [Annotation rubric](docs/annotation-rubric.md)
 - [Sources and Agent-Reach](docs/sources.md)
 - [Harness X M6](docs/harness-x-m6.md)
 - [Testing lanes and quarantine](docs/testing.md)

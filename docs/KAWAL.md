@@ -39,7 +39,7 @@ P0 adalah lingkup penelitian/tesis yang realistis untuk satu tenant dan satu eng
 
 P0 **tidak** mencakup pembuktian kejadian nyata, sanksi administratif, dispatch darurat, integrasi pemerintah nyata, pengiriman balasan otomatis ke pelapor, audio/video, dokumen multipage, dashboard publik wajib, atau kapasitas produksi nasional.
 
-Tidak ada *human approval gate* pada runtime. KAWAL memutuskan secara otomatis; petugas simulator menangani tiket **setelah** tiket dibuat. Peneliti, evaluator, dan policy maintainer bekerja secara offline melalui dataset, evaluasi, serta konfigurasi yang terversi—bukan dengan menyetujui setiap kasus.
+Aksi otomatis tidak melewati antrean approval pada runtime. `ESCALATE_TO_HUMAN` adalah mode keputusan yang menghentikan eksekusi dan membuat review record lokal untuk ditinjau manusia, tanpa side effect eksternal. Petugas simulator menangani tiket **setelah** tiket dibuat. Peneliti, evaluator, dan policy maintainer bekerja secara offline melalui dataset, evaluasi, serta konfigurasi yang terversi.
 
 ## Prinsip Arsitektur
 
@@ -102,16 +102,17 @@ run(TaskInput) -> AgentResult
 
 Fungsi keputusan KAWAL menerima snapshot kasus, hasil agent, trust, konflik, field wajib, versi policy/directory, budget, dan keadaan operasional. Keluaran utamanya adalah decision record, reason code, rencana eksekusi, state berikutnya, serta command outbox.
 
-Hanya ada empat mode keputusan semantik:
+Hanya ada lima mode keputusan semantik:
 
 | Mode | Dipilih ketika |
 |---|---|
 | `EXECUTE` | Field wajib didukung bukti, rute berwenang valid, konflik tidak menghalangi, dan policy mengizinkan aksi. |
 | `RE_EVALUATE` | Tugas tambahan diperkirakan memberi nilai informasi positif dalam batas budget/deadline. |
 | `REQUEST_CLARIFICATION` | Ada fakta wajib yang hilang/ambigu dan hanya pelapor yang dapat melengkapinya. |
+| `ESCALATE_TO_HUMAN` | Risiko tinggi, konflik persisten, atau tidak ada aksi aman yang layak tanpa peninjauan manusia. |
 | `REJECT_IGNORE` | Bukti secara konklusif menunjukkan spam, non-complaint, atau out-of-scope. |
 
-`WAITING_DEPENDENCY`, `BLOCKED`, dan `UNRESOLVED` adalah **processing state**, bukan mode keputusan kelima. Contohnya, policy daemon timeout harus memblokir side effect dan menjadwalkan retry; sistem tidak boleh mengubahnya menjadi `REJECT_IGNORE`.
+`WAITING_DEPENDENCY`, `BLOCKED`, dan `UNRESOLVED` adalah **processing state**, bukan mode keputusan. Contohnya, policy daemon timeout harus memblokir side effect dan menjadwalkan retry; sistem tidak boleh mengubahnya menjadi `REJECT_IGNORE`.
 
 ### Empat Level Eskalasi
 
@@ -222,7 +223,7 @@ KAWAL berada pada tahap prototipe riset. Fokus evaluasi saat ini adalah harness 
 | Intelligence & kalibrasi lokal | Parser urutan BIO & span merger, TemperatureCalibrator & ECE metric, serta perangkuman densitas leksikal & BM25 reranker selesai. Bobot IndoBERT DAPT, four-head classifier, dan token classification NER head masih pending pelatihan eksternal. |
 | Runtime & registry model | Registry metadata artifak, verifikasi SHA-256 streaming, enforcement zero-network, unavailable-safe fallback downstream, dan harness CPU benchmark selesai. Benchmark CPU FP32 riil menunggu tersedianya checkpoint bobot. |
 | Policy | Stub Python fail-closed untuk `POL-02`, `POL-03`, dan `POL-06` dengan tiga yurisdiksi fiktif. Klien OPA fail-closed tersedia untuk pengujian. |
-| Decision layer | Fast path `EXECUTE` dan empat mode di `services/core/decision.py` tersedia dengan trust estimator, diagnosis konflik, VOI, dan egress gate. Mode `ESCALATE_TO_HUMAN` dari rancangan tesis belum diimplementasikan. |
+| Decision layer | Lima mode di `services/core/decision.py` tersedia dengan trust estimator, diagnosis konflik, VOI, egress gate, dan jalur `ESCALATE_TO_HUMAN` ke review lokal. |
 | State dan outbox | Supabase PostgreSQL menyimpan inbox, state, snapshot, decision, command, audit trace, outbox atomik, dan tabel model artifact; relay ber-lease memulihkan event setelah crash. |
 | Ticket Simulator | FastAPI in-memory: create, lookup operation, idempotent replay, conflict 409, dan operasi thread-safe. |
 | Monitor console | FastAPI + SQLite lokal untuk scan X replay/live, inspeksi trust decision, dan draft forwarding. |

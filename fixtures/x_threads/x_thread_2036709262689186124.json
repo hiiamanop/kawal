@@ -1,0 +1,130 @@
+{
+  "thread": {
+    "thread_id": "2036709262689186124",
+    "platform": "x",
+    "url": "https://x.com/BaseBDG/status/2036709262689186124",
+    "root_post_id": "2036709262689186124",
+    "posts": [
+      {
+        "post_id": "2036709262689186124",
+        "author_handle": "BaseBDG",
+        "text": "euy infokan puskesmas di bandung yg bisa scalling dong, atau klinik gigi yg scalling atas dan bawahnya 100rb-an. makasih! https://t.co/cBsaVkpDhE",
+        "url": "https://x.com/BaseBDG/status/2036709262689186124",
+        "posted_at": "2026-03-25T07:38:23Z",
+        "media_urls": [
+          "https://pbs.twimg.com/media/HEPYSB0XIAAwFoJ.jpg"
+        ],
+        "in_reply_to_id": null,
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": true
+      },
+      {
+        "post_id": "2036874147889090875",
+        "author_handle": "soyfaira",
+        "text": "@BaseBDG aku sblm puasa di sb dental ambil promo berdua 90k/org udh atas bawah",
+        "url": "https://x.com/soyfaira/status/2036874147889090875",
+        "posted_at": "2026-03-25T18:33:34Z",
+        "media_urls": [],
+        "in_reply_to_id": "2036709262689186124",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      },
+      {
+        "post_id": "2036768504402346199",
+        "author_handle": "Roastedcasheew",
+        "text": "@BaseBDG Dental Rakyat summarecon nderr! Itu nggak promo, aku pas bayar kaget haa atas bawah cepek ajaaaa tanpa embel2 promoo apapun",
+        "url": "https://x.com/Roastedcasheew/status/2036768504402346199",
+        "posted_at": "2026-03-25T11:33:47Z",
+        "media_urls": [],
+        "in_reply_to_id": "2036709262689186124",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      },
+      {
+        "post_id": "2036759697123103057",
+        "author_handle": "strawterflies",
+        "text": "@BaseBDG yuuu barengg https://t.co/mpVvZABeKT",
+        "url": "https://x.com/strawterflies/status/2036759697123103057",
+        "posted_at": "2026-03-25T10:58:47Z",
+        "media_urls": [
+          "https://pbs.twimg.com/media/HEQGJUxa8AAztEr.jpg"
+        ],
+        "in_reply_to_id": "2036709262689186124",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      },
+      {
+        "post_id": "2036757520782594084",
+        "author_handle": "capybara984499",
+        "text": "@BaseBDG Hmm sulit sih, rata rata 100 rb/rahang",
+        "url": "https://x.com/capybara984499/status/2036757520782594084",
+        "posted_at": "2026-03-25T10:50:08Z",
+        "media_urls": [],
+        "in_reply_to_id": "2036709262689186124",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      },
+      {
+        "post_id": "2036752545180434918",
+        "author_handle": "jimmyjemm",
+        "text": "@BaseBDG klinik deket rumahku lagi ada promo scalling rahang atas bawah cuma 200k",
+        "url": "https://x.com/jimmyjemm/status/2036752545180434918",
+        "posted_at": "2026-03-25T10:30:22Z",
+        "media_urls": [],
+        "in_reply_to_id": "2036709262689186124",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      },
+      {
+        "post_id": "2036738777788661884",
+        "author_handle": "AriefJunjunan_",
+        "text": "@BaseBDG Dental rakyat",
+        "url": "https://x.com/AriefJunjunan_/status/2036738777788661884",
+        "posted_at": "2026-03-25T09:35:40Z",
+        "media_urls": [],
+        "in_reply_to_id": "2036709262689186124",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      },
+      {
+        "post_id": "2036730405303591192",
+        "author_handle": "gurlfriendjjk",
+        "text": "@BaseBDG sama koas nder gratis, tp ada kontrol 2x tp full gratis",
+        "url": "https://x.com/gurlfriendjjk/status/2036730405303591192",
+        "posted_at": "2026-03-25T09:02:23Z",
+        "media_urls": [],
+        "in_reply_to_id": "2036709262689186124",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      },
+      {
+        "post_id": "2036724793601577047",
+        "author_handle": "jenghee_",
+        "text": "@BaseBDG Gaada sih nder. Rata2 scaling 100rb an di puskesmas",
+        "url": "https://x.com/jenghee_/status/2036724793601577047",
+        "posted_at": "2026-03-25T08:40:05Z",
+        "media_urls": [],
+        "in_reply_to_id": "2036709262689186124",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      }
+    ],
+    "hashtags": [],
+    "collected_at": "2026-12-17T03:26:23.330925Z",
+    "raw": {}
+  },
+  "provenance": {
+    "query": "puskesmas bandung",
+    "category_hint": "HEALTH_SERVICE",
+    "collected_at": "2026-12-17T03:26:23.331064+00:00"
+  }
+}

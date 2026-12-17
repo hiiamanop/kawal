@@ -1,0 +1,92 @@
+{
+  "thread": {
+    "thread_id": "2133384365602451557",
+    "platform": "x",
+    "url": "https://x.com/NenkMonica/status/2133384365602451557",
+    "root_post_id": "2133384365602451557",
+    "posts": [
+      {
+        "post_id": "2133384365602451557",
+        "author_handle": "NenkMonica",
+        "text": "Wilujeng Enjing Bandung !\nSejumlah titik yang tergenang banjir menambah damage kemacetan dan kesibukan di beberapa jalanan Kabupaten Bandung pagi ini (17/12) https://t.co/JQgyd34UZ5",
+        "url": "https://x.com/NenkMonica/status/2133384365602451557",
+        "posted_at": "2026-12-17T02:10:43Z",
+        "media_urls": [
+          "https://video.twimg.com/amplify_video/2133384313869840384/vid/avc1/720x1280/vLPM4OaiFNpKJUjj.mp4?tag=29"
+        ],
+        "in_reply_to_id": null,
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": true
+      },
+      {
+        "post_id": "2133393886777369013",
+        "author_handle": "fidyaapuji",
+        "text": "@NenkMonica Sungguh estetik sekali 😩",
+        "url": "https://x.com/fidyaapuji/status/2133393886777369013",
+        "posted_at": "2026-12-17T02:48:33Z",
+        "media_urls": [],
+        "in_reply_to_id": "2133384365602451557",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      },
+      {
+        "post_id": "2133392267641819620",
+        "author_handle": "ade_iman98",
+        "text": "@NenkMonica Gubernurnya jalan2 🫢",
+        "url": "https://x.com/ade_iman98/status/2133392267641819620",
+        "posted_at": "2026-12-17T02:42:07Z",
+        "media_urls": [],
+        "in_reply_to_id": "2133384365602451557",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      },
+      {
+        "post_id": "2133391532460060842",
+        "author_handle": "GardaGun",
+        "text": "@NenkMonica Gubernurnya luntang puntung pencitraan @gerindra @bang_dasco",
+        "url": "https://x.com/GardaGun/status/2133391532460060842",
+        "posted_at": "2026-12-17T02:39:12Z",
+        "media_urls": [],
+        "in_reply_to_id": "2133384365602451557",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      },
+      {
+        "post_id": "2133388166090592462",
+        "author_handle": "baco_djafa11377",
+        "text": "@NenkMonica Mana itu bapak aing yang maniak konten",
+        "url": "https://x.com/baco_djafa11377/status/2133388166090592462",
+        "posted_at": "2026-12-17T02:25:49Z",
+        "media_urls": [],
+        "in_reply_to_id": "2133384365602451557",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      },
+      {
+        "post_id": "2133386730942411103",
+        "author_handle": "mak_isal",
+        "text": "@NenkMonica Gubernur nya sibuk buat konten",
+        "url": "https://x.com/mak_isal/status/2133386730942411103",
+        "posted_at": "2026-12-17T02:20:07Z",
+        "media_urls": [],
+        "in_reply_to_id": "2133384365602451557",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      }
+    ],
+    "hashtags": [],
+    "collected_at": "2026-12-17T03:24:07.745640Z",
+    "raw": {}
+  },
+  "provenance": {
+    "query": "lapor jalan rusak bandung",
+    "category_hint": "ROAD",
+    "collected_at": "2026-12-17T03:24:07.745886+00:00"
+  }
+}

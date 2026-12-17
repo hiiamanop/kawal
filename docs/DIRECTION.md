@@ -58,9 +58,9 @@ not decision modes.
 
 The decision layer uses these components: contextual reliability, conflict
 diagnosis, expected value of information, deterministic policy gate, execution
-bridge, and an auditable decision trace. Current code in
-`services/core/decision.py` implements four modes; aligning it to the five-mode
-contract is Task P1.2 in the active plan.
+bridge, and an auditable decision trace. The runtime in `services/core/decision.py` implements the five-mode contract,
+including `ESCALATE_TO_HUMAN` as a local review record without external side
+effects.
 
 Execution outcomes never include external side effects beyond the local ticket
 simulator. `EXECUTE` may create an idempotent simulator ticket.

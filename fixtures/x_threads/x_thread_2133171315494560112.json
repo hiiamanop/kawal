@@ -1,0 +1,48 @@
+{
+  "thread": {
+    "thread_id": "2133171315494560112",
+    "platform": "x",
+    "url": "https://x.com/infobdg/status/2133171315494560112",
+    "root_post_id": "2133171315494560112",
+    "posts": [
+      {
+        "post_id": "2133171315494560112",
+        "author_handle": "infobdg",
+        "text": "Baru terdata 24% saja ☺️\n\n#infobdg https://t.co/kFD2soQY1V",
+        "url": "https://x.com/infobdg/status/2133171315494560112",
+        "posted_at": "2026-12-16T12:04:08Z",
+        "media_urls": [
+          "https://pbs.twimg.com/media/HZqMAN7aIAApk3V.jpg"
+        ],
+        "in_reply_to_id": null,
+        "quoted_post_id": null,
+        "hashtags": [
+          "#infobdg"
+        ],
+        "is_root": true
+      },
+      {
+        "post_id": "2133171351699804252",
+        "author_handle": "infobdg",
+        "text": "Bacaan: https://t.co/OnA698k9BB",
+        "url": "https://x.com/infobdg/status/2133171351699804252",
+        "posted_at": "2026-12-16T12:04:17Z",
+        "media_urls": [],
+        "in_reply_to_id": "2133171315494560112",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      }
+    ],
+    "hashtags": [
+      "#infobdg"
+    ],
+    "collected_at": "2026-12-17T03:27:59.578542Z",
+    "raw": {}
+  },
+  "provenance": {
+    "query": "bansos bandung",
+    "category_hint": "SOCIAL_AFFAIRS",
+    "collected_at": "2026-12-17T03:27:59.578690+00:00"
+  }
+}

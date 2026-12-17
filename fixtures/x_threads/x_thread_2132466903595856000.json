@@ -1,0 +1,45 @@
+{
+  "thread": {
+    "thread_id": "2132466903595856000",
+    "platform": "x",
+    "url": "https://x.com/PDAMKotaSMG/status/2132466903595856000",
+    "root_post_id": "2132466903595856000",
+    "posts": [
+      {
+        "post_id": "2132466843407585450",
+        "author_handle": "PDAMKotaSMG",
+        "text": "📢 **INFORMASI PEKERJAAN DARURAT** 📢\n\nSehubungan dengan adanya pekerjaan darurat perbaikan panel pompa intake di IPA Jatibarang, debit produksi air mengalami penurunan yang berdampak pada pelayanan distribusi air kepada pelanggan, khususnya di wilayah Semarang Barat. https://t.co/1OH9tei9vt",
+        "url": "https://x.com/PDAMKotaSMG/status/2132466843407585450",
+        "posted_at": "2026-12-14T13:24:49Z",
+        "media_urls": [
+          "https://pbs.twimg.com/media/HZgLRtuaUAEUEp7.jpg",
+          "https://pbs.twimg.com/media/HZgLSTsakAAkXQW.jpg"
+        ],
+        "in_reply_to_id": null,
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      },
+      {
+        "post_id": "2132466903595856000",
+        "author_handle": "PDAMKotaSMG",
+        "text": "Gangguan yang terjadi berupa tekanan air mengecil hingga sementara tidak mengalir.\n\n🗓️ **Waktu Pekerjaan**\nSenin, 14 Desember 2026\n⏰ Pukul 19.30 WIB – selesai",
+        "url": "https://x.com/PDAMKotaSMG/status/2132466903595856000",
+        "posted_at": "2026-12-14T13:25:03Z",
+        "media_urls": [],
+        "in_reply_to_id": "2132466843407585450",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": true
+      }
+    ],
+    "hashtags": [],
+    "collected_at": "2026-12-17T03:25:32.223664Z",
+    "raw": {}
+  },
+  "provenance": {
+    "query": "pdam bocor bandung",
+    "category_hint": "CLEAN_WATER",
+    "collected_at": "2026-12-17T03:25:32.223786+00:00"
+  }
+}

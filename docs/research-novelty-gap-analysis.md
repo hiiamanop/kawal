@@ -43,7 +43,7 @@ Dengan demikian, objek penelitian yang tepat adalah **policy- and trust-aware de
 
 | Gap | Komponen KAWAL | Status bukti saat ini | Bukti yang masih dibutuhkan sebelum klaim tesis kuat |
 |---|---|---|---|
-| Action orchestration | `services/core/decision.py`, empat mode | Implementasi dan unit test tersedia | Gold action set offline; evaluasi held-out yang benar-benar independen |
+| Action orchestration | `services/core/decision.py`, lima mode | Implementasi dan unit test tersedia | Gold action set offline; evaluasi held-out yang benar-benar independen |
 | Thread context + clarification | `contracts/harness.py`, `services/harness/sources.py`, `services/clarification/` | Model `SourceThread`, adapter Agent-Reach thread, replay fixture, dan state machine klarifikasi tersedia | Evaluasi konteks thread dengan sumber Agent-Reach live dan data berlabel; klarifikasi hanya draft karena Agent-Reach read-only |
 | Contextual trust | `estimate_contextual_trust()` | Implementasi formula dan determinism test tersedia | Statistik trust dari dev labels yang frozen; uji P vs B3/A1 pada data independen |
 | Conflict-aware action | `diagnose_conflict()` | Taksonomi 7 conflict types dan test tersedia | Dataset conflict berlabel; F1 diagnosis dan incorrect-execute rate pada conflict subset |

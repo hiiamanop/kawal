@@ -37,12 +37,13 @@ def _make_dummy_sample(case_id: str, family_id: str, mode: DecisionMode) -> Eval
 def test_action_macro_f1_computation() -> None:
     targets = [DecisionMode.EXECUTE, DecisionMode.REQUEST_CLARIFICATION]
     preds = [DecisionMode.EXECUTE, DecisionMode.REQUEST_CLARIFICATION]
-    assert compute_action_macro_f1(preds, targets) == 0.5
+    assert compute_action_macro_f1(preds, targets) == 0.4
 
     all_targets = [
         DecisionMode.EXECUTE,
         DecisionMode.RE_EVALUATE,
         DecisionMode.REQUEST_CLARIFICATION,
+        DecisionMode.ESCALATE_TO_HUMAN,
         DecisionMode.REJECT_IGNORE,
     ]
     assert compute_action_macro_f1(all_targets, all_targets) == 1.0

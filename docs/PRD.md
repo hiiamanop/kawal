@@ -30,7 +30,7 @@ research_title: "Trust- and Policy-Aware Intelligent Orchestration for Public Co
 | Status angka | Semua target, threshold, budget, dan ukuran dataset di bawah merupakan rancangan awal; bukan hasil pengukuran |
 | Aturan pembekuan | Keputusan stack tetap; hyperparameter dipilih hanya pada development set dan dibekukan sebelum test |
 
-Dokumen ini menggantikan spesifikasi runtime lama. Tidak ada human approval, antrean human review, atau human escalation dalam keputusan KAWAL. Evaluator manusia menulis atau menilai data penelitian secara offline; petugas menangani tiket **sesudah** sistem membuatnya. Kedua peran tersebut tidak menjadi approval gate runtime.
+Dokumen ini menggantikan spesifikasi runtime lama. Aksi otomatis tidak melewati antrean approval. `ESCALATE_TO_HUMAN` adalah mode keputusan semantik yang membuat review record lokal tanpa side effect eksternal. Evaluator manusia menulis atau menilai data penelitian secara offline; petugas menangani tiket **sesudah** sistem membuatnya.
 
 ## 2. Executive Summary
 
@@ -525,7 +525,7 @@ Tidak ada `REQUIRE_HUMAN`. Missing policy/authority data tidak “diselesaikan�
 
 ### 29.1 Feasible actions dan utility
 
-Bangun himpunan kandidat dari empat mode beserta execution plans. Buang kandidat yang melanggar hard policy atau tidak memiliki capability/budget. Untuk `EXECUTE`, required fields, evidence coverage, route valid, dan conflict constraint harus terpenuhi. Jika field wajib bergantung pada gambar yang egress-nya ditolak karena sensitif atau ambigu, kandidat `EXECUTE` dibuang dan sistem memilih `REQUEST_CLARIFICATION` berbasis teks bila masih dalam batas ronde.
+Bangun himpunan kandidat dari lima mode beserta execution plans. Buang kandidat yang melanggar hard policy atau tidak memiliki capability/budget. Untuk `EXECUTE`, required fields, evidence coverage, route valid, dan conflict constraint harus terpenuhi. Jika field wajib bergantung pada gambar yang egress-nya ditolak karena sensitif atau ambigu, kandidat `EXECUTE` dibuang dan sistem memilih `REQUEST_CLARIFICATION` berbasis teks bila masih dalam batas ronde. `ESCALATE_TO_HUMAN` dipilih saat risiko tinggi, konflik material persisten, atau tidak ada aksi aman yang layak; mode ini tidak menjalankan side effect eksternal dan hanya membuat review record lokal.
 
 Utility usulan:
 
@@ -552,8 +552,10 @@ on event:
   filter through hard policy and remaining resource reservations
   if confident noncomplaint/spam/out-of-scope with supporting evidence:
       choose REJECT_IGNORE with explicit reason
-  else if essential missing fact can only be supplied by reporter:
+  else if essential missing fact can only be supplied by reporter and case is not high-risk:
       choose REQUEST_CLARIFICATION if round/channel policy allows
+  else if high risk, persistent conflict, or no safe feasible plan remains:
+      choose ESCALATE_TO_HUMAN and create a local review record
   else:
       estimate feasible execute utility and re-evaluation VOI
       choose best feasible plan with deterministic tie-break
@@ -565,7 +567,7 @@ on event:
 
 Tie-break: lower expected error loss, lower resource cost, fixed action/plan order. High risk menaikkan cost of wrong decision, bukan memaksa clarification atau manusia. Sufficient high-risk case dengan route valid langsung `EXECUTE` urgent/priority sesuai rubric.
 
-**Architecture Note / Open Issue — empat mode dan kehabisan resource.** Mode semantik tidak menutupi keadaan “provider sedang outage” atau “policy bundle belum tersedia”. Memaksa salah satu keputusan terminal akan memalsukan hasil. Opsi: mode kelima, atau operational state terpisah. Rekomendasi: tetap empat mode; `WAITING_DEPENDENCY/BLOCKED` hanya status pekerjaan tanpa decision baru. Pada batas akhir, catat `UNRESOLVED` dengan reason, bukan otomatis reject. Unresolved wajib masuk denominator keberhasilan evaluasi.
+**Architecture Note — lima mode dan kehabisan resource.** Mode semantik tidak menutupi keadaan “provider sedang outage” atau “policy bundle belum tersedia”. Memaksa salah satu keputusan terminal akan memalsukan hasil. `WAITING_DEPENDENCY/BLOCKED` tetap status pekerjaan tanpa decision baru. Pada batas akhir, catat `UNRESOLVED` dengan reason, bukan otomatis reject. Unresolved wajib masuk denominator keberhasilan evaluasi. `ESCALATE_TO_HUMAN` adalah mode kelima yang sah dan hanya membuat review record lokal.
 
 ## 30. Action Semantics
 
@@ -574,11 +576,12 @@ Tie-break: lower expected error loss, lower resource cost, fixed action/plan ord
 | `EXECUTE` | EXECUTE | Information sufficient, route valid, policy ALLOW, decision fresh | Ticket create/update melalui gateway → EXECUTING → TICKETED |
 | `RE_EVALUATE` | RE-EVALUATE | Task tambahan berpotensi memberi informasi dan budget cukup | Dispatch bounded task → WAITING_RESULTS |
 | `REQUEST_CLARIFICATION` | REQUEST CLARIFICATION | Missing/ambiguous fact yang dapat dijawab pelapor | Safe question melalui gateway → WAITING_CLARIFICATION |
+| `ESCALATE_TO_HUMAN` | ESCALATE TO HUMAN | Risiko tinggi, konflik persisten, atau tidak ada aksi aman yang layak | Review record lokal tanpa side effect eksternal → WAITING_HUMAN_REVIEW |
 | `REJECT_IGNORE` | REJECT / IGNORE | Evidence mendukung noncomplaint/spam/out-of-scope | REJECTED/IGNORED dengan reason; reply opsional sesuai policy |
 
 Execution strategies: `CREATE_NORMAL_TICKET`, `CREATE_PRIORITY_TICKET`, `CREATE_URGENT_TICKET`, `CREATE_SENSITIVE_TICKET`. Sensitivity dan urgency adalah dua sumbu. Untuk sensitive case, strategy `CREATE_SENSITIVE_TICKET` membawa `priority=NORMAL/PRIORITY/URGENT` dan `visibility=RESTRICTED`; tidak menghilangkan urgency. Subsequent execution menggunakan `UPDATE_TICKET`, `TRANSFER_TICKET`, atau `CLOSE_TICKET` sesuai command scope dan policy.
 
-Clarification memakai template kategori/missing field; maksimal dua pertanyaan singkat per round. LLM hanya jika konteks kompleks dan budget tersedia. Contoh: “Pasar yang dimaksud berada di kelurahan dan kecamatan mana?” Jangan bertanya ulang field yang sudah didukung evidence. Jika tiga rounds tidak menyelesaikan masalah, case `UNRESOLVED_CLARIFICATION_LIMIT`; no forced ticket dan no human escalation.
+Clarification memakai template kategori/missing field; maksimal dua pertanyaan singkat per round. LLM hanya jika konteks kompleks dan budget tersedia. Contoh: “Pasar yang dimaksud berada di kelurahan dan kecamatan mana?” Jangan bertanya ulang field yang sudah didukung evidence. Jika tiga rounds tidak menyelesaikan masalah, case `UNRESOLVED_CLARIFICATION_LIMIT`; no forced ticket. Jika kasus tetap berisiko tinggi atau tidak ada aksi aman, mode `ESCALATE_TO_HUMAN` membuat review record lokal tanpa side effect eksternal.
 
 ```mermaid
 stateDiagram-v2
@@ -591,6 +594,8 @@ stateDiagram-v2
     WAITING_CLARIFICATION --> READY: reply terkait
     ANALYZING --> EXECUTING: EXECUTE lolos gate
     EXECUTING --> TICKETED: receipt terkonfirmasi
+    ANALYZING --> WAITING_HUMAN_REVIEW: ESCALATE_TO_HUMAN
+    WAITING_HUMAN_REVIEW --> ANALYZING: review selesai
     ANALYZING --> REJECTED: REJECT_IGNORE
     ANALYZING --> WAITING_DEPENDENCY: outage
     WAITING_DEPENDENCY --> READY: dependency pulih
@@ -1084,7 +1089,7 @@ Roadmap awal 24 minggu untuk satu engineer, dengan scope enam kategori dan satu 
 | 1–3 | PRD-01 Foundation | ADR, schemas, Supabase migrations, broker, inbox/outbox, replay, policy skeleton, minimal simulator create |
 | 4–6 | PRD-02 Thread Context & Source Discovery | Agent-Reach thread/search adapter, `SourceThread`, fixture capture, replay thread, hashtag/media/reply context |
 | 7–10 | PRD-03 Data & Local Intelligence | Generator/splits, DAPT, four-head SFT, NER, chunk aggregator, CPU serving; model cards dan dev metrics |
-| 11–14 | PRD-04 Orchestration Research | Trust/conflict/VOI, selective LLM, VLM, deterministic policy, budget ledger; empat modes end-to-end |
+| 11–14 | PRD-04 Orchestration Research | Trust/conflict/VOI, selective LLM, VLM, deterministic policy, budget ledger; lima mode end-to-end |
 | 15–17 | PRD-05 Execution & Reliability | Simulator seluruh operasi/faults, message ledger, isolation/backpressure, stale evidence, idempotency suite |
 | 18–21 | PRD-06 Evaluation | Freeze human/synthetic tests; B0–B4/A1–A5 runs, load/faults, paired outputs |
 | 22–24 | Analysis & Thesis | Statistical report, error taxonomy, reproducibility package, thesis writing, buffer defect fixes |
@@ -1098,8 +1103,8 @@ Vertical slice pertama: replay satu thread fixture dengan hashtag dan balasan �
 - Seluruh P0 requirements memiliki implementation reference dan acceptance evidence; kritikal policy/idempotency defects tertutup.
 - Alur live Agent-Reach dan replay connector berjalan dengan konteks thread, hashtag, media, klarifikasi draft, dan provenance yang dapat direplay.
 - DAPT IndoBERT Base, multi-task fine-tuning, NER, chunking, embedding duplicate, structured routing, remote VLM, selective LLM tersedia dan terversi.
-- KAWAL menjadi satu-satunya orchestration authority; tidak ada approval manusia atau direct agent-to-agent dispatch.
-- Empat modes, operational unresolved handling, policy gate, trust, conflict, escalation, dan resource reservations berjalan end-to-end.
+- KAWAL menjadi satu-satunya orchestration authority; tidak ada approval manual untuk aksi otomatis atau direct agent-to-agent dispatch.
+- Lima modes, operational unresolved handling, policy gate, trust, conflict, escalation, dan resource reservations berjalan end-to-end.
 - Ticket simulator mendukung seluruh operasi dan fault profiles, termasuk commit-then-timeout reconciliation.
 - Data split/gold/label observability dan calibration/trust leakage audit selesai; human-written held-out tersedia atau kekurangan jumlahnya dilaporkan sebagai limitation eksplisit.
 - B0–B4, P, A1–A5 dijalankan pada frozen manifest; metrics kualitas/safety/cost/latency/throughput/bandwidth/reliability beserta denominator dan CI tersedia.

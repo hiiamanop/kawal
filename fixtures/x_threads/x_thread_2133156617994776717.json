@@ -1,0 +1,60 @@
+{
+  "thread": {
+    "thread_id": "2133156617994776717",
+    "platform": "x",
+    "url": "https://x.com/infobdg/status/2133156617994776717",
+    "root_post_id": "2133156617994776717",
+    "posts": [
+      {
+        "post_id": "2133156617994776717",
+        "author_handle": "infobdg",
+        "text": "Drainase akan dinormalisasi.\n\n#infobdg https://t.co/yzSY4WwOuv",
+        "url": "https://x.com/infobdg/status/2133156617994776717",
+        "posted_at": "2026-12-16T11:05:44Z",
+        "media_urls": [
+          "https://pbs.twimg.com/media/HZp-ouCagAE90dv.jpg"
+        ],
+        "in_reply_to_id": null,
+        "quoted_post_id": null,
+        "hashtags": [
+          "#infobdg"
+        ],
+        "is_root": true
+      },
+      {
+        "post_id": "2133403166209364225",
+        "author_handle": "Aris025282571",
+        "text": "@infobdg Bandung banyak kegiatan normalisasi drainase dg membongkar bangli2..... sayangnya semakin banyak normalisasi koq banjirnya jg meningkat... ada apa? ... mgkn bisa ada yg menjelaskan",
+        "url": "https://x.com/Aris025282571/status/2133403166209364225",
+        "posted_at": "2026-12-17T03:25:26Z",
+        "media_urls": [],
+        "in_reply_to_id": "2133156617994776717",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      },
+      {
+        "post_id": "2133156684822712440",
+        "author_handle": "infobdg",
+        "text": "Bacaan: https://t.co/ER9kQDvuNu",
+        "url": "https://x.com/infobdg/status/2133156684822712440",
+        "posted_at": "2026-12-16T11:06:00Z",
+        "media_urls": [],
+        "in_reply_to_id": "2133156617994776717",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      }
+    ],
+    "hashtags": [
+      "#infobdg"
+    ],
+    "collected_at": "2026-12-17T03:29:42.130830Z",
+    "raw": {}
+  },
+  "provenance": {
+    "query": "drainase bandung",
+    "category_hint": "DRAINAGE_FLOOD",
+    "collected_at": "2026-12-17T03:29:42.130968+00:00"
+  }
+}

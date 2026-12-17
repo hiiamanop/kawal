@@ -1,0 +1,460 @@
+{
+  "version": 1,
+  "threads": [
+    {
+      "thread_id": "1748544219541840368",
+      "file": "x_threads/x_thread_1748544219541840368.json",
+      "url": "https://x.com/BaseBDG/status/1748544219541840368",
+      "author_handle": "BaseBDG",
+      "category_hint": "PARKS_HOUSING",
+      "query": "taman kota bandung",
+      "post_count": 25,
+      "hashtags": [],
+      "collected_at": "2026-12-17T03:28:50.394783+00:00",
+      "sha256": "c5d3e8eef59a6d3cb87d5d2b1ccbbb59477beb7f4135213efdb2f71339ca1fc9"
+    },
+    {
+      "thread_id": "1800818002407104515",
+      "file": "x_threads/x_thread_1800818002407104515.json",
+      "url": "https://x.com/kompascom/status/1800818002407104515",
+      "author_handle": "kompascom",
+      "category_hint": "WASTE",
+      "query": "sampah menumpuk bandung",
+      "post_count": 50,
+      "hashtags": [
+        "#sampah",
+        "#sungaicitarum",
+        "#jawabarat"
+      ],
+      "collected_at": "2026-12-17T03:25:01.406276+00:00",
+      "sha256": "e5db041c20729669be468d65b5d83f4f3c565f61d21388bd304659a3150ecb6b"
+    },
+    {
+      "thread_id": "1813019870528983319",
+      "file": "x_threads/x_thread_1813019870528983319.json",
+      "url": "https://x.com/collegemfs/status/1813019870528983319",
+      "author_handle": "collegemfs",
+      "category_hint": "PARKS_HOUSING",
+      "query": "taman kota bandung",
+      "post_count": 13,
+      "hashtags": [],
+      "collected_at": "2026-12-17T03:28:55.774506+00:00",
+      "sha256": "9bac489130979d4b0fd33c42f4d4817dbc6f812250e39038b90b00a224f2442f"
+    },
+    {
+      "thread_id": "1885531551234158892",
+      "file": "x_threads/x_thread_1885531551234158892.json",
+      "url": "https://x.com/BaseBDG/status/1885531551234158892",
+      "author_handle": "BaseBDG",
+      "category_hint": "ROAD",
+      "query": "jalan berlubang bandung",
+      "post_count": 50,
+      "hashtags": [],
+      "collected_at": "2026-12-17T03:29:16.494633+00:00",
+      "sha256": "8b19b0a99c08a9aba22e092f058a21888f73546dd04d098f813c63103422a17b"
+    },
+    {
+      "thread_id": "1972534403101528412",
+      "file": "x_threads/x_thread_1972534403101528412.json",
+      "url": "https://x.com/nottyourtypeee_/status/1972534403101528412",
+      "author_handle": "nottyourtypeee_",
+      "category_hint": "TRANSPORTATION",
+      "query": "angkot bandung",
+      "post_count": 3,
+      "hashtags": [],
+      "collected_at": "2026-12-17T03:27:08.655226+00:00",
+      "sha256": "0a0ae79c6ffc06f66d97fef3797cddd8420db60c6a9c56f73dfd89ae1e1e10b5"
+    },
+    {
+      "thread_id": "2036709262689186124",
+      "file": "x_threads/x_thread_2036709262689186124.json",
+      "url": "https://x.com/BaseBDG/status/2036709262689186124",
+      "author_handle": "BaseBDG",
+      "category_hint": "HEALTH_SERVICE",
+      "query": "puskesmas bandung",
+      "post_count": 9,
+      "hashtags": [],
+      "collected_at": "2026-12-17T03:26:23.331559+00:00",
+      "sha256": "b64ab329fc216e32027e65db647fa9364a86d855d695d8342793ff53fcaecf53"
+    },
+    {
+      "thread_id": "2119709280198963206",
+      "file": "x_threads/x_thread_2119709280198963206.json",
+      "url": "https://x.com/pikiran_rakyat/status/2119709280198963206",
+      "author_handle": "pikiran_rakyat",
+      "category_hint": "WASTE",
+      "query": "sampah bandung",
+      "post_count": 1,
+      "hashtags": [
+        "#sampah",
+        "#Bandung",
+        "#tegalega"
+      ],
+      "collected_at": "2026-12-17T03:30:13.275667+00:00",
+      "sha256": "8650bd9cc18a96089f7a0b82ddc93517fcb8561897fe9cf600a3f868c7555513"
+    },
+    {
+      "thread_id": "2124708020500463822",
+      "file": "x_threads/x_thread_2124708020500463822.json",
+      "url": "https://x.com/Metro_TV/status/2124708020500463822",
+      "author_handle": "Metro_TV",
+      "category_hint": "WASTE",
+      "query": "sampah menumpuk bandung",
+      "post_count": 1,
+      "hashtags": [
+        "#Bandung",
+        "#Sampah",
+        "#SPIMetroTV"
+      ],
+      "collected_at": "2026-12-17T03:25:06.908516+00:00",
+      "sha256": "d5415805c693412221b436f4093205ed79fa120fa0713492b97353ac8690f69e"
+    },
+    {
+      "thread_id": "2131200665276035206",
+      "file": "x_threads/x_thread_2131200665276035206.json",
+      "url": "https://x.com/your9winewine/status/2131200665276035206",
+      "author_handle": "your9winewine",
+      "category_hint": "CIVIL_ADMIN",
+      "query": "ktp dukcapil bandung",
+      "post_count": 7,
+      "hashtags": [],
+      "collected_at": "2026-12-17T03:25:57.781427+00:00",
+      "sha256": "e89b1d8412943f01e18be5b3d669af8d26fad2abd2416a7c8fcc1d45c2d82641"
+    },
+    {
+      "thread_id": "2131324238162444300",
+      "file": "x_threads/x_thread_2131324238162444300.json",
+      "url": "https://x.com/infobdg/status/2131324238162444300",
+      "author_handle": "infobdg",
+      "category_hint": "FIRE_RESCUE",
+      "query": "pohon tumbang bandung",
+      "post_count": 2,
+      "hashtags": [
+        "#infobdg"
+      ],
+      "collected_at": "2026-12-17T03:27:34.300644+00:00",
+      "sha256": "6a12c6293ec41c63b999ed486165b472f947dda5edcae9d182febfab35525045"
+    },
+    {
+      "thread_id": "2131382802809790881",
+      "file": "x_threads/x_thread_2131382802809790881.json",
+      "url": "https://x.com/infobdg/status/2131382802809790881",
+      "author_handle": "infobdg",
+      "category_hint": "FIRE_RESCUE",
+      "query": "pohon tumbang bandung",
+      "post_count": 1,
+      "hashtags": [
+        "#infobdg"
+      ],
+      "collected_at": "2026-12-17T03:27:39.536071+00:00",
+      "sha256": "13f2be30b7cfc484a86ed51a574b9f6546aa11087ddb87d8c8d523aa611ec491"
+    },
+    {
+      "thread_id": "2131963170155790687",
+      "file": "x_threads/x_thread_2131963170155790687.json",
+      "url": "https://x.com/halo_bandung/status/2131963170155790687",
+      "author_handle": "halo_bandung",
+      "category_hint": "PUBLIC_ORDER",
+      "query": "parkir liar bandung",
+      "post_count": 1,
+      "hashtags": [
+        "#BandungUTAMA"
+      ],
+      "collected_at": "2026-12-17T03:26:43.580018+00:00",
+      "sha256": "0c3ef33b9485c6ced296b6d7ae2fdbe4a64e866891ca93f868ec552c1858030b"
+    },
+    {
+      "thread_id": "2132034006397116889",
+      "file": "x_threads/x_thread_2132034006397116889.json",
+      "url": "https://x.com/NenkMonica/status/2132034006397116889",
+      "author_handle": "NenkMonica",
+      "category_hint": "DRAINAGE_FLOOD",
+      "query": "banjir bandung",
+      "post_count": 50,
+      "hashtags": [
+        "#pelampung"
+      ],
+      "collected_at": "2026-12-17T03:24:39.833066+00:00",
+      "sha256": "c759eaf3721929d7c9aa4e1ebf1e12bc955b2d0998050c2af3b4e99427d28e24"
+    },
+    {
+      "thread_id": "2132312769030685162",
+      "file": "x_threads/x_thread_2132312769030685162.json",
+      "url": "https://x.com/wani_piro88/status/2132312769030685162",
+      "author_handle": "wani_piro88",
+      "category_hint": "EDUCATION",
+      "query": "sekolah rusak bandung",
+      "post_count": 1,
+      "hashtags": [],
+      "collected_at": "2026-12-17T03:28:24.151945+00:00",
+      "sha256": "16c4b72b0672102aae1b552f27bf338f51a69d7ff54b0d6772f4319aecfb063e"
+    },
+    {
+      "thread_id": "2132386996480037172",
+      "file": "x_threads/x_thread_2132386996480037172.json",
+      "url": "https://x.com/varalel/status/2132386996480037172",
+      "author_handle": "varalel",
+      "category_hint": "PUBLIC_ORDER",
+      "query": "parkir liar bandung",
+      "post_count": 5,
+      "hashtags": [],
+      "collected_at": "2026-12-17T03:26:49.146764+00:00",
+      "sha256": "48f07427dc0de8a93b7eaf3098f2a7543832a5176fb50a5a01154f1e894068cb"
+    },
+    {
+      "thread_id": "2132466843407585450",
+      "file": "x_threads/x_thread_2132466843407585450.json",
+      "url": "https://x.com/PDAMKotaSMG/status/2132466843407585450",
+      "author_handle": "PDAMKotaSMG",
+      "category_hint": "CLEAN_WATER",
+      "query": "pdam bocor bandung",
+      "post_count": 4,
+      "hashtags": [],
+      "collected_at": "2026-12-17T03:25:26.436674+00:00",
+      "sha256": "8c6a6d69efc6521022dcd94751ef8dc257efc138ee4c1e0db5c820edafce89bd"
+    },
+    {
+      "thread_id": "2132466903595856000",
+      "file": "x_threads/x_thread_2132466903595856000.json",
+      "url": "https://x.com/PDAMKotaSMG/status/2132466903595856000",
+      "author_handle": "PDAMKotaSMG",
+      "category_hint": "CLEAN_WATER",
+      "query": "pdam bocor bandung",
+      "post_count": 2,
+      "hashtags": [],
+      "collected_at": "2026-12-17T03:25:32.224228+00:00",
+      "sha256": "0d62498defd1cc98b22bc3ec97b9a1ca0e21bdaa6be49720f9401f097ebb6e98"
+    },
+    {
+      "thread_id": "2132472400218599777",
+      "file": "x_threads/x_thread_2132472400218599777.json",
+      "url": "https://x.com/namasayalaut/status/2132472400218599777",
+      "author_handle": "namasayalaut",
+      "category_hint": "HEALTH_SERVICE",
+      "query": "puskesmas bandung",
+      "post_count": 23,
+      "hashtags": [],
+      "collected_at": "2026-12-17T03:26:17.544360+00:00",
+      "sha256": "b1fd53b3b77d7f2692251c1c2908599daa698cf0f0c1247c97b466fa2deed8e3"
+    },
+    {
+      "thread_id": "2132798707083235717",
+      "file": "x_threads/x_thread_2132798707083235717.json",
+      "url": "https://x.com/luneether_taLk/status/2132798707083235717",
+      "author_handle": "luneether_taLk",
+      "category_hint": "DRAINAGE_FLOOD",
+      "query": "banjir bandung",
+      "post_count": 50,
+      "hashtags": [],
+      "collected_at": "2026-12-17T03:24:33.537789+00:00",
+      "sha256": "e7de62799ff22caa491ebe626e34c6932acb1e19d0db12008378d3d8e52baf01"
+    },
+    {
+      "thread_id": "2132807797272416364",
+      "file": "x_threads/x_thread_2132807797272416364.json",
+      "url": "https://x.com/nugrohoiif/status/2132807797272416364",
+      "author_handle": "nugrohoiif",
+      "category_hint": "EDUCATION",
+      "query": "sekolah rusak bandung",
+      "post_count": 7,
+      "hashtags": [],
+      "collected_at": "2026-12-17T03:28:30.090400+00:00",
+      "sha256": "52a7cb3a3b32cbcf95e2300cb4f354e460f01dd93dc5035cc61b804237203726"
+    },
+    {
+      "thread_id": "2132897391514997028",
+      "file": "x_threads/x_thread_2132897391514997028.json",
+      "url": "https://x.com/yessyrosyadi/status/2132897391514997028",
+      "author_handle": "yessyrosyadi",
+      "category_hint": "ROAD",
+      "query": "jalan berlubang bandung",
+      "post_count": 20,
+      "hashtags": [],
+      "collected_at": "2026-12-17T03:29:22.104786+00:00",
+      "sha256": "e5ec232921c765da1a25a4d89270429406a26fb33bbf2d06d9982367c4b8bd73"
+    },
+    {
+      "thread_id": "2132962656675832155",
+      "file": "x_threads/x_thread_2132962656675832155.json",
+      "url": "https://x.com/Demokrat_TV/status/2132962656675832155",
+      "author_handle": "Demokrat_TV",
+      "category_hint": "WASTE",
+      "query": "sampah bandung",
+      "post_count": 2,
+      "hashtags": [
+        "#ahy",
+        "#tpst",
+        "#tegallega"
+      ],
+      "collected_at": "2026-12-17T03:30:07.984237+00:00",
+      "sha256": "d9fae93f8bb6ce59c3eaf16bf106272b9e026f382477158b3604bc55f3316f25"
+    },
+    {
+      "thread_id": "2133156617994776717",
+      "file": "x_threads/x_thread_2133156617994776717.json",
+      "url": "https://x.com/infobdg/status/2133156617994776717",
+      "author_handle": "infobdg",
+      "category_hint": "DRAINAGE_FLOOD",
+      "query": "drainase bandung",
+      "post_count": 3,
+      "hashtags": [
+        "#infobdg"
+      ],
+      "collected_at": "2026-12-17T03:29:42.131401+00:00",
+      "sha256": "f36f6c99a15dc0a2a691cbb8407fea3b0e036cc9fc7ea1077c09e51461b30623"
+    },
+    {
+      "thread_id": "2133171315494560112",
+      "file": "x_threads/x_thread_2133171315494560112.json",
+      "url": "https://x.com/infobdg/status/2133171315494560112",
+      "author_handle": "infobdg",
+      "category_hint": "SOCIAL_AFFAIRS",
+      "query": "bansos bandung",
+      "post_count": 2,
+      "hashtags": [
+        "#infobdg"
+      ],
+      "collected_at": "2026-12-17T03:27:59.579120+00:00",
+      "sha256": "b7239ef96004a0e9cd0b372efea94091734cba19410f0c51c363adffa044a2c4"
+    },
+    {
+      "thread_id": "2133171351699804252",
+      "file": "x_threads/x_thread_2133171351699804252.json",
+      "url": "https://x.com/infobdg/status/2133171351699804252",
+      "author_handle": "infobdg",
+      "category_hint": "SOCIAL_AFFAIRS",
+      "query": "bansos bandung",
+      "post_count": 2,
+      "hashtags": [
+        "#infobdg"
+      ],
+      "collected_at": "2026-12-17T03:28:05.312533+00:00",
+      "sha256": "5fa93732498ae029fcfea635b94270755861ccc9eef8a72e823c30e495e750d4"
+    },
+    {
+      "thread_id": "2133384365602451557",
+      "file": "x_threads/x_thread_2133384365602451557.json",
+      "url": "https://x.com/NenkMonica/status/2133384365602451557",
+      "author_handle": "NenkMonica",
+      "category_hint": "ROAD",
+      "query": "lapor jalan rusak bandung",
+      "post_count": 6,
+      "hashtags": [],
+      "collected_at": "2026-12-17T03:24:07.746401+00:00",
+      "sha256": "7632427eabfa3b0a65cb72747e685670e61a6772cc86623d9d4d1bbc0548e4fd"
+    },
+    {
+      "thread_id": "2133386914334163008",
+      "file": "x_threads/x_thread_2133386914334163008.json",
+      "url": "https://x.com/zxzxccvvf/status/2133386914334163008",
+      "author_handle": "zxzxccvvf",
+      "category_hint": "CIVIL_ADMIN",
+      "query": "ktp dukcapil bandung",
+      "post_count": 3,
+      "hashtags": [],
+      "collected_at": "2026-12-17T03:25:51.652041+00:00",
+      "sha256": "3f32b9d6f250d5c9568e0f09d52eae87a470220b4687c146a2af2f5bc70464b2"
+    },
+    {
+      "thread_id": "2133395376954806607",
+      "file": "x_threads/x_thread_2133395376954806607.json",
+      "url": "https://x.com/handolci/status/2133395376954806607",
+      "author_handle": "handolci",
+      "category_hint": "TRANSPORTATION",
+      "query": "angkot bandung",
+      "post_count": 16,
+      "hashtags": [],
+      "collected_at": "2026-12-17T03:27:14.638235+00:00",
+      "sha256": "76186aee2fab695a3d38828e1fd909a4483807ff496e38f3b1e541daab8b8a4e"
+    },
+    {
+      "thread_id": "2133398115571077141",
+      "file": "x_threads/x_thread_2133398115571077141.json",
+      "url": "https://x.com/Polsek_tabanan/status/2133398115571077141",
+      "author_handle": "Polsek_tabanan",
+      "category_hint": "ROAD",
+      "query": "lapor jalan rusak bandung",
+      "post_count": 1,
+      "hashtags": [],
+      "collected_at": "2026-12-17T03:24:13.681899+00:00",
+      "sha256": "eac8324e292edd3fc76816230fc0a58c2627af1474c372637baf196f7186888b"
+    },
+    {
+      "thread_id": "2133403166209364225",
+      "file": "x_threads/x_thread_2133403166209364225.json",
+      "url": "https://x.com/Aris025282571/status/2133403166209364225",
+      "author_handle": "Aris025282571",
+      "category_hint": "DRAINAGE_FLOOD",
+      "query": "drainase bandung",
+      "post_count": 2,
+      "hashtags": [
+        "#infobdg"
+      ],
+      "collected_at": "2026-12-17T03:29:48.013052+00:00",
+      "sha256": "1620d8d009c476c5bf96a9c9387a3af2945f70b1361a1f5436501adf03749464"
+    }
+  ],
+  "queries": [
+    {
+      "query": "angkot bandung",
+      "category_hint": "TRANSPORTATION"
+    },
+    {
+      "query": "banjir bandung",
+      "category_hint": "DRAINAGE_FLOOD"
+    },
+    {
+      "query": "bansos bandung",
+      "category_hint": "SOCIAL_AFFAIRS"
+    },
+    {
+      "query": "drainase bandung",
+      "category_hint": "DRAINAGE_FLOOD"
+    },
+    {
+      "query": "jalan berlubang bandung",
+      "category_hint": "ROAD"
+    },
+    {
+      "query": "ktp dukcapil bandung",
+      "category_hint": "CIVIL_ADMIN"
+    },
+    {
+      "query": "lapor jalan rusak bandung",
+      "category_hint": "ROAD"
+    },
+    {
+      "query": "parkir liar bandung",
+      "category_hint": "PUBLIC_ORDER"
+    },
+    {
+      "query": "pdam bocor bandung",
+      "category_hint": "CLEAN_WATER"
+    },
+    {
+      "query": "pohon tumbang bandung",
+      "category_hint": "FIRE_RESCUE"
+    },
+    {
+      "query": "puskesmas bandung",
+      "category_hint": "HEALTH_SERVICE"
+    },
+    {
+      "query": "sampah bandung",
+      "category_hint": "WASTE"
+    },
+    {
+      "query": "sampah menumpuk bandung",
+      "category_hint": "WASTE"
+    },
+    {
+      "query": "sekolah rusak bandung",
+      "category_hint": "EDUCATION"
+    },
+    {
+      "query": "taman kota bandung",
+      "category_hint": "PARKS_HOUSING"
+    }
+  ],
+  "updated_at": "2026-12-17T03:30:13.276172+00:00"
+}

@@ -5,7 +5,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from contracts.models import DecisionMode
+from contracts.models import DecisionMode, RiskLevel
 
 
 class ConflictType(StrEnum):
@@ -129,6 +129,8 @@ class DecisionInput(BaseModel):
     escalation_candidates: tuple[EscalationCandidate, ...] = ()
     budget: BudgetState
     clarification_available: bool
+    risk_level: RiskLevel = RiskLevel.MEDIUM
+    human_escalation_required: bool = False
     voi_threshold: float = 0.0
     completed_task_ids: frozenset[str] = frozenset()
 
@@ -237,7 +239,11 @@ def decide(input_: DecisionInput) -> DecisionPlan:
     )
     if not input_.is_complaint:
         return DecisionPlan(mode=DecisionMode.REJECT_IGNORE, reason_codes=("OUT_OF_SCOPE_OR_NON_COMPLAINT",), next_state="REJECTED", reserved_cost_usd=0.0)
+    if input_.human_escalation_required:
+        return DecisionPlan(mode=DecisionMode.ESCALATE_TO_HUMAN, reason_codes=("HUMAN_REVIEW_REQUIRED",), next_state="WAITING_HUMAN_REVIEW", reserved_cost_usd=0.0)
     if not input_.policy_allowed or not input_.authority_valid or hard_conflict:
+        if input_.risk_level in (RiskLevel.HIGH, RiskLevel.URGENT):
+            return DecisionPlan(mode=DecisionMode.ESCALATE_TO_HUMAN, reason_codes=("URGENT_POLICY_OR_AUTHORITY_REVIEW",), next_state="WAITING_HUMAN_REVIEW", reserved_cost_usd=0.0)
         return DecisionPlan(mode=DecisionMode.RE_EVALUATE, reason_codes=("HARD_POLICY_OR_AUTHORITY_BLOCK",), next_state="WAITING_RESULTS", reserved_cost_usd=0.0)
     feasible = [
         candidate for candidate in input_.escalation_candidates
@@ -252,9 +258,11 @@ def decide(input_: DecisionInput) -> DecisionPlan:
         if ranked and expected_value_of_information(ranked[0]) > input_.voi_threshold:
             candidate = ranked[0]
             return DecisionPlan(mode=DecisionMode.RE_EVALUATE, reason_codes=("POSITIVE_VOI",), selected_task_id=candidate.task_id, next_state="WAITING_RESULTS", reserved_cost_usd=candidate.cost_usd)
+        if input_.risk_level in (RiskLevel.HIGH, RiskLevel.URGENT):
+            return DecisionPlan(mode=DecisionMode.ESCALATE_TO_HUMAN, reason_codes=("HIGH_RISK_UNRESOLVED_CONFLICT",), next_state="WAITING_HUMAN_REVIEW", reserved_cost_usd=0.0)
         if input_.clarification_available:
             return DecisionPlan(mode=DecisionMode.REQUEST_CLARIFICATION, reason_codes=("MANDATORY_FACT_OR_CONFLICT_UNRESOLVED",), next_state="WAITING_CLARIFICATION", reserved_cost_usd=0.0)
-        return DecisionPlan(mode=DecisionMode.RE_EVALUATE, reason_codes=("BLOCKED_WITHOUT_CLARIFICATION_CAPABILITY",), next_state="WAITING_RESULTS", reserved_cost_usd=0.0)
+        return DecisionPlan(mode=DecisionMode.ESCALATE_TO_HUMAN, reason_codes=("NO_FEASIBLE_SAFE_ACTION",), next_state="WAITING_HUMAN_REVIEW", reserved_cost_usd=0.0)
     return DecisionPlan(mode=DecisionMode.EXECUTE, reason_codes=("EVIDENCE_ROUTE_POLICY_READY",), next_state="EXECUTING", reserved_cost_usd=0.0)
 
 

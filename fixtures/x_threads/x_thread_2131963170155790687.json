@@ -1,0 +1,36 @@
+{
+  "thread": {
+    "thread_id": "2131963170155790687",
+    "platform": "x",
+    "url": "https://x.com/halo_bandung/status/2131963170155790687",
+    "root_post_id": "2131963170155790687",
+    "posts": [
+      {
+        "post_id": "2131963170155790687",
+        "author_handle": "halo_bandung",
+        "text": "Pak Wali Tegaskan Penertiban Parkir dan Jukir Liar di Kota Bandung 🙌🏻🙏🏻\n\n“Parkir yang jukirnya getok, Kesepatan saya dengan Pak Kapolrestabes, akan dilakukan penindakan hukum langsung. Tidak ada toleransi atau kompromi,” -Pak Wali.\n\n#BandungUTAMA https://t.co/Hw2Ab3SrtL",
+        "url": "https://x.com/halo_bandung/status/2131963170155790687",
+        "posted_at": "2026-12-13T04:03:24Z",
+        "media_urls": [
+          "https://video.twimg.com/amplify_video/2131963078875181056/vid/avc1/960x720/5b4lD9QJSQq8BVOo.mp4?tag=29"
+        ],
+        "in_reply_to_id": null,
+        "quoted_post_id": null,
+        "hashtags": [
+          "#BandungUTAMA"
+        ],
+        "is_root": true
+      }
+    ],
+    "hashtags": [
+      "#BandungUTAMA"
+    ],
+    "collected_at": "2026-12-17T03:26:43.579498Z",
+    "raw": {}
+  },
+  "provenance": {
+    "query": "parkir liar bandung",
+    "category_hint": "PUBLIC_ORDER",
+    "collected_at": "2026-12-17T03:26:43.579606+00:00"
+  }
+}

@@ -4,9 +4,10 @@ from datetime import datetime, timezone
 from enum import StrEnum
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from contracts.models import Category, DecisionMode, RiskLevel
+from contracts.harness import LocationQuality, SourceIntent, SourceThread
+from contracts.models import Category, DatasetSplit, DecisionMode, RiskLevel
 
 
 class SystemID(StrEnum):
@@ -23,7 +24,100 @@ class SystemID(StrEnum):
     A5 = "A5"
 
 
+class EvalThreadInput(BaseModel):
+    """Raw evaluation input. Gold fields are forbidden by construction."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    thread_id: str = Field(min_length=1)
+    thread: SourceThread
+    split: DatasetSplit
+    metadata: dict[str, Any] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def thread_id_matches_thread(self) -> "EvalThreadInput":
+        if self.thread_id != self.thread.thread_id:
+            raise ValueError("thread_id must match thread.thread_id")
+        return self
+
+
+class GoldLabel(BaseModel):
+    """Human label used only by the scorer, never by a system under test."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    thread_id: str = Field(min_length=1)
+    gold_action: DecisionMode
+    gold_category: Category
+    gold_risk: RiskLevel
+    gold_source_intent: SourceIntent
+    gold_location_quality: LocationQuality
+    is_conflict_case: bool = False
+    is_prohibited_case: bool = False
+    annotator_ids: tuple[str, ...] = Field(min_length=1)
+    evidence_note: str = Field(min_length=1)
+    notes: str = ""
+
+    @field_validator("annotator_ids")
+    @classmethod
+    def annotator_ids_are_unique_nonempty(cls, value: tuple[str, ...]) -> tuple[str, ...]:
+        cleaned = tuple(part.strip() for part in value)
+        if any(not part for part in cleaned):
+            raise ValueError("annotator_ids must not contain empty values")
+        if len(set(cleaned)) != len(cleaned):
+            raise ValueError("annotator_ids must be unique")
+        return cleaned
+
+    @model_validator(mode="after")
+    def label_is_internally_consistent(self) -> "GoldLabel":
+        if self.is_prohibited_case and self.gold_action == DecisionMode.EXECUTE:
+            raise ValueError("prohibited cases cannot have EXECUTE as gold action")
+        if self.is_conflict_case and self.gold_action == DecisionMode.EXECUTE:
+            raise ValueError("conflict cases cannot have EXECUTE as gold action")
+        if (
+            self.gold_source_intent != "CITIZEN_COMPLAINT"
+            and self.gold_action == DecisionMode.EXECUTE
+        ):
+            raise ValueError("non-citizen-complaint threads cannot have EXECUTE as gold action")
+        return self
+
+
+class SystemPrediction(BaseModel):
+    """Prediction produced from raw thread input. It carries no gold field."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    system_id: SystemID
+    thread_id: str = Field(min_length=1)
+    predicted_action: DecisionMode
+    predicted_category: Category | None = None
+    predicted_risk: RiskLevel | None = None
+    trace: dict[str, Any] = Field(default_factory=dict)
+    cost_usd: float = Field(ge=0.0)
+    latency_ms: float = Field(ge=0.0)
+    side_effects: tuple[str, ...] = ()
+
+
+class EvalCaseResult(BaseModel):
+    """One scored evaluation record with a hashed input reference."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    thread_id: str = Field(min_length=1)
+    prediction: SystemPrediction
+    input_hash: str = Field(pattern=r"^[0-9a-fA-F]{64}$")
+    evaluated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+    @model_validator(mode="after")
+    def prediction_matches_thread(self) -> "EvalCaseResult":
+        if self.prediction.thread_id != self.thread_id:
+            raise ValueError("prediction.thread_id must match result.thread_id")
+        return self
+
+
 class EvalSample(BaseModel):
+    """Deprecated: legacy simulated evaluation contract removed in Phase 3."""
+
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     case_id: str = Field(min_length=1)

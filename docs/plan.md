@@ -12,7 +12,7 @@ Membangun dan mengevaluasi orkestrator model-agnostik untuk memproses aduan publ
 - Inferensi lokal CPU FP32: IndoBERT, NER, embedding retrieval, dan aturan deterministik.
 - Tidak ada model visi lokal maupun redaksi gambar berbasis model lokal.
 - Eskalasi remote untuk LLM/VLM hanya melalui `ModelGateway` dan setelah policy gate deterministik non-visi mengizinkan; gambar sensitif atau ambigu tetap privat dan beralih ke klarifikasi teks.
-- Empat mode keputusan: `EXECUTE`, `RE_EVALUATE`, `REQUEST_CLARIFICATION`, dan `REJECT_IGNORE`.
+- Lima mode keputusan: `EXECUTE`, `RE_EVALUATE`, `REQUEST_CLARIFICATION`, `ESCALATE_TO_HUMAN`, dan `REJECT_IGNORE`.
 - Ticket Simulator HTTP dengan fault injection dan rekonsiliasi idempotensi.
 - Tidak termasuk integrasi pemerintah nyata, pengiriman balasan otomatis ke pelapor, dashboard publik, audio/video, atau human approval runtime.
 
@@ -87,7 +87,7 @@ Membangun dan mengevaluasi orkestrator model-agnostik untuk memproses aduan publ
 
 **Keluaran**
 
-- Fungsi keputusan murni dengan empat mode, transisi status, cache hasil tugas, dan budget ledger.
+- Fungsi keputusan murni dengan lima mode, transisi status, cache hasil tugas, dan budget ledger.
 - Contextual trust berbasis Beta posterior shrinkage, kualitas bukti, kalibrasi, dan drift.
 - Diagnosis tujuh kelas konflik lintas field/modalitas.
 - Pemilihan eskalasi dengan Expected Value of Information.

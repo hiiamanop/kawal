@@ -1,0 +1,48 @@
+{
+  "thread": {
+    "thread_id": "2131324238162444300",
+    "platform": "x",
+    "url": "https://x.com/infobdg/status/2131324238162444300",
+    "root_post_id": "2131324238162444300",
+    "posts": [
+      {
+        "post_id": "2131324238162444300",
+        "author_handle": "infobdg",
+        "text": "Banjir dan pohon tumbang di beberapa titik Bandung hari ini.\n\nStay safe, Taruwit ❤️\n\n#infobdg https://t.co/16zU6o5SAZ",
+        "url": "https://x.com/infobdg/status/2131324238162444300",
+        "posted_at": "2026-12-11T09:44:31Z",
+        "media_urls": [
+          "https://video.twimg.com/amplify_video/2131324182873157633/vid/avc1/1080x1920/H_Fa0rCR1d4qMSX-.mp4?tag=29"
+        ],
+        "in_reply_to_id": null,
+        "quoted_post_id": null,
+        "hashtags": [
+          "#infobdg"
+        ],
+        "is_root": true
+      },
+      {
+        "post_id": "2131330110884319602",
+        "author_handle": "ydrxmb",
+        "text": "@infobdg STAY SAFE SEMUANYA 🥺",
+        "url": "https://x.com/ydrxmb/status/2131330110884319602",
+        "posted_at": "2026-12-11T10:07:51Z",
+        "media_urls": [],
+        "in_reply_to_id": "2131324238162444300",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      }
+    ],
+    "hashtags": [
+      "#infobdg"
+    ],
+    "collected_at": "2026-12-17T03:27:34.299890Z",
+    "raw": {}
+  },
+  "provenance": {
+    "query": "pohon tumbang bandung",
+    "category_hint": "FIRE_RESCUE",
+    "collected_at": "2026-12-17T03:27:34.300050+00:00"
+  }
+}

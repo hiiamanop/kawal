@@ -1,0 +1,52 @@
+{
+  "thread": {
+    "thread_id": "2132962656675832155",
+    "platform": "x",
+    "url": "https://x.com/Demokrat_TV/status/2132962656675832155",
+    "root_post_id": "2132962656675832155",
+    "posts": [
+      {
+        "post_id": "2132962656675832155",
+        "author_handle": "Demokrat_TV",
+        "text": "Menko AHY bersama Wali Kota Bandung Kang Farhan, Kementerian PU, dan Bappenas meninjau peningkatan TPST Tegallega. Ini merupakan bagian dari ikhtiar kita untuk mengelola sampah di kota Bandung yang menghasilkan 1.500–1.800 ton sampah per hari.\n\nDilengkapi teknologi pemilah dan pencacah modern yang ditargetkan rampung Desember 2026, sampah organik dan anorganik diolah menjadi bahan bakar alternatif RDF untuk industri.\n\nSejalan dengan Gerakan Indonesia ASRI Presiden Prabowo, mari kita tuntaskan persoalan sampah dari hulu ke hilir demi Bandung yang tetap sehat, nyaman, dan asri!\n\n#ahy #tpst #tegallega",
+        "url": "https://x.com/Demokrat_TV/status/2132962656675832155",
+        "posted_at": "2026-12-15T22:15:00Z",
+        "media_urls": [
+          "https://video.twimg.com/amplify_video/2132370917288480769/vid/avc1/720x1280/caYEDK1nS14ihVTW.mp4?tag=29"
+        ],
+        "in_reply_to_id": null,
+        "quoted_post_id": null,
+        "hashtags": [
+          "#ahy",
+          "#tpst",
+          "#tegallega"
+        ],
+        "is_root": true
+      },
+      {
+        "post_id": "2133133220879503561",
+        "author_handle": "Ikrom42594192",
+        "text": "@Demokrat_TV Allàh!",
+        "url": "https://x.com/Ikrom42594192/status/2133133220879503561",
+        "posted_at": "2026-12-16T09:32:46Z",
+        "media_urls": [],
+        "in_reply_to_id": "2132962656675832155",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      }
+    ],
+    "hashtags": [
+      "#ahy",
+      "#tpst",
+      "#tegallega"
+    ],
+    "collected_at": "2026-12-17T03:30:07.983666Z",
+    "raw": {}
+  },
+  "provenance": {
+    "query": "sampah bandung",
+    "category_hint": "WASTE",
+    "collected_at": "2026-12-17T03:30:07.983783+00:00"
+  }
+}

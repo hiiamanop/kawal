@@ -26,17 +26,33 @@ class AgentReachSourceError(SourceError):
     pass
 
 
+def _containers(item: Mapping[str, Any]) -> tuple[Mapping[str, Any], ...]:
+    raw = item.get("raw")
+    if isinstance(raw, Mapping):
+        return (item, raw)
+    return (item,)
+
+
 def _first_text(item: Mapping[str, Any], keys: Sequence[str]) -> str:
-    for key in keys:
-        value = item.get(key)
-        if isinstance(value, str) and value.strip():
-            return value.strip()
-        if isinstance(value, Mapping):
-            for nested_key in ("name", "username", "screen_name", "id"):
-                nested = value.get(nested_key)
-                if isinstance(nested, str) and nested.strip():
-                    return nested.strip()
+    for container in _containers(item):
+        for key in keys:
+            value = container.get(key)
+            if isinstance(value, str) and value.strip():
+                return value.strip()
+            if isinstance(value, Mapping):
+                for nested_key in ("name", "username", "screen_name", "id"):
+                    nested = value.get(nested_key)
+                    if isinstance(nested, str) and nested.strip():
+                        return nested.strip()
     return ""
+
+
+def _first_value(item: Mapping[str, Any], keys: Sequence[str]) -> Any:
+    for container in _containers(item):
+        for key in keys:
+            if key in container and container[key] is not None:
+                return container[key]
+    return None
 
 
 def _parse_datetime(value: Any) -> datetime | None:
@@ -53,28 +69,39 @@ def _parse_datetime(value: Any) -> datetime | None:
             return datetime.fromisoformat(text.replace("Z", "+00:00"))
         except ValueError:
             try:
-                timestamp = float(text)
+                return datetime.strptime(text, "%a %b %d %H:%M:%S %z %Y")
             except ValueError:
-                return None
-            if timestamp > 1e11:
-                timestamp /= 1000.0
-            return datetime.fromtimestamp(timestamp, tz=timezone.utc)
+                try:
+                    timestamp = float(text)
+                except ValueError:
+                    return None
+                if timestamp > 1e11:
+                    timestamp /= 1000.0
+                return datetime.fromtimestamp(timestamp, tz=timezone.utc)
     return None
 
 
 def _media_urls(item: Mapping[str, Any]) -> tuple[str, ...]:
     urls: list[str] = []
-    media = item.get("media_urls") or item.get("media") or item.get("images")
-    if isinstance(media, str):
-        urls.append(media)
-    elif isinstance(media, Sequence) and not isinstance(media, (str, bytes)):
-        for entry in media:
-            if isinstance(entry, str):
-                urls.append(entry)
-            elif isinstance(entry, Mapping):
-                url = entry.get("url") or entry.get("media_url") or entry.get("src")
-                if isinstance(url, str) and url:
-                    urls.append(url)
+    seen: set[str] = set()
+
+    def add(value: str) -> None:
+        if value and value not in seen:
+            seen.add(value)
+            urls.append(value)
+
+    for container in _containers(item):
+        media = container.get("media_urls") or container.get("media") or container.get("images")
+        if isinstance(media, str):
+            add(media)
+        elif isinstance(media, Sequence) and not isinstance(media, (str, bytes)):
+            for entry in media:
+                if isinstance(entry, str):
+                    add(entry)
+                elif isinstance(entry, Mapping):
+                    url = entry.get("url") or entry.get("media_url") or entry.get("src")
+                    if isinstance(url, str):
+                        add(url)
     return tuple(urls)
 
 
@@ -103,10 +130,7 @@ def _post_from_item(
         item, ("author", "username", "user", "screen_name", "account", "author_handle")
     )
     posted_at = _parse_datetime(
-        item.get("posted_at")
-        or item.get("created_at")
-        or item.get("timestamp")
-        or item.get("date")
+        _first_value(item, ("posted_at", "created_at", "timestamp", "date"))
     )
     return SocialPost(
         post_id=str(post_id),
@@ -281,26 +305,28 @@ class AgentReachXSource:
 
 
 def _nested_id(item: Mapping[str, Any], keys: Sequence[str]) -> str | None:
-    for key in keys:
-        value = item.get(key)
-        if isinstance(value, str) and value.strip():
-            return value.strip()
-        if isinstance(value, Mapping):
-            nested = value.get("id") or value.get("status_id") or value.get("post_id")
-            if isinstance(nested, str) and nested.strip():
-                return nested.strip()
+    for container in _containers(item):
+        for key in keys:
+            value = container.get(key)
+            if isinstance(value, str) and value.strip():
+                return value.strip()
+            if isinstance(value, Mapping):
+                nested = value.get("id") or value.get("status_id") or value.get("post_id")
+                if isinstance(nested, str) and nested.strip():
+                    return nested.strip()
     return None
 
 
 def _normalize_hashtags(item: Mapping[str, Any], text: str) -> tuple[str, ...]:
-    raw = item.get("hashtags") or item.get("tags")
     values: list[str] = []
-    if isinstance(raw, str):
-        values = [part.strip() for part in raw.split() if part.strip()]
-    elif isinstance(raw, Sequence) and not isinstance(raw, (str, bytes)):
-        for entry in raw:
-            if isinstance(entry, str) and entry.strip():
-                values.append(entry.strip())
+    for container in _containers(item):
+        raw = container.get("hashtags") or container.get("tags")
+        if isinstance(raw, str):
+            values.extend(part.strip() for part in raw.split() if part.strip())
+        elif isinstance(raw, Sequence) and not isinstance(raw, (str, bytes)):
+            for entry in raw:
+                if isinstance(entry, str) and entry.strip():
+                    values.append(entry.strip())
     normalized: list[str] = []
     seen: set[str] = set()
     for value in (*values, *extract_hashtags(text)):
@@ -330,10 +356,7 @@ def _thread_post_from_item(
         item, ("author", "username", "user", "screen_name", "account", "author_handle")
     )
     posted_at = _parse_datetime(
-        item.get("posted_at")
-        or item.get("created_at")
-        or item.get("timestamp")
-        or item.get("date")
+        _first_value(item, ("posted_at", "created_at", "timestamp", "date"))
     )
     return ThreadPost(
         post_id=str(post_id),
@@ -356,7 +379,15 @@ def _thread_post_from_item(
         ),
         quoted_post_id=_nested_id(
             item,
-            ("quoted_post_id", "quoted_id", "quoted_status_id", "quote_id", "quoted_status"),
+            (
+                "quoted_post_id",
+                "quoted_id",
+                "quoted_status_id",
+                "quote_id",
+                "quoted_status",
+                "quoted_tweet",
+                "quoted",
+            ),
         ),
         hashtags=_normalize_hashtags(item, text),
         is_root=index == root_index,

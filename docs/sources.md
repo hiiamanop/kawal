@@ -123,3 +123,20 @@ rather than retrying blindly:
 - `NEED_LOGIN` means the user must log in through Agent-Reach.
 - `UPSTREAM_BROKEN`, `TIMEOUT`, `RATE_LIMITED`, and `PLATFORM_BLOCKED` are
   reported to the operator without switching accounts or bypassing controls.
+
+## Collect evaluation threads
+
+Collect 30 frozen thread snapshots for the pilot dataset:
+
+```bash
+python scripts/collect_eval_threads.py \
+  --max-threads 30 \
+  --search-delay-seconds 10 \
+  --thread-delay-seconds 1 \
+  --threads-per-query 2
+```
+
+The collector writes `SourceThread` snapshots to `fixtures/x_threads/` and
+updates `fixtures/x_threads_manifest.json` with provenance and SHA-256 hashes.
+It skips existing thread ids, records per-query errors without crashing, and is
+the only supported live path for evaluation dataset collection.

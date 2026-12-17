@@ -2,11 +2,15 @@ from __future__ import annotations
 
 from services.evaluation.contracts import (
     BootstrapCI,
+    EvalCaseResult,
     EvalSample,
+    EvalThreadInput,
+    GoldLabel,
     PairedDiffResult,
     SystemExecutionResult,
     SystemID,
     SystemMetrics,
+    SystemPrediction,
     ThesisEvaluationReport,
     ThesisHypothesisResult,
 )
@@ -33,7 +37,10 @@ from services.evaluation.systems import execute_system
 
 __all__ = [
     "BootstrapCI",
+    "EvalCaseResult",
     "EvalSample",
+    "EvalThreadInput",
+    "GoldLabel",
     "LatencyProfile",
     "LoadProfile",
     "PairedDiffResult",
@@ -42,6 +49,7 @@ __all__ = [
     "SystemExecutionResult",
     "SystemID",
     "SystemMetrics",
+    "SystemPrediction",
     "ThesisEvaluationReport",
     "ThesisHypothesisResult",
     "compute_action_macro_f1",

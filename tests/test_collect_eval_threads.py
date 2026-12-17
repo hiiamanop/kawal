@@ -1,0 +1,177 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from contracts.harness import SourceThread, ThreadPost
+from services.harness.sources import AgentReachXThreadSource, ReplayXThreadSource, SourceError
+from scripts.collect_eval_threads import QuerySpec, ThreadCollector
+
+
+class FakeSearchSource:
+    def __init__(self, posts_by_query: dict[str, list[object]], failing: set[str] | None = None) -> None:
+        self.posts_by_query = posts_by_query
+        self.failing = failing or set()
+        self.calls: list[tuple[str, int]] = []
+
+    def fetch(self, query: str, limit: int = 5) -> list[object]:
+        self.calls.append((query, limit))
+        if query in self.failing:
+            raise SourceError("UPSTREAM_ERROR", "search failed")
+        return self.posts_by_query.get(query, [])[:limit]
+
+
+class FakeThreadSource:
+    def __init__(self, threads_by_target: dict[str, SourceThread], failing: set[str] | None = None) -> None:
+        self.threads_by_target = threads_by_target
+        self.failing = failing or set()
+        self.calls: list[str] = []
+
+    def fetch(self, target: str) -> SourceThread:
+        self.calls.append(target)
+        if target in self.failing:
+            raise SourceError("NEED_LOGIN", "login required")
+        return self.threads_by_target[target]
+
+
+class FakePost:
+    def __init__(self, post_id: str, url: str) -> None:
+        self.post_id = post_id
+        self.url = url
+
+
+def _thread(thread_id: str, text: str = "Lapor jalan rusak di Jl. Kopo.") -> SourceThread:
+    return SourceThread(
+        thread_id=thread_id,
+        root_post_id=thread_id,
+        url=f"https://x.com/warga/status/{thread_id}",
+        posts=(
+            ThreadPost(
+                post_id=thread_id,
+                author_handle="warga",
+                text=text,
+                hashtags=("#JalanRusak",),
+                is_root=True,
+            ),
+            ThreadPost(
+                post_id=f"{thread_id}-reply",
+                author_handle="warga",
+                text="Lokasinya dekat pasar.",
+                in_reply_to_id=thread_id,
+            ),
+        ),
+    )
+
+
+def test_collector_saves_thread_snapshots_manifest_and_replays(tmp_path: Path) -> None:
+    threads = {
+        "https://x.com/warga/status/t1": _thread("t1"),
+        "https://x.com/warga/status/t2": _thread("t2", "Lapor banjir di Jl. Kopo."),
+    }
+    search = FakeSearchSource(
+        {
+            "jalan rusak": [FakePost("t1", "https://x.com/warga/status/t1")],
+            "banjir": [FakePost("t2", "https://x.com/warga/status/t2")],
+        }
+    )
+    thread_source = FakeThreadSource(threads)
+    sleep_calls: list[float] = []
+    collector = ThreadCollector(
+        tmp_path / "threads",
+        tmp_path / "manifest.json",
+        search_source=search,
+        thread_source=thread_source,
+        search_delay_seconds=10.0,
+        thread_delay_seconds=2.0,
+        sleep_fn=sleep_calls.append,
+    )
+
+    summary = collector.collect(
+        (
+            QuerySpec("jalan rusak", None),
+            QuerySpec("banjir", None),
+        ),
+        max_threads=2,
+        search_limit=5,
+        threads_per_query=1,
+    )
+
+    assert summary["total_threads"] == 2
+    assert summary["new_threads"] == 2
+    assert summary["errors"] == []
+    assert len(search.calls) == 2
+    assert len(thread_source.calls) == 2
+    assert sleep_calls == [2.0, 10.0, 2.0]
+
+    manifest = json.loads((tmp_path / "manifest.json").read_text())
+    assert {entry["thread_id"] for entry in manifest["threads"]} == {"t1", "t2"}
+    assert all(len(entry["sha256"]) == 64 for entry in manifest["threads"])
+    for entry in manifest["threads"]:
+        path = tmp_path / entry["file"]
+        assert path.is_file()
+        replayed = ReplayXThreadSource(path).fetch()
+        assert replayed.thread_id == entry["thread_id"]
+        assert len(replayed.posts) == 2
+
+
+def test_collector_deduplicates_existing_thread_ids(tmp_path: Path) -> None:
+    post = FakePost("t1", "https://x.com/warga/status/t1")
+    thread = _thread("t1")
+    collector = ThreadCollector(
+        tmp_path / "threads",
+        tmp_path / "manifest.json",
+        search_source=FakeSearchSource({"jalan rusak": [post, post]}),
+        thread_source=FakeThreadSource({post.url: thread}),
+        search_delay_seconds=0.0,
+        thread_delay_seconds=0.0,
+        sleep_fn=lambda _: None,
+    )
+
+    first = collector.collect((QuerySpec("jalan rusak"),), max_threads=2, threads_per_query=2)
+    assert first["total_threads"] == 1
+    second = collector.collect((QuerySpec("jalan rusak"),), max_threads=2, threads_per_query=2)
+    assert second["total_threads"] == 1
+    assert second["new_threads"] == 0
+    assert len(list((tmp_path / "threads").glob("*.json"))) == 1
+
+
+def test_collector_records_search_and_thread_errors_without_crashing(tmp_path: Path) -> None:
+    bad_post = FakePost("t2", "https://x.com/warga/status/t2")
+    good_post = FakePost("t1", "https://x.com/warga/status/t1")
+    collector = ThreadCollector(
+        tmp_path / "threads",
+        tmp_path / "manifest.json",
+        search_source=FakeSearchSource(
+            {
+                "failing search": [],
+                "jalan rusak": [bad_post, good_post],
+            },
+            failing={"failing search"},
+        ),
+        thread_source=FakeThreadSource(
+            {good_post.url: _thread("t1")},
+            failing={bad_post.url},
+        ),
+        search_delay_seconds=0.0,
+        thread_delay_seconds=0.0,
+        sleep_fn=lambda _: None,
+    )
+
+    summary = collector.collect(
+        (QuerySpec("failing search"), QuerySpec("jalan rusak")),
+        max_threads=2,
+        threads_per_query=2,
+    )
+
+    assert summary["total_threads"] == 1
+    assert {error["stage"] for error in summary["errors"]} == {"search", "thread"}
+    assert (tmp_path / "manifest.json").is_file()
+
+
+def test_replay_thread_source_rejects_missing_fixture(tmp_path: Path) -> None:
+    try:
+        ReplayXThreadSource(tmp_path / "missing.json").fetch()
+    except SourceError as exc:
+        assert exc.code == "FIXTURE_NOT_FOUND"
+    else:
+        raise AssertionError("expected SourceError")

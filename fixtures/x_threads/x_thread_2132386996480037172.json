@@ -1,0 +1,80 @@
+{
+  "thread": {
+    "thread_id": "2132386996480037172",
+    "platform": "x",
+    "url": "https://x.com/varalel/status/2132386996480037172",
+    "root_post_id": "2132386996480037172",
+    "posts": [
+      {
+        "post_id": "2132386996480037172",
+        "author_handle": "varalel",
+        "text": "Bandung emang bener2 darurat parkir liar‼️\n\nMasa lagi beli makan di warteg bentar trus mau keluar tiba2 ada tukang parkir sihh?? Mana naik2 ke motor segalaa padahal awalnya gaada lohhh, giliran gw keluar tiba2 nongol ‼️😡 https://t.co/j8g1SguY2c",
+        "url": "https://x.com/varalel/status/2132386996480037172",
+        "posted_at": "2026-12-14T08:07:32Z",
+        "media_urls": [
+          "https://video.twimg.com/amplify_video/2132386966713057280/vid/avc1/720x1280/DVZ_DgFS5_c8VSn7.mp4?tag=29"
+        ],
+        "in_reply_to_id": null,
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": true
+      },
+      {
+        "post_id": "2132733655974023434",
+        "author_handle": "dhevi_ntaT",
+        "text": "@varalel mahal ini sih ongkosnya whiskas",
+        "url": "https://x.com/dhevi_ntaT/status/2132733655974023434",
+        "posted_at": "2026-12-15T07:05:02Z",
+        "media_urls": [],
+        "in_reply_to_id": "2132386996480037172",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      },
+      {
+        "post_id": "2132484771981021216",
+        "author_handle": "RayzizC",
+        "text": "@varalel Ini mah gw kasih bonus wiskas wkwk",
+        "url": "https://x.com/RayzizC/status/2132484771981021216",
+        "posted_at": "2026-12-14T14:36:03Z",
+        "media_urls": [],
+        "in_reply_to_id": "2132386996480037172",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      },
+      {
+        "post_id": "2132440394982101282",
+        "author_handle": "scaarizca",
+        "text": "@varalel khusus yg ini iklas aja kak 🤩",
+        "url": "https://x.com/scaarizca/status/2132440394982101282",
+        "posted_at": "2026-12-14T11:39:43Z",
+        "media_urls": [],
+        "in_reply_to_id": "2132386996480037172",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      },
+      {
+        "post_id": "2132389498327814529",
+        "author_handle": "bagoesyasha",
+        "text": "@varalel wkwkwk lucu tukang parkirnya",
+        "url": "https://x.com/bagoesyasha/status/2132389498327814529",
+        "posted_at": "2026-12-14T08:17:28Z",
+        "media_urls": [],
+        "in_reply_to_id": "2132386996480037172",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      }
+    ],
+    "hashtags": [],
+    "collected_at": "2026-12-17T03:26:49.146184Z",
+    "raw": {}
+  },
+  "provenance": {
+    "query": "parkir liar bandung",
+    "category_hint": "PUBLIC_ORDER",
+    "collected_at": "2026-12-17T03:26:49.146314+00:00"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "thread": {
+    "thread_id": "2133398115571077141",
+    "platform": "x",
+    "url": "https://x.com/Polsek_tabanan/status/2133398115571077141",
+    "root_post_id": "2133398115571077141",
+    "posts": [
+      {
+        "post_id": "2133398115571077141",
+        "author_handle": "Polsek_tabanan",
+        "text": "Bhabin Desa Buahan Bersama Staf Desa Gotong Royong Perbaiki Jalan Rusak, Wujudkan Kepedulian terhadap Keselamatan Masyarakat https://t.co/uYDacQoVLj",
+        "url": "https://x.com/Polsek_tabanan/status/2133398115571077141",
+        "posted_at": "2026-12-17T03:05:22Z",
+        "media_urls": [
+          "https://pbs.twimg.com/media/HZtaQdJbYAApmk3.jpg",
+          "https://pbs.twimg.com/media/HZtaRCvbgAEB8Ro.jpg",
+          "https://pbs.twimg.com/media/HZtaRfxbAAA5L9E.jpg"
+        ],
+        "in_reply_to_id": null,
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": true
+      }
+    ],
+    "hashtags": [],
+    "collected_at": "2026-12-17T03:24:13.680646Z",
+    "raw": {}
+  },
+  "provenance": {
+    "query": "lapor jalan rusak bandung",
+    "category_hint": "ROAD",
+    "collected_at": "2026-12-17T03:24:13.680848+00:00"
+  }
+}

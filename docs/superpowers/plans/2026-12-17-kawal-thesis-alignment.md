@@ -106,10 +106,10 @@ Known defects that this plan must fix:
 - `EvalCaseResult`: input id, prediction, measured fields, and no mutable gold copy inside the prediction.
 
 **Steps:**
-- [ ] Write a failing test asserting that `EvalThreadInput` rejects unknown fields and has no `gold_*` attribute.
-- [ ] Write a failing test asserting that `SystemPrediction` cannot accept a gold label instance.
-- [ ] Implement the models with `extra="forbid"` and frozen configuration.
-- [ ] Add a test that serializes a prediction and confirms no gold label key appears.
+- [x] Write a failing test asserting that `EvalThreadInput` rejects unknown fields and has no `gold_*` attribute.
+- [x] Write a failing test asserting that `SystemPrediction` cannot accept a gold label instance.
+- [x] Implement the models with `extra="forbid"` and frozen configuration.
+- [x] Add a test that serializes a prediction and confirms no gold label key appears.
 
 **Acceptance:** `pytest tests/test_evaluation_contracts.py -q` passes and the type boundary makes gold leakage structurally difficult.
 
@@ -123,11 +123,11 @@ Known defects that this plan must fix:
 - Test: `tests/test_m4_decision.py`
 
 **Steps:**
-- [ ] Add failing tests that require `DecisionMode.ESCALATE_TO_HUMAN`.
-- [ ] Add a decision branch for high-risk, persistent conflict, or no feasible safe action that returns `ESCALATE_TO_HUMAN` with reason codes and `next_state="WAITING_HUMAN_REVIEW"`.
-- [ ] Keep operational states separate from semantic decision modes.
-- [ ] Update all mode lists and decision tables in `docs/KAWAL.md` and `docs/PRD.md`.
-- [ ] Run `pytest tests/test_m4_decision.py -q`.
+- [x] Add failing tests that require `DecisionMode.ESCALATE_TO_HUMAN`.
+- [x] Add a decision branch for high-risk, persistent conflict, or no feasible safe action that returns `ESCALATE_TO_HUMAN` with reason codes and `next_state="WAITING_HUMAN_REVIEW"`.
+- [x] Keep operational states separate from semantic decision modes.
+- [x] Update all mode lists and decision tables in `docs/KAWAL.md` and `docs/PRD.md`.
+- [x] Run `pytest tests/test_m4_decision.py -q`.
 
 **Acceptance:** All five modes are reachable in unit tests, and code and thesis-facing docs name the same five modes.
 
@@ -139,11 +139,11 @@ Known defects that this plan must fix:
 - Test: `tests/test_evaluation_contracts.py`
 
 **Steps:**
-- [ ] Define label definitions and edge cases for all 12 categories.
-- [ ] Define when action is `EXECUTE`, `RE_EVALUATE`, `REQUEST_CLARIFICATION`, `ESCALATE_TO_HUMAN`, or `REJECT_IGNORE`.
-- [ ] Define conflict and prohibited case flags with examples.
-- [ ] Specify the annotation unit: the whole frozen thread, not one post.
-- [ ] Add validation tests for valid and invalid label combinations.
+- [x] Define label definitions and edge cases for all 12 categories.
+- [x] Define when action is `EXECUTE`, `RE_EVALUATE`, `REQUEST_CLARIFICATION`, `ESCALATE_TO_HUMAN`, or `REJECT_IGNORE`.
+- [x] Define conflict and prohibited case flags with examples.
+- [x] Specify the annotation unit: the whole frozen thread, not one post.
+- [x] Add validation tests for valid and invalid label combinations.
 
 **Acceptance:** Two annotators can label the same thread without guessing field meanings.
 
@@ -156,12 +156,12 @@ Known defects that this plan must fix:
 - Test: `tests/test_collect_eval_threads.py`
 
 **Steps:**
-- [ ] Write failing tests with a fake Agent-Reach runner that saves a `SourceThread` snapshot and deduplicates by `thread_id`.
-- [ ] Implement explicit live collection with queries covering road, drainage/flood, waste, sidewalk, water, civil administration, health, public order, transportation, fire, social affairs, education, and housing.
-- [ ] Save each thread as a `SourceThread` JSON snapshot with provenance query, collection time, and source URL.
-- [ ] Write the manifest with thread id, file path, hashtags, categories covered, and SHA-256 hash.
-- [ ] Verify that tests never call live Agent-Reach.
-- [ ] Collect a 30-thread pilot set and report category coverage gaps.
+- [x] Write failing tests with a fake Agent-Reach runner that saves a `SourceThread` snapshot and deduplicates by `thread_id`.
+- [x] Implement explicit live collection with queries covering road, drainage/flood, waste, sidewalk, water, civil administration, health, public order, transportation, fire, social affairs, education, and housing.
+- [x] Save each thread as a `SourceThread` JSON snapshot with provenance query, collection time, and source URL.
+- [x] Write the manifest with thread id, file path, hashtags, categories covered, and SHA-256 hash.
+- [x] Verify that tests never call live Agent-Reach.
+- [x] Collect a 30-thread pilot set and report category coverage gaps.
 
 **Acceptance:** `fixtures/x_threads/` contains 30 replayable thread snapshots with a manifest and zero live calls in CI.
 

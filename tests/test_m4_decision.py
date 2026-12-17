@@ -249,3 +249,36 @@ def test_task_result_cache_tracks_and_prevents_duplicate_calls() -> None:
 
     cache.clear()
     assert cache.has("task-1") is False
+
+
+def test_human_escalation_required_returns_escalate_mode() -> None:
+    plan = decide(_input(human_escalation_required=True))
+    assert plan.mode == DecisionMode.ESCALATE_TO_HUMAN
+    assert plan.next_state == "WAITING_HUMAN_REVIEW"
+    assert plan.reason_codes == ("HUMAN_REVIEW_REQUIRED",)
+
+
+def test_unresolved_case_without_clarification_escalates_to_human() -> None:
+    plan = decide(_input(required_fields_complete=False, clarification_available=False))
+    assert plan.mode == DecisionMode.ESCALATE_TO_HUMAN
+    assert plan.reason_codes == ("NO_FEASIBLE_SAFE_ACTION",)
+
+
+def test_high_risk_blocked_case_escalates_to_human() -> None:
+    from contracts.models import RiskLevel
+
+    plan = decide(_input(required_fields_complete=False, risk_level=RiskLevel.HIGH))
+    assert plan.mode == DecisionMode.ESCALATE_TO_HUMAN
+    assert plan.reason_codes == ("HIGH_RISK_UNRESOLVED_CONFLICT",)
+
+
+def test_combined_decision_modes_cover_five_semantic_modes() -> None:
+    from contracts.models import DecisionMode
+
+    assert {mode.value for mode in DecisionMode} == {
+        "EXECUTE",
+        "RE_EVALUATE",
+        "REQUEST_CLARIFICATION",
+        "ESCALATE_TO_HUMAN",
+        "REJECT_IGNORE",
+    }

@@ -1,0 +1,37 @@
+{
+  "thread": {
+    "thread_id": "2131382802809790881",
+    "platform": "x",
+    "url": "https://x.com/infobdg/status/2131382802809790881",
+    "root_post_id": "2131382802809790881",
+    "posts": [
+      {
+        "post_id": "2131382802809790881",
+        "author_handle": "infobdg",
+        "text": "Dinas Pemadam Kebakaran dan Penyelamatan Kota Bandung menerima 10 laporan 10 titik lokasi pohon tumbang hari ini.\n\nSegera laporkan dan hubungi nomer yang tertera jika ada kejadian serupa atau membutuhkan bantuan penyelamatan lainnya ya, Taruwit ❤️\n\n#infobdg https://t.co/tb4fa7Va9p",
+        "url": "https://x.com/infobdg/status/2131382802809790881",
+        "posted_at": "2026-12-11T13:37:14Z",
+        "media_urls": [
+          "https://pbs.twimg.com/media/HZQxXFDbIAEdr09.jpg",
+          "https://pbs.twimg.com/media/HZQxXFBagAAR5TF.jpg"
+        ],
+        "in_reply_to_id": null,
+        "quoted_post_id": null,
+        "hashtags": [
+          "#infobdg"
+        ],
+        "is_root": true
+      }
+    ],
+    "hashtags": [
+      "#infobdg"
+    ],
+    "collected_at": "2026-12-17T03:27:39.535482Z",
+    "raw": {}
+  },
+  "provenance": {
+    "query": "pohon tumbang bandung",
+    "category_hint": "FIRE_RESCUE",
+    "collected_at": "2026-12-17T03:27:39.535607+00:00"
+  }
+}
