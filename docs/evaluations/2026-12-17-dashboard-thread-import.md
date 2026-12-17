@@ -90,6 +90,10 @@ Headless Chrome at 1440x1100 on the public URL reported:
   board body.
 - Pulse: `1 / 9 tiket`, 11% completion, 8 active, 22 rejected, with mini groups
   Backlog 4, Diproses 0, Perlu tindakan 4, Selesai 1.
+- Beban dinas sidebar: 11 agencies total, exactly 8 rows fully visible
+  (`maxHeight=403px`, `clientHeight=403`, `scrollHeight=553`,
+  `overflow-y:auto`), remaining rows reachable by scrolling, with the hint
+  `Menampilkan 8 dari 11 dinas · gulir untuk lainnya`.
 - Footer: `position: fixed`, bottom edge equals the 1100px viewport both at
   top and after scrolling to the bottom of the page.
 - Zero console errors or runtime exceptions.

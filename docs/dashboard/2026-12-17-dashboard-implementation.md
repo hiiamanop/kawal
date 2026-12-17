@@ -175,8 +175,10 @@ The React interface follows the reference layout and interaction grammar:
   intake/completion bar chart, status composition bar, and agency workload bars.
 - Bulk action bar for moving selected tickets to a status or reassigning them
   to another dinas with a shared reason.
-- City pulse sidebar with completion meter, column counts, workload per dinas,
-  attention queue, live state, collapse rail, and mobile overlay scrim.
+- City pulse sidebar with completion meter, group counts, workload per dinas,
+  attention queue, live state, collapse rail, and mobile overlay scrim. The
+  Beban dinas list shows at most eight rows and scrolls vertically inside the
+  list when more dinas exist, with a short "menampilkan 8 dari N dinas" hint.
 - Fixed footer pinned to the bottom of the workspace viewport with keyboard
   hints, page date, toast notifications, and confirm dialogs for destructive
   checklist and reference deletes.
