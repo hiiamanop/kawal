@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 import hashlib
 import json
 from pathlib import Path
@@ -209,6 +209,177 @@ THESIS_QUERIES: tuple[QuerySpec, ...] = tuple(
     for query in (queries[round_index],)
 )
 
+THESIS_LOOKBACK_DAYS = 30
+LOCATION_TERMS = ("bandung", "cimahi", "jabar", "jawa barat")
+CATEGORY_TERMS: dict[Category, tuple[str, ...]] = {
+    Category.ROAD: (
+        "jalan",
+        "lubang",
+        "aspal",
+        "trotoar",
+        "amblas",
+        "jembatan",
+        "berlubang",
+        "jalanan",
+    ),
+    Category.DRAINAGE_FLOOD: (
+        "banjir",
+        "got",
+        "selokan",
+        "drainase",
+        "saluran",
+        "genangan",
+        "tergenang",
+        "mampet",
+    ),
+    Category.WASTE: ("sampah", "tpa", "tps", "limbah", "bungkus", "kotoran"),
+    Category.CLEAN_WATER: ("pdam", "air", "keruh", "bocor", "bersih"),
+    Category.CIVIL_ADMIN: (
+        "ktp",
+        "dukcapil",
+        "akta",
+        "kartu keluarga",
+        "kk",
+        "nik",
+        "kependudukan",
+        "administrasi",
+    ),
+    Category.HEALTH_SERVICE: (
+        "puskesmas",
+        "rumah sakit",
+        "bpjs",
+        "dokter",
+        "klinik",
+        "obat",
+        "pasien",
+        "kesehatan",
+    ),
+    Category.PUBLIC_ORDER: (
+        "parkir",
+        "pkl",
+        "pedagang",
+        "preman",
+        "pungli",
+        "satpol",
+        "jukir",
+        "kaki lima",
+    ),
+    Category.TRANSPORTATION: (
+        "angkot",
+        "ojek",
+        "bus",
+        "terminal",
+        "lampu",
+        "macet",
+        "lalu lintas",
+        "transportasi",
+        "trayek",
+    ),
+    Category.FIRE_RESCUE: (
+        "pohon",
+        "tumbang",
+        "roboh",
+        "kebakaran",
+        "damkar",
+        "penyelamatan",
+        "banjir",
+    ),
+    Category.SOCIAL_AFFAIRS: (
+        "bansos",
+        "bantuan",
+        "pkh",
+        "blt",
+        "lansia",
+        "sosial",
+        "disabilitas",
+        "yatim",
+    ),
+    Category.EDUCATION: (
+        "sekolah",
+        "guru",
+        "spp",
+        "siswa",
+        "atap",
+        "pendidikan",
+        "kelas",
+        "murid",
+    ),
+    Category.PARKS_HOUSING: (
+        "taman",
+        "rusun",
+        "rumah",
+        "fasilitas",
+        "pemukiman",
+        "perumahan",
+    ),
+}
+
+
+def normalize_content_text(text: str) -> str:
+    lowered = text.casefold()
+    lowered = re.sub(r"https?://\S+", " ", lowered)
+    lowered = re.sub(r"^rt\s+@\w+:\s*", " ", lowered)
+    lowered = re.sub(r"\s+", " ", lowered)
+    return lowered.strip()
+
+
+def content_fingerprint(text: str, author_handle: str = "") -> str:
+    normalized = normalize_content_text(text)
+    author = author_handle.casefold().lstrip("@").strip()
+    return hashlib.sha256(f"{author}|{normalized}".encode("utf-8")).hexdigest()
+
+
+def with_recency_operators(
+    queries: Sequence[QuerySpec],
+    since: str | None,
+) -> tuple[QuerySpec, ...]:
+    if not since:
+        return tuple(queries)
+    try:
+        parsed = datetime.strptime(since, "%Y-%m-%d")
+    except ValueError as exc:
+        raise ValueError("since must use YYYY-MM-DD") from exc
+    suffix = f" since:{parsed.strftime('%Y-%m-%d')} lang:id -filter:retweets"
+    return tuple(
+        QuerySpec(
+            spec.query if " since:" in spec.query else f"{spec.query}{suffix}",
+            spec.category_hint,
+        )
+        for spec in queries
+    )
+
+
+def _contains_term(text: str, term: str) -> bool:
+    return re.search(rf"(?<![a-z0-9]){re.escape(term)}", text) is not None
+
+
+def thesis_result_matches(
+    post: Any,
+    spec: QuerySpec,
+    since_date: date,
+) -> bool:
+    posted_at = getattr(post, "posted_at", None)
+    if not isinstance(posted_at, datetime):
+        return False
+    if posted_at.tzinfo is None:
+        posted_at = posted_at.replace(tzinfo=timezone.utc)
+    cutoff = datetime(
+        since_date.year,
+        since_date.month,
+        since_date.day,
+        tzinfo=timezone.utc,
+    )
+    if posted_at < cutoff:
+        return False
+    text = str(getattr(post, "text", "") or "").casefold()
+    if not any(_contains_term(text, term) for term in LOCATION_TERMS):
+        return False
+    if spec.category_hint is not None:
+        terms = CATEGORY_TERMS.get(spec.category_hint, ())
+        if terms and not any(_contains_term(text, term) for term in terms):
+            return False
+    return True
+
 
 def _safe_name(value: str) -> str:
     cleaned = re.sub(r"[^A-Za-z0-9_.-]", "_", value).strip("._")
@@ -234,6 +405,7 @@ class ThreadCollector:
         sleep_fn: Callable[[float], None] = time.sleep,
         exclude_manifest_path: str | Path | Sequence[str | Path] | None = None,
         progress_fn: Callable[[dict[str, Any]], None] | None = None,
+        result_filter: Callable[[Any, QuerySpec], bool] | None = None,
     ) -> None:
         self._out_dir = Path(out_dir)
         self._manifest_path = Path(manifest_path)
@@ -244,8 +416,17 @@ class ThreadCollector:
         self._sleep = sleep_fn
         self._calls = 0
         self._search_calls = 0
-        self._excluded_ids = self._load_excluded_ids(exclude_manifest_path)
+        if exclude_manifest_path is None:
+            self._exclude_manifest_paths: list[Path] = []
+        elif isinstance(exclude_manifest_path, (str, Path)):
+            self._exclude_manifest_paths = [Path(exclude_manifest_path)]
+        else:
+            self._exclude_manifest_paths = [
+                Path(item) for item in exclude_manifest_path
+            ]
+        self._excluded_ids = self._load_excluded_ids(self._exclude_manifest_paths)
         self._progress_fn = progress_fn
+        self._result_filter = result_filter
 
     @staticmethod
     def _load_excluded_ids(
@@ -272,6 +453,62 @@ class ThreadCollector:
                 if isinstance(entry, dict) and entry.get("thread_id")
             )
         return excluded
+
+    def _load_entry_content_hash(
+        self, manifest_path: Path, entry: dict[str, Any]
+    ) -> str | None:
+        stored = entry.get("content_sha256")
+        if isinstance(stored, str) and len(stored) == 64:
+            return stored
+        raw_file = entry.get("file")
+        if not raw_file:
+            return None
+        candidates = [manifest_path.parent / str(raw_file), Path(str(raw_file))]
+        for candidate in candidates:
+            if not candidate.is_file():
+                continue
+            try:
+                payload = json.loads(candidate.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                continue
+            thread_payload = payload.get("thread", payload)
+            posts = thread_payload.get("posts") if isinstance(thread_payload, dict) else None
+            if not isinstance(posts, list) or not posts:
+                continue
+            root = next(
+                (
+                    post
+                    for post in posts
+                    if isinstance(post, dict) and post.get("is_root")
+                ),
+                posts[0],
+            )
+            if isinstance(root, dict):
+                return content_fingerprint(
+                    str(root.get("text") or ""),
+                    str(root.get("author_handle") or ""),
+                )
+        return None
+
+    def _initial_content_hashes(self) -> set[str]:
+        hashes: set[str] = set()
+        for manifest_path in [self._manifest_path, *self._exclude_manifest_paths]:
+            if not manifest_path.is_file():
+                continue
+            try:
+                payload = json.loads(manifest_path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                continue
+            entries = payload.get("threads") if isinstance(payload, dict) else None
+            if not isinstance(entries, list):
+                continue
+            for entry in entries:
+                if not isinstance(entry, dict):
+                    continue
+                fingerprint = self._load_entry_content_hash(manifest_path, entry)
+                if fingerprint:
+                    hashes.add(fingerprint)
+        return hashes
 
     def _pace(self, *, search: bool) -> None:
         if search:
@@ -328,8 +565,12 @@ class ThreadCollector:
         }
         existing_count = len(entries)
         processed_posts: set[str] = set()
+        seen_content_hashes = self._initial_content_hashes()
         errors: list[dict[str, str]] = []
         new_count = 0
+        filtered_out = 0
+        skipped_duplicate_content = 0
+        rate_limited = False
 
         passes = 0
         while len(entries) < max_threads and passes < 4:
@@ -342,14 +583,18 @@ class ThreadCollector:
                 try:
                     posts = self._search_source.fetch(spec.query, limit=search_limit)
                 except (SourceError, AgentReachSourceError) as exc:
+                    code = getattr(exc, "code", "ERROR")
                     errors.append(
                         {
                             "stage": "search",
                             "query": spec.query,
-                            "code": getattr(exc, "code", "ERROR"),
+                            "code": code,
                             "message": str(exc),
                         }
                     )
+                    if code == "RATE_LIMITED":
+                        rate_limited = True
+                        break
                     continue
 
                 added_for_query = 0
@@ -360,20 +605,36 @@ class ThreadCollector:
                     if post_key in processed_posts:
                         continue
                     processed_posts.add(post_key)
+                    if self._result_filter is not None and not self._result_filter(post, spec):
+                        filtered_out += 1
+                        continue
+                    post_text = str(getattr(post, "text", "") or "")
+                    if not post_text:
+                        post_text = f"id:{post_key}"
+                    post_author = str(getattr(post, "author_handle", "") or "")
+                    fingerprint = content_fingerprint(post_text, post_author)
+                    if fingerprint in seen_content_hashes:
+                        skipped_duplicate_content += 1
+                        continue
+                    seen_content_hashes.add(fingerprint)
                     target = getattr(post, "url", "") or post_key
                     self._pace(search=False)
                     try:
                         thread = self._thread_source.fetch(str(target))
                     except (SourceError, AgentReachSourceError) as exc:
+                        code = getattr(exc, "code", "ERROR")
                         errors.append(
                             {
                                 "stage": "thread",
                                 "query": spec.query,
                                 "target": str(target),
-                                "code": getattr(exc, "code", "ERROR"),
+                                "code": code,
                                 "message": str(exc),
                             }
                         )
+                        if code == "RATE_LIMITED":
+                            rate_limited = True
+                            break
                         continue
                     if thread.thread_id in entries or thread.thread_id in self._excluded_ids:
                         continue
@@ -402,6 +663,10 @@ class ThreadCollector:
                         "post_count": len(thread.posts),
                         "hashtags": list(thread.all_hashtags()),
                         "collected_at": datetime.now(timezone.utc).isoformat(),
+                        "content_sha256": content_fingerprint(
+                            thread.root_post().text,
+                            thread.root_post().author_handle,
+                        ),
                         "sha256": _sha256_file(path),
                     }
                     manifest["queries"] = [
@@ -437,7 +702,9 @@ class ThreadCollector:
                                 "query": spec.query,
                             }
                         )
-            if not made_progress:
+                if rate_limited:
+                    break
+            if rate_limited or not made_progress:
                 break
 
         manifest["threads"] = sorted(entries.values(), key=lambda item: item["thread_id"])
@@ -451,6 +718,9 @@ class ThreadCollector:
             "existing_threads": existing_count,
             "new_threads": new_count,
             "category_counts": dict(sorted(category_counts.items())),
+            "filtered_out": filtered_out,
+            "skipped_duplicate_content": skipped_duplicate_content,
+            "rate_limited": rate_limited,
             "errors": errors,
             "manifest_path": str(self._manifest_path),
             "out_dir": str(self._out_dir),
@@ -482,7 +752,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-threads", type=int, default=30)
     parser.add_argument("--search-limit", type=int, default=5)
     parser.add_argument("--threads-per-query", type=int, default=2)
-    parser.add_argument("--search-delay-seconds", type=float, default=10.0)
+    parser.add_argument(
+        "--search-delay-seconds",
+        type=float,
+        default=0.0,
+        help="Extra delay before search calls; Agent-Reach already paces browser searches",
+    )
     parser.add_argument("--thread-delay-seconds", type=float, default=2.0)
     parser.add_argument(
         "--exclude-manifest",
@@ -503,6 +778,16 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="Optional query, optionally CATEGORY|query; repeatable",
     )
+    parser.add_argument(
+        "--since",
+        default=None,
+        help="Recency cutoff in YYYY-MM-DD; appends since/lang/id/retweet X operators",
+    )
+    parser.add_argument(
+        "--no-result-filter",
+        action="store_true",
+        help="Disable recency, location, and category prefiltering of search results",
+    )
     args = parser.parse_args(argv)
 
     if args.queries:
@@ -511,6 +796,25 @@ def main(argv: list[str] | None = None) -> int:
         queries = THESIS_QUERIES
     else:
         queries = DEFAULT_QUERIES
+    since_value = args.since
+    if since_value is None and args.query_bank == "thesis":
+        since_value = (
+            datetime.now(timezone.utc).date() - timedelta(days=THESIS_LOOKBACK_DAYS)
+        ).isoformat()
+    try:
+        queries = with_recency_operators(queries, since_value)
+        since_date = (
+            datetime.strptime(since_value, "%Y-%m-%d").date()
+            if since_value
+            else None
+        )
+    except ValueError as exc:
+        parser.error(str(exc))
+    result_filter = None
+    if since_date is not None and not args.no_result_filter:
+        result_filter = lambda post, spec: thesis_result_matches(
+            post, spec, since_date
+        )
     collector = ThreadCollector(
         args.out,
         args.manifest,
@@ -523,6 +827,7 @@ def main(argv: list[str] | None = None) -> int:
             file=sys.stderr,
             flush=True,
         ),
+        result_filter=result_filter,
     )
     summary = collector.collect(
         queries,

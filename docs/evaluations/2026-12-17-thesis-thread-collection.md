@@ -1,65 +1,72 @@
 # KAWAL Thesis Thread Collection (2026-12-17)
 
-Status: in progress. Collected 21 of 90 additional threads before X returned
-`RATE_LIMITED`. The existing 30 pilot threads and 30 candidate threads are
-unchanged.
+Status: paused for X cooldown. Active new collection contains 3 recent, unique,
+relevant threads after removing 18 old or off-topic results from the first
+partial run. Existing 30 pilot threads and 30 candidate threads are unchanged.
 
-## Collection setup
+## Active outputs
 
-- Collector: `scripts/collect_eval_threads.py --query-bank thesis`.
-- Query bank: 72 unique queries, six per category in round-robin order.
 - Output directory: `fixtures/x_threads_thesis/`.
 - Manifest: `fixtures/x_threads_thesis_manifest.json`.
+- Query bank: `--query-bank thesis`, 72 unique queries, six per category in
+  round-robin order.
 - Excluded manifests: `fixtures/x_threads_manifest.json` and
   `fixtures/x_threads_candidates_manifest.json`.
-- Default Agent-Reach delays were used. No rate limit bypass was attempted.
+- Total unique threads across pilot, candidates, and new collection: 63.
 
-## Current results
+## Cleanup of the first partial run
 
-- New valid threads: 21.
-- Total unique threads across pilot, candidates, and new collection: 81.
-- Overlap with pilot and candidates: 0 thread ids.
-- Queries that produced new threads: 9.
-- Threads with replies: 17.
-- Threads with hashtags: 1.
-- Post count range: 1 to 50.
-- Hash validation, `SourceThread` replay validation, and manifest replay checks:
-  all pass.
+The first run collected 21 threads without recency filtering. Review found
+2014-2021 posts, Jakarta threads, duplicate content, and off-topic hits. After
+applying the new rules, 18 threads were removed and 3 recent relevant threads
+were kept:
 
-Category hints from queries so far:
+- `2132491666879914137` DRAINAGE_FLOOD
+- `2133446280634618169` DRAINAGE_FLOOD
+- `2133453488030146601` FIRE_RESCUE
 
-| Category hint | Threads |
-|---|---:|
-| CIVIL_ADMIN | 2 |
-| CLEAN_WATER | 3 |
-| DRAINAGE_FLOOD | 2 |
-| FIRE_RESCUE | 2 |
-| HEALTH_SERVICE | 2 |
-| PUBLIC_ORDER | 2 |
-| ROAD | 4 |
-| TRANSPORTATION | 2 |
-| WASTE | 2 |
+## Effective collection rules now implemented
 
-EDUCATION, PARKS_HOUSING, and SOCIAL_AFFAIRS had not been reached before the
-rate limit stopped new additions.
+- X search operators are appended by default for the thesis bank:
+  `since:YYYY-MM-DD lang:id -filter:retweets`. The default lookback is 30 days.
+- Search results are filtered before spending a thread-detail request. A result
+  must be recent, mention Bandung, Cimahi, Jabar, or Jawa Barat, and match a
+  keyword for its category hint.
+- Duplicate prevention uses two keys: canonical root `thread_id` and
+  `content_sha256` over normalized root text plus author handle. Existing
+  manifest and excluded-manifest content fingerprints are loaded before
+  collection.
+- The collector stops immediately on `RATE_LIMITED` instead of retrying across
+  every remaining query.
+- Summary counters include `filtered_out`, `skipped_duplicate_content`, and
+  `rate_limited`.
+- Extra collector search delay defaults to zero for CLI runs because Agent-Reach
+  already enforces a 10-second browser search interval internally. Thread delay
+  remains 2 seconds.
 
-## Rate limit event
+## Rate limit state
 
-After thread 21, Agent-Reach reported `RATE_LIMITED` with message `HTTP 429:
-TweetDetail fetch failed, rate-limited by Twitter (session quota); retry after
-cooldown (typically 15-30 min)`. Subsequent search calls in the same run also
-returned `RATE_LIMITED`. The run stopped and preserved all 21 valid snapshots.
+Agent-Reach records `RATE_LIMITED` at `2026-12-17T06:50:43Z` and enforces a
+3600-second local cooldown, so the channel is blocked until
+`2026-12-17T07:50:43Z` or 14:50:43 WIB. A single manual check at 14:33 WIB was
+rejected by that cooldown. No bypass was attempted.
 
-Collector improvements made during this run:
+## Next attempt
 
-- The manifest is persisted after every thread so interrupted runs are
-  resumable.
-- Per-thread progress is printed to stderr.
-- `--exclude-manifest` is repeatable, so both existing manifests are excluded
-  without a temporary combined file.
+Retry once after 14:55 WIB with:
 
-## Next step
+```bash
+.venv/bin/python scripts/collect_eval_threads.py \
+  --out fixtures/x_threads_thesis \
+  --manifest fixtures/x_threads_thesis_manifest.json \
+  --max-threads 90 \
+  --search-limit 20 \
+  --threads-per-query 3 \
+  --exclude-manifest fixtures/x_threads_manifest.json \
+  --exclude-manifest fixtures/x_threads_candidates_manifest.json \
+  --query-bank thesis \
+  --since 2026-11-17
+```
 
-Resume the same command after the X cooldown to reach 90 additional threads.
-No labels have been drafted for these 21 threads yet. Annotation and independent
-double annotation remain after collection completes.
+If rate limiting happens again, stop and keep partial results. No labels have
+been drafted for these threads yet.

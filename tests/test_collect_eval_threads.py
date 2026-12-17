@@ -296,3 +296,128 @@ def test_collector_excludes_thread_ids_from_multiple_manifests(tmp_path: Path) -
     summary = collector.collect((QuerySpec("jalan rusak"),), max_threads=3)
     assert summary["total_threads"] == 1
     assert [entry["thread_id"] for entry in summary and json.loads((tmp_path / "manifest.json").read_text())["threads"]] == ["t3"]
+
+
+def test_collector_skips_filtered_and_duplicate_content_before_thread_fetch(
+    tmp_path: Path,
+) -> None:
+    from datetime import datetime, timezone
+
+    class RichPost:
+        def __init__(self, post_id: str, text: str, author: str = "warga") -> None:
+            self.post_id = post_id
+            self.url = f"https://x.com/{author}/status/{post_id}"
+            self.text = text
+            self.author_handle = author
+            self.posted_at = datetime(2026, 12, 10, tzinfo=timezone.utc)
+
+    rejected = RichPost("reject-1", "tidak relevan")
+    first = RichPost("dup-1", "Lapor jalan rusak parah di Bandung")
+    duplicate = RichPost("dup-2", "Lapor jalan rusak parah di Bandung")
+    good = RichPost("good-1", "Lapor jalan rusak di Jl. Kopo Bandung")
+    threads = {
+        first.url: _thread("dup-1", first.text),
+        duplicate.url: _thread("dup-2", duplicate.text),
+        good.url: _thread("good-1", good.text),
+    }
+    thread_source = FakeThreadSource(threads)
+    collector = ThreadCollector(
+        tmp_path / "threads",
+        tmp_path / "manifest.json",
+        search_source=FakeSearchSource(
+            {"jalan rusak": [rejected, first, duplicate, good]}
+        ),
+        thread_source=thread_source,
+        search_delay_seconds=0.0,
+        thread_delay_seconds=0.0,
+        sleep_fn=lambda _: None,
+        result_filter=lambda post, spec: post.text != "tidak relevan",
+    )
+    summary = collector.collect(
+        (QuerySpec("jalan rusak", None),),
+        max_threads=2,
+        threads_per_query=5,
+    )
+    assert summary["new_threads"] == 2
+    assert summary["filtered_out"] == 1
+    assert summary["skipped_duplicate_content"] == 1
+    assert len(thread_source.calls) == 2
+    manifest = json.loads((tmp_path / "manifest.json").read_text())
+    assert all(len(entry["content_sha256"]) == 64 for entry in manifest["threads"])
+
+
+def test_collector_stops_immediately_on_rate_limited_search(tmp_path: Path) -> None:
+    search = FakeSearchSource(
+        {"q1": [], "q2": [], "q3": []},
+        failing={"q1"},
+    )
+    collector = ThreadCollector(
+        tmp_path / "threads",
+        tmp_path / "manifest.json",
+        search_source=search,
+        thread_source=FakeThreadSource({}),
+        search_delay_seconds=0.0,
+        thread_delay_seconds=0.0,
+        sleep_fn=lambda _: None,
+    )
+    failing_search = search
+    original_fetch = failing_search.fetch
+
+    def rate_limited_fetch(query: str, limit: int = 5):
+        raise SourceError("RATE_LIMITED", "platform limit")
+
+    failing_search.fetch = rate_limited_fetch  # type: ignore[method-assign]
+    summary = collector.collect(
+        (
+            QuerySpec("q1"),
+            QuerySpec("q2"),
+            QuerySpec("q3"),
+        ),
+        max_threads=3,
+        threads_per_query=1,
+    )
+    del original_fetch
+    assert summary["rate_limited"] is True
+    assert len(summary["errors"]) == 1
+    assert summary["errors"][0]["code"] == "RATE_LIMITED"
+    assert len(search.calls) == 0
+
+
+def test_recency_operators_and_thesis_result_filter() -> None:
+    from datetime import datetime, timezone
+
+    from scripts.collect_eval_threads import (
+        QuerySpec,
+        thesis_result_matches,
+        with_recency_operators,
+    )
+
+    class Post:
+        def __init__(self, text: str, posted_at=None) -> None:
+            self.text = text
+            self.posted_at = posted_at
+
+    spec = QuerySpec("jalan rusak bandung", __import__("contracts.models", fromlist=["Category"]).Category.ROAD)
+    recent = datetime(2026, 12, 10, tzinfo=timezone.utc)
+    old = datetime(2025, 1, 1, tzinfo=timezone.utc)
+    since_date = datetime(2026, 11, 17, tzinfo=timezone.utc).date()
+    assert thesis_result_matches(
+        Post("Lapor jalan rusak di Bandung", recent), spec, since_date
+    )
+    assert not thesis_result_matches(
+        Post("Lapor jalan rusak di Bandung", old), spec, since_date
+    )
+    assert not thesis_result_matches(
+        Post("Lapor jalan rusak di Jakarta", recent), spec, since_date
+    )
+    assert not thesis_result_matches(
+        Post("Lapor sampah menumpuk di Bandung", recent), spec, since_date
+    )
+    assert not thesis_result_matches(
+        Post("Lapor jalan rusak di Bandung", None), spec, since_date
+    )
+    transformed = with_recency_operators((spec,), "2026-11-17")
+    assert transformed[0].query.endswith(
+        "since:2026-11-17 lang:id -filter:retweets"
+    )
+    assert with_recency_operators(transformed, "2026-11-17") == transformed
