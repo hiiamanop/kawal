@@ -135,14 +135,20 @@ The React interface follows the reference layout and interaction grammar:
 - View tabs Papan, Backlog, and Laporan with arrow-key tab navigation.
 - Board toolbar with grouping select (Dinas, Prioritas, Kategori) and Atur
   papan settings.
-- Board with four status columns (Backlog, Diproses, Perlu tindakan, Selesai),
-  colored column headers and cells, collapsible swimlanes, card selection,
-  per-column add buttons, and empty states. Tickets awaiting clarification or
-  escalation without an assigned dinas, plus rejected non-complaints, are
-  displayed in Backlog. Rejected records are kept out of Selesai and out of
-  completion metrics.
-- Each lane/status cell shows at most five cards and scrolls vertically inside
-  the cell when more tickets are present, using measured card heights.
+- Papan combines a routed-work Kanban board with a backlog table. The Kanban
+  columns are Diproses and Selesai, grouped into collapsible lanes by dinas,
+  priority, or category, with card selection, add buttons, and empty states.
+- Tickets without an assigned dinas, tickets awaiting clarification or
+  escalation, and rejected non-complaints are not Kanban cards and have no
+  Perlu tindakan, Ditolak, or Backlog column. They appear below the board in a
+  full-width backlog table titled Perlu tindakan, using the same row layout as
+  the Backlog tab, with status chips and a Tindak lanjuti action opening the
+  ticket drawer. The label Belum ditugaskan is not shown on the board.
+- Rejected records are kept out of Selesai, completion metrics, workload, and
+  attention queues. Completion counts valid tickets only.
+- Kanban lane cells retain a five-card display limit with internal vertical
+  scrolling for larger cells; current routed cells hold at most two cards. The
+  backlog table lists every matching row like the Backlog tab.
 - Cards showing category mark and label, public code, title, priority, SLA
   countdown bar, attention flags, agency avatar, and SLA pill. Card visibility
   of label, priority, progress, agency, and SLA info is configurable.

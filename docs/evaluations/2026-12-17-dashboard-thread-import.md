@@ -57,16 +57,18 @@ resolved example for the workflow test.
 
 ## Board adjustments made for this test
 
-- Tickets without an assigned dinas (including waiting clarification and
-  escalated tickets) and rejected non-complaints are displayed in the Backlog
-  column only. The separate `Ditolak` column was removed, so the board has the
-  four reference columns Backlog, Diproses, Perlu tindakan, and Selesai.
-  Resolved and closed tickets remain in Selesai. Rejected non-complaints are
-  excluded from completion metrics, workload, and attention queues.
-- Added a five-card limit per lane/status cell. When a cell has more than five
-  cards it scrolls vertically inside the cell, using the measured height of
-  the first five cards. For example the `Belum ditugaskan` / `Backlog` cell
-  holds 26 cards and showed exactly 5 inside a scrollable cell.
+- Papan separates routed Kanban work from backlog-style rows. The Kanban
+  columns are Diproses and Selesai only; there is no Perlu tindakan, Ditolak,
+  or Backlog Kanban column. Tickets without an assigned dinas (including
+  waiting clarification and escalated tickets) and rejected non-complaints
+  appear below the board in a full-width backlog table titled Perlu tindakan,
+  using the Backlog tab row layout with status chips and a Tindak lanjuti
+  action. The label Belum ditugaskan is not displayed on the board.
+- Rejected non-complaints remain excluded from completion metrics, workload,
+  and attention queues. Resolved and closed tickets remain in Selesai.
+- Kanban lane cells retain the five-card display limit with internal vertical
+  scrolling when a cell has more cards. Current Kanban cells hold at most two
+  cards; the backlog table lists all 26 rows like the Backlog tab.
 - Made the workspace footer fixed to the bottom of the viewport across content
   heights, with content, bulk bar, and toast spacing adjusted so nothing stays
   hidden behind it.
@@ -75,16 +77,16 @@ resolved example for the workflow test.
 
 Headless Chrome at 1440x1100 on the public URL reported:
 
-- Columns and counts: Backlog 26, Diproses 4, Perlu tindakan 0, Selesai 1;
-  total cards 31.
-- Pulse: `1 / 9 tiket`, 11% completion, 8 active, 22 rejected, with mini counts
-  26/4/0/1.
-- Scrollable Backlog cell in the `Belum ditugaskan` lane: 26 cards,
-  `clientHeight=813`, `scrollHeight=4122`, `overflow-y:auto`, exactly 5 cards
-  fully visible.
+- Kanban columns and counts: Diproses 4, Selesai 1. Lanes DSDABM (2 in
+  Diproses), DLH (1 in Selesai), and DINSOS (2 in Diproses).
+- Backlog table: eyebrow `Tabel backlog`, title and badge `Perlu tindakan`, 26
+  rows, meta `26 tiket · 4 belum ditangani · 22 ditolak`, first row status chip
+  `Eskalasi`, row action `Tindak lanjuti`. No `Belum ditugaskan` text remains
+  in the board body.
+- Pulse: `1 / 9 tiket`, 11% completion, 8 active, 22 rejected, with mini groups
+  Perlu tindakan 26, Diproses 4, Selesai 1.
 - Footer: `position: fixed`, bottom edge equals the 1100px viewport both at
-  top and after scrolling to the bottom of the page; mobile width 390px had no
-  horizontal overflow.
+  top and after scrolling to the bottom of the page.
 - Zero console errors or runtime exceptions.
 
 ## Notes for presentation
@@ -92,7 +94,7 @@ Headless Chrome at 1440x1100 on the public URL reported:
 - This is a controlled demo import of reviewed threads. The Python thesis
   evidence dataset and frozen manifests are unchanged.
 - Users can still add, follow up, reassign, or close these demo tickets through
-  the dashboard. The Backlog column holds the 26 unassigned or rejected tickets
-  in a five-card scrollable cell, while Diproses and Selesai show the active
-  and resolved work. The status filter `Ditolak` still isolates the 22 rejected
-  non-complaints when needed.
+  the dashboard. The table below the Kanban board holds the 26 unassigned,
+  clarification, escalation, and rejected records; Diproses and Selesai show
+  the routed work. The quick view Perlu tindakan and status filter Ditolak
+  still narrow the table when needed.
