@@ -1,6 +1,6 @@
 # KAWAL Candidate Thread Collection (2026-12-17)
 
-Status: collected; draft annotations generated for owner review.
+Status: collected; annotations reviewed and approved by owner.
 Frozen pilot dataset is unchanged.
 
 ## Collection
@@ -44,8 +44,8 @@ independent double annotation for at least 20 percent of the final set.
 
 ## Draft annotations
 
-Draft labels are stored in `fixtures/x_threads_candidates_labels.json` with
-status `draft_pending_owner_review` and annotator `assistant-draft`. They
+Reviewed labels are stored in `fixtures/x_threads_candidates_labels.json` with
+status `reviewed` and annotator ids `assistant-draft` and `owner-review`. They
 validate against `GoldLabel` and cover all 12 categories.
 
 | Gold action | Count |
@@ -59,8 +59,9 @@ validate against `GoldLabel` and cover all 12 categories.
 Gold source intents: 8 `CITIZEN_COMPLAINT`, 10 `NEWS_REPORT`, 4 `OPINION`,
 3 `QUESTION`, 4 `ANNOUNCEMENT`, 1 `UNKNOWN`.
 
-The expanded queries produced four actionable `EXECUTE` candidates and one
-high-risk `ESCALATE_TO_HUMAN` candidate, unlike the frozen pilot. Several
-returns are old or off-topic posts, including outside-Bandung public works and
-noise, so owner review should remove or relabel them before the main evaluation
-set is frozen.
+The owner reviewed and approved these candidate labels. The expanded queries
+produced four actionable `EXECUTE` candidates and one high-risk
+`ESCALATE_TO_HUMAN` candidate, unlike the frozen pilot. Several returns are old
+or off-topic posts, including outside-Bandung public works and noise; they are
+labeled as reject and should be excluded or managed when the main evaluation set
+is frozen.

@@ -242,11 +242,11 @@ Known defects that this plan must fix:
 - `run_kawal_thread(thread: SourceThread, config: KawalConfig) -> SystemPrediction`
 
 **Steps:**
-- [ ] Compose thread input, signal analysis, decision, execution bridge, and trace.
-- [ ] Measure latency with `perf_counter` and cost from actual agent usage.
-- [ ] Record input hash, thread snapshot hash, config version, agent calls, selected decision, side effects, cost, and latency.
-- [ ] Add a fixture-level e2e test from raw thread to simulator receipt or human-review record.
-- [ ] Run the full core lane after the integration.
+- [x] Compose thread input, signal analysis, decision, execution bridge, and trace.
+- [x] Measure latency with `perf_counter` and cost from actual agent usage.
+- [x] Record input hash, thread snapshot hash, config version, agent calls, selected decision, side effects, cost, and latency.
+- [x] Add a fixture-level e2e test from raw thread to simulator receipt or human-review record.
+- [x] Run the full core lane after the integration.
 
 **Acceptance:** `run_kawal_thread` executes a real thread fixture end to end without gold leakage or hardcoded costs or latency.
 

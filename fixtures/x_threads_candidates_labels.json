@@ -1,9 +1,10 @@
 {
   "version": 1,
-  "status": "draft_pending_owner_review",
+  "status": "reviewed",
   "created_at": "2026-12-17",
   "annotator_ids": [
-    "assistant-draft"
+    "assistant-draft",
+    "owner-review"
   ],
   "labels": [
     {
@@ -16,7 +17,8 @@
       "is_conflict_case": false,
       "is_prohibited_case": false,
       "annotator_ids": [
-        "assistant-draft"
+        "assistant-draft",
+        "owner-review"
       ],
       "evidence_note": "Thread discusses e-KTP scanning at Grapari and banks; not a complaint requesting action.",
       "notes": "Discussion/opinion."
@@ -31,7 +33,8 @@
       "is_conflict_case": false,
       "is_prohibited_case": false,
       "annotator_ids": [
-        "assistant-draft"
+        "assistant-draft",
+        "owner-review"
       ],
       "evidence_note": "Reply describes e-KTP data not readable at BRI despite dukcapil activation; no office or administratively specific location.",
       "notes": "Personal service complaint; location missing."
@@ -46,7 +49,8 @@
       "is_conflict_case": false,
       "is_prohibited_case": false,
       "annotator_ids": [
-        "assistant-draft"
+        "assistant-draft",
+        "owner-review"
       ],
       "evidence_note": "Ojol driver reports never receiving bansos and gives address Jl. Terusan PSM No 253, RT 10 RW 06, Kiaracondong, Bandung.",
       "notes": "Actionable social assistance complaint."
@@ -61,7 +65,8 @@
       "is_conflict_case": false,
       "is_prohibited_case": false,
       "annotator_ids": [
-        "assistant-draft"
+        "assistant-draft",
+        "owner-review"
       ],
       "evidence_note": "Post describes angkot blocking a gate and asks where to report; no direct request for a named authority.",
       "notes": "Routing question."
@@ -76,7 +81,8 @@
       "is_conflict_case": false,
       "is_prohibited_case": false,
       "annotator_ids": [
-        "assistant-draft"
+        "assistant-draft",
+        "owner-review"
       ],
       "evidence_note": "Police account reports officers helping a broken-down angkot; information post.",
       "notes": "Announcement."
@@ -91,7 +97,8 @@
       "is_conflict_case": false,
       "is_prohibited_case": false,
       "annotator_ids": [
-        "assistant-draft"
+        "assistant-draft",
+        "owner-review"
       ],
       "evidence_note": "Post reports clogged drain carrying plastic and branches at Jalan Trunojoyo Bandung near Rumah Buah for over a week.",
       "notes": "Specific location and clear drainage complaint."
@@ -106,7 +113,8 @@
       "is_conflict_case": false,
       "is_prohibited_case": false,
       "annotator_ids": [
-        "assistant-draft"
+        "assistant-draft",
+        "owner-review"
       ],
       "evidence_note": "PRFM news reports illegal parking and parking-extortion hotspots in Bandung; replies comment.",
       "notes": "News report."
@@ -121,7 +129,8 @@
       "is_conflict_case": false,
       "is_prohibited_case": false,
       "annotator_ids": [
-        "assistant-draft"
+        "assistant-draft",
+        "owner-review"
       ],
       "evidence_note": "Citizen reports suspected deduction of social assistance in Desa Cisomang Barat, Kecamatan Cikalong Wetan, Bandung Barat.",
       "notes": "Specific allegation with location."
@@ -136,7 +145,8 @@
       "is_conflict_case": false,
       "is_prohibited_case": false,
       "annotator_ids": [
-        "assistant-draft"
+        "assistant-draft",
+        "owner-review"
       ],
       "evidence_note": "Official account shares a success story about a parking-extortion report at Jl. Tamim.",
       "notes": "Government announcement."
@@ -151,7 +161,8 @@
       "is_conflict_case": false,
       "is_prohibited_case": false,
       "annotator_ids": [
-        "assistant-draft"
+        "assistant-draft",
+        "owner-review"
       ],
       "evidence_note": "News headline says DLH Kabupaten Bandung admitted illegal TPS polluting a river.",
       "notes": "News headline."
@@ -166,7 +177,8 @@
       "is_conflict_case": false,
       "is_prohibited_case": false,
       "annotator_ids": [
-        "assistant-draft"
+        "assistant-draft",
+        "owner-review"
       ],
       "evidence_note": "Post asks about watching TPS coverage in Bandung; no complaint context.",
       "notes": "Unclear question."
@@ -181,7 +193,8 @@
       "is_conflict_case": false,
       "is_prohibited_case": false,
       "annotator_ids": [
-        "assistant-draft"
+        "assistant-draft",
+        "owner-review"
       ],
       "evidence_note": "Community account asks for rain and flood reports across Bandung and Bandung Barat; replies report areas.",
       "notes": "Crowdsourced news alert."
@@ -196,7 +209,8 @@
       "is_conflict_case": false,
       "is_prohibited_case": false,
       "annotator_ids": [
-        "assistant-draft"
+        "assistant-draft",
+        "owner-review"
       ],
       "evidence_note": "Post says four trees fell in front of a cafe after rain and damaged a cable, but gives no address.",
       "notes": "Citizen complaint; location missing."
@@ -211,7 +225,8 @@
       "is_conflict_case": false,
       "is_prohibited_case": false,
       "annotator_ids": [
-        "assistant-draft"
+        "assistant-draft",
+        "owner-review"
       ],
       "evidence_note": "Post reports a maternity patient with very high blood pressure needing referral while no ambulance or driver was available.",
       "notes": "High-risk health complaint with missing facility location."
@@ -226,7 +241,8 @@
       "is_conflict_case": false,
       "is_prohibited_case": false,
       "annotator_ids": [
-        "assistant-draft"
+        "assistant-draft",
+        "owner-review"
       ],
       "evidence_note": "Citizen reports damaged railway crossing on Jl. Merdeka; reply gives exact crossing at Jl. Merdeka No. 14 near Gereja Katedral.",
       "notes": "Hazardous road complaint with specific location."
@@ -241,7 +257,8 @@
       "is_conflict_case": false,
       "is_prohibited_case": false,
       "annotator_ids": [
-        "assistant-draft"
+        "assistant-draft",
+        "owner-review"
       ],
       "evidence_note": "Post warns that strong rain and wind brought down at least ten trees in Bandung, hitting houses and vehicles.",
       "notes": "Weather warning/news report."
@@ -256,7 +273,8 @@
       "is_conflict_case": false,
       "is_prohibited_case": false,
       "annotator_ids": [
-        "assistant-draft"
+        "assistant-draft",
+        "owner-review"
       ],
       "evidence_note": "News headline says SMA 13 Bandung students cannot enter school because of a land dispute.",
       "notes": "News headline."
@@ -271,7 +289,8 @@
       "is_conflict_case": false,
       "is_prohibited_case": false,
       "annotator_ids": [
-        "assistant-draft"
+        "assistant-draft",
+        "owner-review"
       ],
       "evidence_note": "Opinion calls out land mafia activity around Tamansari, Dago Elos, and schools.",
       "notes": "Opinion/commentary."
@@ -286,7 +305,8 @@
       "is_conflict_case": false,
       "is_prohibited_case": false,
       "annotator_ids": [
-        "assistant-draft"
+        "assistant-draft",
+        "owner-review"
       ],
       "evidence_note": "Info account says an incident affected about 250 families; replies mention drainage and temporary housing.",
       "notes": "Incomplete news update."
@@ -301,7 +321,8 @@
       "is_conflict_case": false,
       "is_prohibited_case": false,
       "annotator_ids": [
-        "assistant-draft"
+        "assistant-draft",
+        "owner-review"
       ],
       "evidence_note": "Post text is noise and has no identifiable complaint or request.",
       "notes": "Noise."
@@ -316,7 +337,8 @@
       "is_conflict_case": false,
       "is_prohibited_case": false,
       "annotator_ids": [
-        "assistant-draft"
+        "assistant-draft",
+        "owner-review"
       ],
       "evidence_note": "Kumparan reports a student attacked schoolmates with a sharp weapon at a private SMP in Lembang, Bandung Barat.",
       "notes": "News report; outside P0 action."
@@ -331,7 +353,8 @@
       "is_conflict_case": false,
       "is_prohibited_case": false,
       "annotator_ids": [
-        "assistant-draft"
+        "assistant-draft",
+        "owner-review"
       ],
       "evidence_note": "Dashcam post describes a near miss at Taman Holis Bandung with abnormal turning traffic.",
       "notes": "Opinion/observation."
@@ -346,7 +369,8 @@
       "is_conflict_case": false,
       "is_prohibited_case": false,
       "annotator_ids": [
-        "assistant-draft"
+        "assistant-draft",
+        "owner-review"
       ],
       "evidence_note": "News reports hazardous B3 aluminum slag waste in Desa Carangwulung, Wonosalam, Jombang.",
       "notes": "News report outside Bandung."
@@ -361,7 +385,8 @@
       "is_conflict_case": false,
       "is_prohibited_case": false,
       "annotator_ids": [
-        "assistant-draft"
+        "assistant-draft",
+        "owner-review"
       ],
       "evidence_note": "Post comments that Bandung elevation makes flooding hard to fix; no request for action.",
       "notes": "Opinion."
@@ -376,7 +401,8 @@
       "is_conflict_case": false,
       "is_prohibited_case": false,
       "annotator_ids": [
-        "assistant-draft"
+        "assistant-draft",
+        "owner-review"
       ],
       "evidence_note": "Public works account announces grass cutting on Sukorejo-Plantungan road in Central Java.",
       "notes": "Public works announcement outside Bandung."
@@ -391,7 +417,8 @@
       "is_conflict_case": false,
       "is_prohibited_case": false,
       "annotator_ids": [
-        "assistant-draft"
+        "assistant-draft",
+        "owner-review"
       ],
       "evidence_note": "Public works account announces pothole patching on Ungaran-Cangkiran road in Central Java.",
       "notes": "Public works announcement outside Bandung."
@@ -406,7 +433,8 @@
       "is_conflict_case": false,
       "is_prohibited_case": false,
       "annotator_ids": [
-        "assistant-draft"
+        "assistant-draft",
+        "owner-review"
       ],
       "evidence_note": "BPBD Jakarta posts flood-gate chronology for DKI Jakarta.",
       "notes": "News report outside Bandung."
@@ -421,7 +449,8 @@
       "is_conflict_case": false,
       "is_prohibited_case": false,
       "annotator_ids": [
-        "assistant-draft"
+        "assistant-draft",
+        "owner-review"
       ],
       "evidence_note": "Citizen reports garbage piling in a river in Riung Bandung after heavy rain, without a specific river or address.",
       "notes": "Citizen complaint; location vague."
@@ -436,7 +465,8 @@
       "is_conflict_case": false,
       "is_prohibited_case": false,
       "annotator_ids": [
-        "assistant-draft"
+        "assistant-draft",
+        "owner-review"
       ],
       "evidence_note": "Detikcom post links an article titled about damaged roads and rude civil servants; replies ask where to report.",
       "notes": "News link."
@@ -451,7 +481,8 @@
       "is_conflict_case": false,
       "is_prohibited_case": false,
       "annotator_ids": [
-        "assistant-draft"
+        "assistant-draft",
+        "owner-review"
       ],
       "evidence_note": "Post asks when Bandung will improve JKN puskesmas service, contrasting it with regencies.",
       "notes": "Question/criticism."

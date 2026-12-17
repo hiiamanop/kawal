@@ -206,6 +206,7 @@ class ThreadSignalResult(BaseModel):
     authority_unit_id: str | None
     missing_fields: tuple[str, ...]
     trace: dict[str, Any]
+    agent_calls: tuple[dict[str, Any], ...] = ()
     cost_usd: float = Field(default=0.0, ge=0.0)
     latency_ms: float = Field(default=0.0, ge=0.0)
 
@@ -540,6 +541,23 @@ class ThreadSignalExtractor:
             extraction_result.usage,
             verifier_result.usage,
         )
+        agent_calls = tuple(
+            {
+                "role": result.role,
+                "agent_id": result.agent_id,
+                "status": result.status,
+                "model": result.usage.model,
+                "provider": result.usage.provider,
+                "cost_source": result.usage.cost_source,
+                "cost_usd": result.usage.cost_usd,
+                "latency_ms": result.usage.latency_ms,
+                "input_tokens": result.usage.input_tokens,
+                "output_tokens": result.usage.output_tokens,
+                "prompt_version": result.prompt_version,
+                "attempts": result.attempts,
+            }
+            for result in (triage_result, extraction_result, verifier_result)
+        )
         return ThreadSignalResult(
             thread_id=thread.thread_id,
             case_id=case_id,
@@ -556,6 +574,7 @@ class ThreadSignalExtractor:
             authority_unit_id=authority_unit_id,
             missing_fields=tuple(missing_fields),
             trace=trace,
+            agent_calls=agent_calls,
             cost_usd=sum(item.cost_usd for item in usage),
             latency_ms=(time.perf_counter() - started) * 1000.0,
         )

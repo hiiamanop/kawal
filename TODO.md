@@ -33,14 +33,14 @@ Only this list is active. Historical completed work remains in git history.
 - [x] P2.1 Build thread-to-decision signal extraction without gold fields <!-- priority=critical done=2026-12-17 -->
 - [x] P2.2 Wire contextual trust, conflict diagnosis, VOI, and policy into active decision <!-- priority=critical done=2026-12-17 -->
 - [x] P2.3 Build execution bridge for all five modes and audit artifacts <!-- priority=critical done=2026-12-17 -->
-- [ ] P2.4 Build `run_kawal_thread` end-to-end runner with measured cost and latency <!-- priority=critical -->
+- [x] P2.4 Build `run_kawal_thread` end-to-end runner with measured cost and latency <!-- priority=critical done=2026-12-17 -->
 
 ## Phase 3 — Real evaluation
 
 - [ ] P3.1 Replace simulated systems with real B0–B4, P, and A1–A5 runners <!-- priority=critical -->
 - [ ] P3.2 Replace fake thesis tables with real evaluation runner and report artifacts <!-- priority=critical -->
 - [ ] P3.3 Run pilot evaluation on 30 threads and review failures <!-- priority=high -->
-- [ ] P3.4 Expand to 120-thread frozen evaluation set and run final evaluation <!-- priority=high candidates=30-ready candidate_labels=draft -->
+- [ ] P3.4 Expand to 120-thread frozen evaluation set and run final evaluation <!-- priority=high candidates=30-ready candidate_labels=reviewed -->
 
 ## Phase 4 — Robustness and thesis
 
