@@ -435,7 +435,7 @@ Start only after the Phase 4 final gate passes unless the owner explicitly repri
 **Steps:**
 - [x] Adapt the reference board layout to a city ticket board with status lanes and grouping by agency, priority, or category (per-user assignee grouping deferred for v1).
 - [x] Add filters, search, saved views, backlog view, and reports view.
-- [x] Build ticket detail drawer with source metadata, routing trace, status timeline, comments, and reassignment (attachment upload deferred for v1).
+- [x] Build ticket detail drawer with source metadata, routing trace, status timeline, comments, checklist steps, labeled references, and reassignment (file upload deferred for v1).
 - [x] Adapt the Pulse panel to city operations metrics: agency workload, overdue tickets, blocked tickets (`Perlu tindakan`), and completion rate (historical trend deferred for v1).
 - [x] Add ticket intake form and clarify/escalation queues.
 - [x] Verify keyboard navigation, responsive layout, empty states, and loading/error states at code, type-check, build, and HTTP smoke level; live browser pass is tracked in Task 5.6.
@@ -450,9 +450,9 @@ Start only after the Phase 4 final gate passes unless the owner explicitly repri
 **Steps:**
 - [x] Configure the application database and persistent storage on `webos`.
 - [x] Build release binary and frontend assets and run as a managed service with restart policy.
-- [ ] Configure TLS and route the live application to the target domain under `hiiamanop.my.id` without disrupting existing Telaah services. (Service is live on `100.89.13.81:4000`; Cloudflare public hostname `hiiamanop.my.id` -> `http://100.89.13.81:4000` still needs to be added to the existing tunnel.)
+- [x] Configure TLS and route the live application to the target domain under `hiiamanop.my.id` without disrupting existing Telaah services. (Live at `https://kawal.hiiamanop.my.id`; Cloudflare public hostname `kawal.hiiamanop.my.id` -> `http://100.89.13.81:4000` added to the existing tunnel.)
 - [x] Verify authentication, city isolation, ticket creation, manual status update, and backup/restore on the deployed origin.
-- [ ] Verify public DNS and TLS at `hiiamanop.my.id` after the tunnel hostname is added.
+- [x] Verify public DNS and TLS at `https://kawal.hiiamanop.my.id` after the tunnel hostname was added.
 - [x] Record a smoke-test script and rollback procedure.
 
 **Acceptance:** The dashboard is reachable over HTTPS at the agreed domain on `hiiamanop.my.id`, survives restart, and back up/restore is verified.
@@ -468,7 +468,7 @@ Start only after the Phase 4 final gate passes unless the owner explicitly repri
 - [x] Verify secrets are stored outside the repository and not exposed in logs or pages.
 - [x] Document architecture, deployment commands, backup, monitoring, and known limitations.
 - [x] Confirm no real government integration or outbound citizen messages were enabled.
-- [ ] Re-run the public smoke test and browser verification after Cloudflare ingress is live.
+- [x] Re-run the public smoke test and browser verification after Cloudflare ingress is live.
 
 **Acceptance:** The live dashboard has a verified end-to-end city workflow and a concise operational runbook.
 

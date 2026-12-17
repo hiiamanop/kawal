@@ -9,46 +9,59 @@ city operations dashboard. Deployment and live verification live in
 The dashboard is one Laravel Rust application at `/Users/ahmad/Projects/kawal-dashboard`
 and on `webos` at `/home/ahmad/workspace/kawal-dashboard`. It uses Laravel Rust
 0.4 with Axum/Tokio, SQLite through `database-sqlite`, Inertia, React, TypeScript,
-Tailwind CSS, and Vite Plus. There is no separate PHP service.
+and Vite Plus. There is no separate PHP service.
+
+The interface is a direct port of the `kawal-sprint-board.html` reference
+design system and interaction model, adapted to city complaint operations. Its
+tokens, layout classes, component CSS, and self-hosted Sora, Inter, and
+JetBrains Mono fonts come from that reference. The only reference features
+omitted are those tied to software sprints or unavailable data, listed under
+known limitations.
 
 Main application areas:
 
 - `src/actions/routing.rs` holds the deterministic Rust routing contract.
-- `src/actions/tickets.rs` implements ticket creation, idempotency, SLA due dates,
-  reassignment, status changes, comments, and role checks.
+- `src/actions/tickets.rs` implements ticket creation, idempotency, SLA due
+  dates, reassignment, status changes, comments, checklist items, references,
+  role checks, and audit events.
 - `src/models/` holds `Jurisdiction`, `Agency`, `AgencyCategory`, `SlaPolicy`,
-  `Ticket`, `TicketEvent`, `TicketComment`, `TicketAttachment`, and the role and
-  enum types.
-- `database/migrations/2026_12_17_100000` through `2026_12_17_100008` add the
+  `Ticket`, `TicketEvent`, `TicketComment`, `TicketChecklistItem`,
+  `TicketAttachment`, and the role and enum types.
+- `database/migrations/2026_12_17_100000` through `2026_12_17_100009` add the
   dashboard tables and user dashboard fields.
 - `database/seeders/dashboard.rs` seeds Kota Bandung with 11 municipal agencies,
   12 category mappings, and four SLA policies.
 - `src/http/handlers/` holds the Inertia board, login/logout, ticket mutation,
-  and JSON API handlers.
-- `resources/js/pages/CityBoard.tsx`, `Login.tsx`, and `resources/css/app.css`
-  implement the city operations UI.
+  checklist, reference, bulk-action, and JSON API handlers.
+- `resources/css/kawal-reference.css` is the reference design system stylesheet.
+  `resources/css/app.css` imports it, declares local font faces, and adds only
+  city-specific layers and small state classes.
+- `resources/js/pages/CityBoard.tsx` is the workspace shell. Components under
+  `resources/js/components/` split the board, backlog, reports, drawer, modals,
+  icons, and shared primitives. Reference metadata and helpers live in
+  `resources/js/lib/city.ts`.
+- `public/fonts/` holds the extracted reference fonts.
 
 ## Data model and isolation
 
-Every agency, agency-category mapping, SLA policy, and ticket carries a
-`jurisdiction_id`. Routes bind a jurisdiction by slug and ticket routes use
-scoped model binding under `/cities/{jurisdiction}/tickets/{ticket}`, so a ticket
-from another city returns 404 instead of leaking or mutating. The board query,
-API summary, events, and comments all filter by the selected jurisdiction's
-ticket IDs.
+Every agency, agency-category mapping, SLA policy, ticket, checklist item,
+comment, event, and reference is tied to a ticket inside one jurisdiction.
+Routes bind a jurisdiction by slug and ticket routes use scoped model binding
+under `/cities/{jurisdiction}/tickets/{ticket}`, so a ticket from another city
+returns 404 instead of leaking or mutating. The board query, API summary,
+events, comments, checklist items, and references all filter by the selected
+jurisdiction's ticket IDs.
 
 Roles are `city_admin`, `agency_operator`, and `viewer`:
 
-- `city_admin` can create tickets and manage every ticket inside their own city.
+- `city_admin` can create tickets and manage every ticket inside their own city,
+  including reassignment and bulk reassignment.
 - `agency_operator` can manage tickets assigned to their own agency inside their
   city.
 - `viewer` can read the board but cannot mutate tickets.
 - Guests can read the public city board and JSON dashboard API, while all
   mutations and logout require a session.
 
-The seeded Bandung directory maps each KAWAL category to one dinas. Examples
-include Jalan and Drainase & Banjir to DSDABM, Sampah to DLH, Air Bersih to
-Tirtawening, Ketertiban Umum to Satpol PP, and Kebakaran & Rescue to Diskar PB.
 SLA policies are Low 24h/72h, Normal 8h/48h, High 2h/24h, and Urgent 1h/8h for
 response/resolution.
 
@@ -72,14 +85,9 @@ jurisdiction, target agency, policy flags, and reason code:
    the resolved agency, an SLA due timestamp, and reason
    `EVIDENCE_ROUTE_POLICY_READY`.
 
-`create_ticket()` is idempotent on `(jurisdiction_id, idempotency_key)`. It
-writes a `ticket.created` event for every outcome, including clarification,
-escalation, and rejection records, and never dispatches to an external system.
-`reassign_ticket()` requires a reason, updates the agency, resets status to
-`assigned`, and records `ticket.reassigned` with the old and new agency codes.
-`update_ticket_status()` records status transitions, stamps first response and
-resolution timestamps, and `add_comment()` writes `ticket.commented`. The UI
-and JSON API expose the trace and timeline so operators can audit every step.
+`create_ticket()` is idempotent on `idempotency_key`. It writes a
+`ticket.created` event for every outcome, including clarification, escalation,
+and rejection records, and never dispatches to an external system.
 
 ## HTTP surface
 
@@ -89,63 +97,106 @@ Web routes in `src/routes/web.rs`:
 - `GET /login` and `POST /login` handle session login with throttling.
 - `POST /logout` requires authentication.
 - `GET /cities/{jurisdiction}` renders the `CityBoard` Inertia page with
-  agencies, mappings, tickets, events, comments, and SLA policies.
+  agencies, mappings, tickets, events, comments, checklist items, references,
+  and SLA policies.
 - Authenticated mutations: `POST /cities/{jurisdiction}/tickets`,
   `PATCH .../tickets/{ticket}/status`, `PATCH .../tickets/{ticket}/agency`, and
   `POST .../tickets/{ticket}/comments`.
+- Checklist: `POST .../tickets/{ticket}/checklist`,
+  `PATCH .../checklist/{ticket_checklist_item}`, and
+  `DELETE .../checklist/{ticket_checklist_item}`.
+- References: `POST .../tickets/{ticket}/references` and
+  `DELETE .../references/{ticket_attachment}`.
+- Bulk actions: `POST .../tickets/bulk/status` and
+  `POST .../tickets/bulk/agency`.
 
-API routes in `src/routes/api.rs`:
+API routes in `src/routes/api.rs` remain `GET /api/version` and
+`GET /api/cities/{jurisdiction}/dashboard`.
 
-- `GET /api/version` reports the Laravel Rust version.
-- `GET /api/cities/{jurisdiction}/dashboard` returns jurisdiction, agencies,
-  category mappings, tickets, SLA policies, and summary counts for that city.
-
-Requests behind the Cloudflare tunnel are trusted only from the host loopback
-and tailnet address (`127.0.0.1` and `100.89.13.81`), so forwarded scheme and IP
-headers are honored for HTTPS URL generation and secure session cookies.
+Requests behind the Cloudflare tunnel are trusted only from `127.0.0.1` and
+`100.89.13.81`, so forwarded scheme and IP headers are honored for HTTPS URL
+generation and secure session cookies.
 
 ## City board interface
 
-`CityBoard.tsx` adapts the sprint board reference into a city operations view:
+The React interface follows the reference layout and interaction grammar:
 
-- Top bar with city identity, signed-in role, login/logout controls, and a new
-  ticket button.
-- Five status lanes: Baru, Ditugaskan, Dikerjakan, Perlu Tindakan (clarification
-  and escalation), and Selesai & Ditutup.
-- Board grouping by agency, priority, or category, plus agency, priority,
-  status, and text search filters.
-- Saved views stored in browser localStorage as clickable chips.
-- Backlog table sorted by priority and date, and a Reports tab with totals,
-  completion rate, agency distribution, and SLA table.
-- City Pulse sidebar with total, open, overdue SLA, and action-needed counts,
-  completion progress, status breakdown, and agency workload.
-- Ticket drawer with source metadata, routing reason and JSON trace, status
-  update form, reassignment with mandatory reason, follow-up comments, and
-  activity timeline. Escape closes the drawer or modal.
-- Intake modal with title, description, category, risk, location, source
-  author/URL, source intent, prohibited/conflict flags, and automatic routing.
-- Responsive layout below 1100px and 760px, empty states, per-form validation
-  messages, and processing button states.
-
-Intentionally deferred for v1: per-user assignee assignment and grouping, file
-attachment upload and download (the table exists, the UI does not), and a
-historical completion trend chart. The Pulse panel reports current completion
-percentage instead.
+- Top bar with the KAWAL mark, breadcrumb, city chip, agency avatar stack,
+  live sync state, reload button, mobile Pulse toggle, account control, and
+  primary add-ticket button.
+- Page heading with operational date, city title, description, and completion
+  meter pips.
+- Filter bar with multi-select dinas popover, single-select category and status
+  popovers, reset button, search box with clear control, and `/` plus Cmd/Ctrl+K
+  shortcuts.
+- Quick view pills (Semua, Belum selesai, Perlu tindakan, Overdue SLA), saved
+  view chips with delete buttons, and a save-view modal that rejects duplicate
+  or invalid names.
+- View tabs Papan, Backlog, and Laporan with arrow-key tab navigation.
+- Board toolbar with grouping select (Dinas, Prioritas, Kategori) and Atur
+  papan settings.
+- Board with four status columns (Backlog, Diproses, Perlu tindakan, Selesai),
+  colored column headers and cells, collapsible swimlanes, card selection,
+  per-column add buttons, and empty states.
+- Cards showing category mark and label, public code, title, priority, SLA
+  countdown bar, attention flags, agency avatar, and SLA pill. Card visibility
+  of label, priority, progress, agency, and SLA info is configurable.
+- Native drag and drop between status columns, agency lane drops opening a
+  mandatory-reason reassignment modal, Alt+Left/Right keyboard status moves,
+  and Enter/Space to open details.
+- Board settings modal with comfortable/compact density, card content toggles,
+  and per-column WIP limits with over-limit warnings.
+- Ticket drawer with detail grid, description context, routing reason and
+  expandable trace, checklist ("Langkah penanganan"), source link and added
+  references, attention panel with quick action, status form, mandatory-reason
+  reassignment form, internal comments, and activity timeline.
+- Add-ticket modal with title counter, description, category, source intent,
+  location, reporter, source URL, four-option risk segmented control, policy
+  checkboxes, per-field errors, and idempotency key.
+- Backlog view with Terbuka and Selesai groups, draggable rows between groups,
+  row-level complete/reopen buttons, checklist progress, SLA, and selection
+  checkboxes.
+- Reports view with completion, open-ticket, and overdue metrics, a seven-day
+  intake/completion bar chart, status composition bar, and agency workload bars.
+- Bulk action bar for moving selected tickets to a status or reassigning them
+  to another dinas with a shared reason.
+- City pulse sidebar with completion meter, column counts, workload per dinas,
+  attention queue, live state, collapse rail, and mobile overlay scrim.
+- Matching footer with keyboard hints, page title footer, toast notifications,
+  and confirm dialogs for destructive checklist and reference deletes.
 
 ## Verification
 
 From `/home/ahmad/workspace/kawal-dashboard` on `webos`:
 
-- `cargo test` passed all suites with 12 tests total: 7 ticketing domain tests,
-  3 dashboard/HTTP tests, 1 API test, and 1 HTTP smoke test.
+- `cargo test` passed 15 tests: 7 ticketing domain tests, 3 dashboard/HTTP
+  tests, 3 collaboration tests (checklist, references, bulk actions, props), 1
+  API test, and 1 root redirect test.
 - `npm run types:check` passed with no TypeScript errors.
-- `npm run build` produced `public/build/manifest.json` with entries for
-  `resources/js/app.tsx`, `CityBoard.tsx`, `Login.tsx`, and `Error.tsx`.
-- Live origin verification through simulated tunnel headers covered guest read,
-  guest mutation rejection, admin login, ticket intake, duplicate suppression,
-  reassignment with reason, in-progress and resolved transitions, comment
-  creation, and five audit events. Details and evidence are in the deployment
+- `npm run build` produced `public/build/manifest.json` with entries for app,
+  CityBoard, Login, Error, and KawalIcons chunks.
+- Headless Chrome against `https://kawal.hiiamanop.my.id/cities/bandung`
+  verified rendering, popovers, tabs, reports, drawer, modals, mobile layout
+  without horizontal overflow, login, checklist add/toggle, reference
+  add/confirm-delete, comments, dinas/category filters, saved view persist and
+  reload, settings density, Pulse collapse, bulk status update, drawer status
+  transitions, reassignment round trip, and logout with zero console errors.
+- Screenshots and interaction results are summarized in the deployment
   evaluation document.
-- Backup and restore verification on `webos` restored the SQLite backup into a
-  temporary database, served the dashboard from it on a temporary port, and
-  confirmed ticket `KWL-BAN-0001` returned as resolved.
+
+## Known limitations and intentionally omitted reference features
+
+- Sprint lifecycle features (closing a sprint, sprint history, velocity, story
+  points, and burndown over sprint days) are omitted because city operations has
+  no sprint domain. Reports use ticket dates, status counts, SLA, and agency
+  workload instead.
+- Per-user assignee, avatars, and member assignment are omitted. The responsible
+  unit is the municipal agency, and workload is reported per dinas.
+- Reassigning a ticket changes the handling agency; the intake category, risk,
+  and resulting routing priority are not editable after creation. Dragging
+  between priority or category lanes therefore does not mutate those fields.
+  Dragging to another agency lane opens the mandatory-reason reassignment modal.
+- File upload is not implemented. "Tautan & referensi" stores labeled external
+  URLs in `ticket_attachments` plus the original source URL.
+- Ticket deletion is not offered because complaint records must remain
+  auditable. Bulk actions cover status and agency changes only.

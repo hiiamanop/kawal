@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-BASE_URL="${1:-https://hiiamanop.my.id}"
+BASE_URL="${1:-https://kawal.hiiamanop.my.id}"
 CURL=(curl -sS -m 15)
 if [ -n "${KAWAL_HOST_HEADER:-}" ]; then
   CURL+=(-H "Host: ${KAWAL_HOST_HEADER}")
@@ -69,7 +69,7 @@ else
   fail "Bandung dashboard API is unreachable"
 fi
 
-if [ "$BASE_URL" = "https://hiiamanop.my.id" ]; then
+if [ "$BASE_URL" = "https://kawal.hiiamanop.my.id" ] || [ "$BASE_URL" = "https://hiiamanop.my.id" ]; then
   telaah_code=$(curl -sS -m 15 -o /dev/null -w '%{http_code}' https://telaah.hiiamanop.my.id/api/health/live || true)
   if [ "$telaah_code" = "200" ]; then
     echo "OK: Telaah health remains 200"
