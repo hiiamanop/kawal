@@ -266,3 +266,33 @@ def test_collector_persists_manifest_and_reports_progress_after_each_thread(
             "query": "jalan rusak",
         }
     ]
+
+
+def test_collector_excludes_thread_ids_from_multiple_manifests(tmp_path: Path) -> None:
+    first = FakePost("t1", "https://x.com/warga/status/t1")
+    second = FakePost("t2", "https://x.com/warga/status/t2")
+    fresh = FakePost("t3", "https://x.com/warga/status/t3")
+    manifests = []
+    for index, thread_id in enumerate(("t1", "t2")):
+        path = tmp_path / f"existing-{index}.json"
+        path.write_text(json.dumps({"threads": [{"thread_id": thread_id}]}))
+        manifests.append(path)
+    collector = ThreadCollector(
+        tmp_path / "threads",
+        tmp_path / "manifest.json",
+        search_source=FakeSearchSource({"jalan rusak": [first, second, fresh]}),
+        thread_source=FakeThreadSource(
+            {
+                first.url: _thread("t1"),
+                second.url: _thread("t2"),
+                fresh.url: _thread("t3"),
+            }
+        ),
+        search_delay_seconds=0.0,
+        thread_delay_seconds=0.0,
+        sleep_fn=lambda _: None,
+        exclude_manifest_path=manifests,
+    )
+    summary = collector.collect((QuerySpec("jalan rusak"),), max_threads=3)
+    assert summary["total_threads"] == 1
+    assert [entry["thread_id"] for entry in summary and json.loads((tmp_path / "manifest.json").read_text())["threads"]] == ["t3"]

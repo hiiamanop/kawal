@@ -1,0 +1,42 @@
+{
+  "thread": {
+    "thread_id": "2133453488030146601",
+    "platform": "x",
+    "url": "https://x.com/RAAFlNHA/status/2133453488030146601",
+    "root_post_id": "2133453488030146601",
+    "posts": [
+      {
+        "post_id": "2133453137658925507",
+        "author_handle": "RAAFlNHA",
+        "text": "Demi apapun tiap di otak udah ngerencanain mau lari, langsung turun hujan di jam yang udah direncanain buat lari 😭",
+        "url": "https://x.com/RAAFlNHA/status/2133453137658925507",
+        "posted_at": "2026-12-17T06:44:00Z",
+        "media_urls": [],
+        "in_reply_to_id": null,
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      },
+      {
+        "post_id": "2133453488030146601",
+        "author_handle": "RAAFlNHA",
+        "text": "Ngga hujan aja trotoar di bandung udah extreme, apa lagi ini beres hujan ya becek, ya licin, ya berpotensi pohon tumbang",
+        "url": "https://x.com/RAAFlNHA/status/2133453488030146601",
+        "posted_at": "2026-12-17T06:45:23Z",
+        "media_urls": [],
+        "in_reply_to_id": "2133453137658925507",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": true
+      }
+    ],
+    "hashtags": [],
+    "collected_at": "2026-12-17T06:46:19.352434Z",
+    "raw": {}
+  },
+  "provenance": {
+    "query": "lapor pohon tumbang bandung",
+    "category_hint": "FIRE_RESCUE",
+    "collected_at": "2026-12-17T06:46:19.352560+00:00"
+  }
+}

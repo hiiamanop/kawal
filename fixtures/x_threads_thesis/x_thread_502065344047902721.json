@@ -1,0 +1,34 @@
+{
+  "thread": {
+    "thread_id": "502065344047902721",
+    "platform": "x",
+    "url": "https://x.com/SuikoIndo/status/502065344047902721",
+    "root_post_id": "502065344047902721",
+    "posts": [
+      {
+        "post_id": "502065344047902721",
+        "author_handle": "SuikoIndo",
+        "text": "RT @Dendi_Hansamu: Lapor, Gramedia dekat BIP-BEC Bandung belum ada hari ini, udah seneng\" naek angkot kesana, ehh kecewa akhirnya #suikoden3",
+        "url": "https://x.com/SuikoIndo/status/502065344047902721",
+        "posted_at": "2014-08-20T12:11:20Z",
+        "media_urls": [],
+        "in_reply_to_id": "502064933652029440",
+        "quoted_post_id": null,
+        "hashtags": [
+          "#suikoden3"
+        ],
+        "is_root": true
+      }
+    ],
+    "hashtags": [
+      "#suikoden3"
+    ],
+    "collected_at": "2026-12-17T06:45:32.838135Z",
+    "raw": {}
+  },
+  "provenance": {
+    "query": "lapor angkot bandung",
+    "category_hint": "TRANSPORTATION",
+    "collected_at": "2026-12-17T06:45:32.838277+00:00"
+  }
+}

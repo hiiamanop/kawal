@@ -1,0 +1,54 @@
+{
+  "thread": {
+    "thread_id": "1417316436234493953",
+    "platform": "x",
+    "url": "https://x.com/nadirasusilo/status/1417316436234493953",
+    "root_post_id": "1417316436234493953",
+    "posts": [
+      {
+        "post_id": "1417316436234493953",
+        "author_handle": "nadirasusilo",
+        "text": "Lapor ke 2 puskesmas di daerah Bandung karena orang-orang terdekat terkonfirmasi positif. Gerak cepat, gak bertele-tele, pokoknya keren!\nApresiasi banget 👍🏻👍🏻👍🏻",
+        "url": "https://x.com/nadirasusilo/status/1417316436234493953",
+        "posted_at": "2021-07-20T02:52:25Z",
+        "media_urls": [],
+        "in_reply_to_id": null,
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": true
+      },
+      {
+        "post_id": "1417318786802216961",
+        "author_handle": "AnakPetir",
+        "text": "@nadirasusilo Semoga aman terus, Dira.\n\nBtw mohon maaf lahir batin.",
+        "url": "https://x.com/AnakPetir/status/1417318786802216961",
+        "posted_at": "2021-07-20T03:01:45Z",
+        "media_urls": [],
+        "in_reply_to_id": "1417316436234493953",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      },
+      {
+        "post_id": "1417657079288848392",
+        "author_handle": "nadirasusilo",
+        "text": "@AnakPetir Thank you bang. Mohon maaf lahir batin juga.\nSehat2 buat bang Angga dan keluarga 🙏🏻",
+        "url": "https://x.com/nadirasusilo/status/1417657079288848392",
+        "posted_at": "2021-07-21T01:26:01Z",
+        "media_urls": [],
+        "in_reply_to_id": "1417318786802216961",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      }
+    ],
+    "hashtags": [],
+    "collected_at": "2026-12-17T06:44:24.815274Z",
+    "raw": {}
+  },
+  "provenance": {
+    "query": "lapor puskesmas bandung",
+    "category_hint": "HEALTH_SERVICE",
+    "collected_at": "2026-12-17T06:44:24.815424+00:00"
+  }
+}

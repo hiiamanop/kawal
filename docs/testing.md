@@ -18,7 +18,7 @@ for the `test` job.
 Last local result after Phase 1 contract, five-mode, and collector tests:
 
 ```text
-814 passed, 14 skipped, 82 deselected
+815 passed, 14 skipped, 82 deselected
 ```
 
 ### Monitor console
@@ -52,7 +52,7 @@ listed in [`tests/quarantine.txt`](../tests/quarantine.txt). It unsets the
 OpenRouter key because these tests must stay offline. Last local result:
 
 ```text
-51 passed, 31 skipped, 828 deselected, 0 quarantined
+51 passed, 31 skipped, 829 deselected, 0 quarantined
 ```
 
 The skips are missing prerequisites: trained IndoBERT artifacts, PostgreSQL,
