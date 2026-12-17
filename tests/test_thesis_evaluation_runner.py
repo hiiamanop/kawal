@@ -9,7 +9,7 @@ import pytest
 from contracts.models import Category, DecisionMode, RiskLevel
 from scripts.evaluate_thesis import main as evaluate_main
 from services.evaluation.runner import load_eval_dataset, run_thread_evaluation
-from services.evaluation.systems import OpenRouterDecisionClient
+from services.evaluation.systems import OllamaDecisionClient
 from services.harness.cassette import CassetteChatClient
 from services.harness.llm import ChatResponse, ChatUsage
 from scripts.generate_thesis_tables import (
@@ -61,7 +61,7 @@ class FakeLLMClient:
 
 class FakeChatClient:
     model_id = "fake-cassette-model"
-    provider = "openai"
+    provider = "ollama"
 
     def complete(
         self,
@@ -288,6 +288,7 @@ def test_cli_emits_traceable_report_cases_and_tables(tmp_path: Path) -> None:
     assert "Table 1: System Comparison" in markdown
     assert "INCONCLUSIVE" in markdown
     assert "Dataset manifest SHA-256" in markdown
+    assert "local Ollama inference" in markdown
     assert "KAWAL (Proposed Full)" in markdown
     assert "Rules-Only Static Thresholds" in markdown
     assert "192 aduan" not in markdown
@@ -317,7 +318,7 @@ def test_cli_replays_recorded_cassette_without_live_provider(tmp_path: Path) -> 
         inputs,
         labels,
         systems=(SystemID.B1, SystemID.B4, SystemID.A5),
-        llm_client=OpenRouterDecisionClient(recorder),
+        llm_client=OllamaDecisionClient(recorder),
         n_bootstrap_resamples=10,
         split="all",
     )
@@ -360,6 +361,9 @@ def test_cli_replays_recorded_cassette_without_live_provider(tmp_path: Path) -> 
     assert report.system_metrics["A5"].mean_cost_usd == pytest.approx(0.003)
     assert report.config_snapshot["cassette_mode"] == "replay"
     assert report.config_snapshot["llm_model"] == "fake-cassette-model"
+    assert report.config_snapshot["llm_provider"] == "ollama"
+    assert report.config_snapshot["llm_api_style"] == "ollama_native_chat"
+    assert report.config_snapshot["cost_policy"] == "local_unbilled"
     assert report.config_snapshot["trust_priors_version"] == "thread-trust-priors-v1"
 
 

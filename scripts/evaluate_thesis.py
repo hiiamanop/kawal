@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import os
 from pathlib import Path
 import sys
 from typing import Any
@@ -11,7 +12,6 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from scripts.generate_thesis_tables import load_stress_report, write_thesis_tables
-from scripts.harness_llm_cli import add_llm_arguments, build_chat_client
 from services.core.thread_decision import (
     DEFAULT_TRUST_PRIORS_PATH,
     ThreadDecisionConfig,
@@ -25,10 +25,17 @@ from services.evaluation.runner import (
     write_evaluation_artifacts,
 )
 from services.evaluation.systems import (
+    DEFAULT_OLLAMA_BASE_URL,
+    DEFAULT_OLLAMA_CONTEXT_LENGTH,
+    DEFAULT_OLLAMA_MODEL,
+    DEFAULT_OLLAMA_SEED,
+    OLLAMA_API_STYLE,
     PROMPT_VERSION,
     DecisionLLMClient,
-    OpenRouterDecisionClient,
+    OllamaChatClient,
+    OllamaDecisionClient,
 )
+from services.harness.cassette import CassetteChatClient
 
 
 def build_arg_parser() -> argparse.ArgumentParser:
@@ -78,9 +85,66 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--config-version", default="thread-eval-v1")
     parser.add_argument("--max-tokens", type=int, default=400)
-    parser.add_argument("--timeout-seconds", type=float, default=45.0)
-    add_llm_arguments(parser)
+    parser.add_argument("--timeout-seconds", type=float, default=60.0)
+    parser.add_argument(
+        "--ollama-base-url",
+        default=os.getenv("KAWAL_OLLAMA_BASE_URL", DEFAULT_OLLAMA_BASE_URL),
+    )
+    parser.add_argument(
+        "--ollama-model",
+        default=os.getenv("KAWAL_OLLAMA_MODEL", DEFAULT_OLLAMA_MODEL),
+    )
+    parser.add_argument(
+        "--context-length",
+        type=int,
+        default=DEFAULT_OLLAMA_CONTEXT_LENGTH,
+    )
+    parser.add_argument("--ollama-seed", type=int, default=DEFAULT_OLLAMA_SEED)
+    parser.add_argument(
+        "--cassette",
+        default=None,
+        help="Path to record or replay native Ollama decisions as a cassette JSON.",
+    )
+    parser.add_argument(
+        "--replay-cassette",
+        action="store_true",
+        help="Replay --cassette without calling the Ollama server.",
+    )
+    parser.add_argument(
+        "--cassette-overwrite",
+        action="store_true",
+        help="Overwrite an existing cassette in record mode.",
+    )
     return parser
+
+
+def _build_llm_client(args: argparse.Namespace) -> DecisionLLMClient:
+    if args.replay_cassette and not args.cassette:
+        raise ValueError("--replay-cassette requires --cassette")
+    live = OllamaChatClient(
+        base_url=args.ollama_base_url,
+        model_id=args.ollama_model,
+        context_length=args.context_length,
+        seed=args.ollama_seed,
+        timeout_seconds=args.timeout_seconds,
+    )
+    chat_client: Any
+    if not args.cassette:
+        chat_client = live
+    elif args.replay_cassette:
+        chat_client = CassetteChatClient(args.cassette, mode="replay")
+    else:
+        chat_client = CassetteChatClient(
+            args.cassette,
+            mode="record",
+            inner=live,
+            overwrite=args.cassette_overwrite,
+        )
+    return OllamaDecisionClient(
+        chat_client,
+        max_tokens=args.max_tokens,
+        timeout_seconds=args.timeout_seconds,
+    )
 
 
 def _parse_systems(raw: str) -> tuple[SystemID, ...]:
@@ -118,35 +182,30 @@ def main(
         print(f"Error: {exc}", file=sys.stderr)
         return 1
 
-    chat_client: Any | None = None
     if llm_client is None:
         try:
-            chat_client = build_chat_client(args)
+            llm_client = _build_llm_client(args)
         except Exception as exc:
             print(f"Error: {exc}", file=sys.stderr)
             return 1
-        llm_client = OpenRouterDecisionClient(
-            chat_client,
-            max_tokens=args.max_tokens,
-            timeout_seconds=args.timeout_seconds,
-        )
-    model_id = getattr(
-        chat_client,
-        "model_id",
-        getattr(llm_client, "model_id", "injected-client"),
-    )
+    model_id = getattr(llm_client, "model_id", args.ollama_model)
     trust_priors = TrustPriorConfig.from_file(DEFAULT_TRUST_PRIORS_PATH)
     config_snapshot = {
         "systems": [system.value for system in systems],
         "split": args.split,
         "bootstrap_resamples": args.bootstrap_resamples,
         "seed": args.seed,
+        "llm_provider": "ollama",
         "llm_adapter": type(llm_client).__name__,
         "llm_model": model_id,
+        "llm_base_url": args.ollama_base_url,
+        "llm_api_style": OLLAMA_API_STYLE,
+        "llm_context_length": args.context_length,
+        "llm_seed": args.ollama_seed,
+        "llm_temperature": 0.0,
         "llm_max_tokens": args.max_tokens,
         "llm_timeout_seconds": args.timeout_seconds,
-        "llm_input_price_per_million": args.input_price_per_million,
-        "llm_output_price_per_million": args.output_price_per_million,
+        "cost_policy": "local_unbilled",
         "cassette_path": args.cassette,
         "cassette_mode": (
             None

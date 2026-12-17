@@ -164,6 +164,16 @@ def _report_summary_lines(report: ThesisEvaluationReport) -> list[str]:
         model = report.config_snapshot.get("llm_model")
         if model:
             lines.append(f"- LLM model: `{model}`")
+        if (
+            report.config_snapshot.get("llm_provider") == "ollama"
+            or report.config_snapshot.get("cost_policy") == "local_unbilled"
+        ):
+            lines.append(
+                "- Cost measurement: local Ollama inference has no provider-billed "
+                "dollar cost. Costs are recorded as $0.00 with `cost_source=local`; "
+                "token counts remain in per-case traces and dollar-cost hypotheses "
+                "are inconclusive."
+            )
     return lines
 
 

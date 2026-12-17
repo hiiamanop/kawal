@@ -161,19 +161,28 @@ pip install -r requirements-ml.txt
 
 ### Configuration
 
-Core tests run without a `.env` file or an API key. The script unsets the
-OpenRouter key so a local secret cannot turn core CI into a live-model run.
+Core tests run without a `.env` file or an API key. The scripts unset provider
+keys so a local `.env` cannot turn CI into a live-model run.
 
-For live LLM evaluation and source collection:
+For live local LLM evaluation and source collection:
 
 ```bash
 cp .env.example .env
 ```
 
-Set `OPENROUTER_API_KEY` in `.env` for LLM runs and adjust `KAWAL_AGENT_REACH_BIN`
-or social query settings if needed. Never commit `.env`. The harness also accepts
-`KAWAL_OPENROUTER_MODEL`; the recorded evaluations used `tencent/hy4-flash` with
-`--no-reasoning`.
+Set `KAWAL_OLLAMA_BASE_URL` and `KAWAL_OLLAMA_MODEL` for the local Ollama
+server. Thread evaluation uses the native `/api/chat` endpoint with
+`think=false` and records local unbilled cost separately from token usage.
+OpenRouter variables remain only for the legacy harness agents. Never commit
+`.env`.
+
+Run the frozen thread evaluation on a split with:
+
+```bash
+python scripts/evaluate_thesis.py --split dev \
+  --ollama-base-url "$KAWAL_OLLAMA_BASE_URL" \
+  --ollama-model "$KAWAL_OLLAMA_MODEL"
+```
 
 ## Discover sources with Agent-Reach
 

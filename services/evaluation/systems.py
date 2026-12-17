@@ -3,6 +3,8 @@ from __future__ import annotations
 import json
 from time import perf_counter
 from typing import Any, Literal, Protocol
+import urllib.error
+import urllib.request
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
@@ -29,7 +31,14 @@ from services.harness.security import contains_pii, untrusted_block
 from services.harness.source_intent import assess_source_intent
 
 
+from services.harness.llm import ChatClientError, ChatResponse, ChatUsage
+
 PROMPT_VERSION = "thread-decision-json-v1"
+OLLAMA_API_STYLE = "ollama_native_chat"
+DEFAULT_OLLAMA_BASE_URL = "http://127.0.0.1:11434"
+DEFAULT_OLLAMA_MODEL = "qwen3.5:9b-q4_K_M"
+DEFAULT_OLLAMA_CONTEXT_LENGTH = 16384
+DEFAULT_OLLAMA_SEED = 42
 
 
 class MissingLLMClientError(RuntimeError):
@@ -82,19 +91,116 @@ class LLMDecisionError(RuntimeError):
         self.code = code
 
 
-class OpenRouterDecisionClient:
-    """Adapter from OpenRouter chat completions to a structured decision."""
+class OllamaChatClient:
+    """Minimal native Ollama /api/chat client with JSON output and no thinking."""
+
+    provider = "ollama"
+
+    def __init__(
+        self,
+        *,
+        base_url: str = DEFAULT_OLLAMA_BASE_URL,
+        model_id: str = DEFAULT_OLLAMA_MODEL,
+        context_length: int = DEFAULT_OLLAMA_CONTEXT_LENGTH,
+        seed: int | None = DEFAULT_OLLAMA_SEED,
+        timeout_seconds: float = 60.0,
+    ) -> None:
+        if context_length < 1:
+            raise ValueError("context_length must be positive")
+        self.base_url = base_url.rstrip("/")
+        self.model_id = model_id
+        self._context_length = context_length
+        self._seed = seed
+        self._timeout_seconds = timeout_seconds
+
+    def estimate_cost(self, input_tokens: int, output_tokens: int) -> float:
+        del input_tokens, output_tokens
+        return 0.0
+
+    def complete(
+        self,
+        system_prompt: str,
+        user_prompt: str,
+        max_tokens: int,
+        timeout_seconds: float,
+    ) -> ChatResponse:
+        options: dict[str, Any] = {
+            "temperature": 0.0,
+            "num_predict": max_tokens,
+            "num_ctx": self._context_length,
+        }
+        if self._seed is not None:
+            options["seed"] = self._seed
+        payload = {
+            "model": self.model_id,
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+            "stream": False,
+            "think": False,
+            "format": "json",
+            "options": options,
+        }
+        request = urllib.request.Request(
+            f"{self.base_url}/api/chat",
+            data=json.dumps(payload, separators=(",", ":")).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        started = perf_counter()
+        try:
+            with urllib.request.urlopen(
+                request, timeout=timeout_seconds or self._timeout_seconds
+            ) as response:
+                body = json.loads(response.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            raise ChatClientError("OLLAMA_HTTP_ERROR", f"HTTP {exc.code}") from exc
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            raise ChatClientError("OLLAMA_UNAVAILABLE", type(exc).__name__) from exc
+        except json.JSONDecodeError as exc:
+            raise ChatClientError(
+                "OLLAMA_INVALID_RESPONSE", "Invalid JSON envelope"
+            ) from exc
+        latency_ms = (perf_counter() - started) * 1000.0
+        if not isinstance(body, dict):
+            raise ChatClientError("OLLAMA_INVALID_RESPONSE", "Expected an object")
+        message = body.get("message")
+        content = message.get("content") if isinstance(message, dict) else None
+        if not isinstance(content, str) or not content.strip():
+            raise ChatClientError("OLLAMA_EMPTY_RESPONSE", "Empty model content")
+        model = body.get("model")
+        resolved_model = model if isinstance(model, str) and model else self.model_id
+        usage = ChatUsage(
+            input_tokens=int(body.get("prompt_eval_count", 0) or 0),
+            output_tokens=int(body.get("eval_count", 0) or 0),
+            cost_usd=0.0,
+            cost_source="local",
+        )
+        return ChatResponse(
+            content=content.strip(),
+            model=resolved_model,
+            provider=self.provider,
+            usage=usage,
+            latency_ms=latency_ms,
+        )
+
+
+class OllamaDecisionClient:
+    """Adapter from native Ollama chat responses to a structured decision."""
 
     def __init__(
         self,
         chat_client: Any,
         *,
         max_tokens: int = 400,
-        timeout_seconds: float = 45.0,
+        timeout_seconds: float = 60.0,
     ) -> None:
         self._chat = chat_client
         self._max_tokens = max_tokens
         self._timeout = timeout_seconds
+        self.model_id = getattr(chat_client, "model_id", "unknown")
+        self.base_url = getattr(chat_client, "base_url", None)
 
     def decide(
         self,
@@ -143,6 +249,7 @@ class OpenRouterDecisionClient:
             "role": role,
             "model": response.model,
             "provider": response.provider,
+            "api_style": OLLAMA_API_STYLE,
             "prompt_version": PROMPT_VERSION,
             "input_tokens": response.usage.input_tokens,
             "output_tokens": response.usage.output_tokens,

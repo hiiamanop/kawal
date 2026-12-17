@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import inspect
+import json
+from unittest import mock
+import urllib.error
 
 import pytest
 
@@ -18,6 +21,8 @@ from services.evaluation.systems import (
     LLMDecision,
     LLMDecisionError,
     LLMDecisionResponse,
+    OllamaChatClient,
+    OllamaDecisionClient,
     SystemRunError,
     run_system,
 )
@@ -279,3 +284,145 @@ def test_robustness_invariants_all_pass() -> None:
     invariants = run_robustness_invariant_checks()
     assert len(invariants) == 5
     assert all(invariants.values())
+
+
+class _FakeHTTPResponse:
+    def __init__(self, payload: dict) -> None:
+        self._body = json.dumps(payload).encode("utf-8")
+
+    def __enter__(self) -> "_FakeHTTPResponse":
+        return self
+
+    def __exit__(self, *args: object) -> bool:
+        return False
+
+    def read(self) -> bytes:
+        return self._body
+
+
+def test_ollama_chat_client_posts_native_chat_without_thinking() -> None:
+    captured: dict[str, object] = {}
+
+    def fake_urlopen(request, timeout):
+        captured["url"] = request.full_url
+        captured["body"] = json.loads(request.data.decode("utf-8"))
+        captured["timeout"] = timeout
+        return _FakeHTTPResponse(
+            {
+                "model": "qwen3.5:9b-q4_K_M",
+                "message": {
+                    "role": "assistant",
+                    "content": json.dumps(
+                        {
+                            "action": "REQUEST_CLARIFICATION",
+                            "category": "ROAD",
+                            "risk": "MEDIUM",
+                            "rationale": "location missing",
+                        }
+                    ),
+                },
+                "done": True,
+                "prompt_eval_count": 120,
+                "eval_count": 18,
+            }
+        )
+
+    chat = OllamaChatClient(
+        base_url="https://webos.tail8ef8ed.ts.net/",
+        model_id="qwen3.5:9b-q4_K_M",
+        timeout_seconds=60.0,
+    )
+    with mock.patch(
+        "services.evaluation.systems.urllib.request.urlopen",
+        side_effect=fake_urlopen,
+    ):
+        response = chat.complete("system prompt", "user prompt", 123, 30.0)
+
+    assert captured["url"] == "https://webos.tail8ef8ed.ts.net/api/chat"
+    assert captured["timeout"] == 30.0
+    body = captured["body"]
+    assert body["model"] == "qwen3.5:9b-q4_K_M"
+    assert body["stream"] is False
+    assert body["think"] is False
+    assert body["format"] == "json"
+    assert body["messages"] == [
+        {"role": "system", "content": "system prompt"},
+        {"role": "user", "content": "user prompt"},
+    ]
+    assert body["options"] == {
+        "temperature": 0.0,
+        "num_predict": 123,
+        "num_ctx": 16384,
+        "seed": 42,
+    }
+    assert response.provider == "ollama"
+    assert response.usage.input_tokens == 120
+    assert response.usage.output_tokens == 18
+    assert response.usage.cost_usd == 0.0
+    assert response.usage.cost_source == "local"
+    assert response.latency_ms > 0.0
+    assert json.loads(response.content)["action"] == "REQUEST_CLARIFICATION"
+
+
+def test_ollama_decision_client_returns_decision_with_local_cost_trace() -> None:
+    payload = {
+        "model": "qwen3.5:9b-q4_K_M",
+        "message": {
+            "content": json.dumps(
+                {
+                    "action": "EXECUTE",
+                    "category": "ROAD",
+                    "risk": "MEDIUM",
+                    "rationale": "clear road complaint",
+                }
+            )
+        },
+        "prompt_eval_count": 80,
+        "eval_count": 22,
+    }
+    client = OllamaDecisionClient(
+        OllamaChatClient(base_url="https://webos.tail8ef8ed.ts.net")
+    )
+    with mock.patch(
+        "services.evaluation.systems.urllib.request.urlopen",
+        return_value=_FakeHTTPResponse(payload),
+    ):
+        response = client.decide(_thread())
+    assert response.decision.action == DecisionMode.EXECUTE
+    assert response.cost_usd == 0.0
+    assert response.trace["provider"] == "ollama"
+    assert response.trace["api_style"] == "ollama_native_chat"
+    assert response.trace["cost_source"] == "local"
+    assert response.trace["input_tokens"] == 80
+    assert response.trace["output_tokens"] == 22
+
+
+def test_ollama_decision_client_blocks_pii_before_network_call() -> None:
+    client = OllamaDecisionClient(
+        OllamaChatClient(base_url="https://webos.tail8ef8ed.ts.net")
+    )
+    thread = _thread(
+        "thread-pii",
+        "Lapor jalan berlubang di Jl. Kopo, hubungi 081234567890.",
+    )
+    with mock.patch(
+        "services.evaluation.systems.urllib.request.urlopen"
+    ) as urlopen:
+        with pytest.raises(LLMDecisionError) as excinfo:
+            client.decide(thread)
+    assert excinfo.value.code == "PII_EGRESS_BLOCKED"
+    urlopen.assert_not_called()
+
+
+def test_ollama_transport_failure_is_recorded_as_system_run_error() -> None:
+    client = OllamaDecisionClient(
+        OllamaChatClient(base_url="https://webos.tail8ef8ed.ts.net")
+    )
+    with mock.patch(
+        "services.evaluation.systems.urllib.request.urlopen",
+        side_effect=urllib.error.URLError("connection refused"),
+    ):
+        with pytest.raises(SystemRunError) as excinfo:
+            run_system(_input(), SystemID.B1, llm_client=client)
+    assert excinfo.value.code == "OLLAMA_UNAVAILABLE"
+    assert excinfo.value.latency_ms > 0.0
