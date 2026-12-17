@@ -41,6 +41,9 @@ Main application areas:
   icons, and shared primitives. Reference metadata and helpers live in
   `resources/js/lib/city.ts`.
 - `public/fonts/` holds the extracted reference fonts.
+- `public/images/kawal-logo.png` and `public/images/kawal-shield.png` are the
+  cropped Kawal Civic Shield logo used in the topbar, footer, login card, and
+  favicon.
 
 ## Data model and isolation
 
