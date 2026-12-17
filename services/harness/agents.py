@@ -150,11 +150,22 @@ class RuleExtractionAgent:
     _OBJECT_CUES = ("lubang", "aspal", "trotoar", "jalan rusak", "sampah", "banjir")
     _TIME_CUES = ("kemarin", "pagi", "siang", "sore", "malam", "minggu", "bulan")
     _STREET_STOPWORDS = {
+        "di",
+        "ke",
+        "dari",
+        "dekat",
+        "depan",
+        "belakang",
+        "samping",
+        "raya",
         "rusak",
+        "berlubang",
+        "lubang",
         "parah",
         "ada",
-        "lubang",
         "besar",
+        "kecil",
+        "sempit",
         "tolong",
         "bandung",
         "kota",
@@ -268,18 +279,19 @@ class RuleVerifierAgent:
             issues.append("AMBIGUOUS_CATEGORY")
 
         evidence_supported = True
+        lower_text = text.lower()
         if not extraction.evidence_spans:
             evidence_supported = False
             issues.append("NO_EVIDENCE_SPANS")
         for span in extraction.evidence_spans:
-            if span and span not in text:
+            if span and span.lower() not in lower_text:
                 evidence_supported = False
                 issues.append("EVIDENCE_SPAN_NOT_IN_SOURCE")
                 break
-        if extraction.location is not None and extraction.location not in text:
+        if extraction.location is not None and extraction.location.lower() not in lower_text:
             evidence_supported = False
             issues.append("LOCATION_NOT_IN_SOURCE")
-        if extraction.object is not None and extraction.object not in text:
+        if extraction.object is not None and extraction.object.lower() not in lower_text:
             evidence_supported = False
             issues.append("OBJECT_NOT_IN_SOURCE")
 

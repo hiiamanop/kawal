@@ -30,7 +30,7 @@ Only this list is active. Historical completed work remains in git history.
 
 ## Phase 2 — Decision layer in the active path
 
-- [ ] P2.1 Build thread-to-decision signal extraction without gold fields <!-- priority=critical -->
+- [x] P2.1 Build thread-to-decision signal extraction without gold fields <!-- priority=critical done=2026-12-17 -->
 - [ ] P2.2 Wire contextual trust, conflict diagnosis, VOI, and policy into active decision <!-- priority=critical -->
 - [ ] P2.3 Build execution bridge for all five modes and audit artifacts <!-- priority=critical -->
 - [ ] P2.4 Build `run_kawal_thread` end-to-end runner with measured cost and latency <!-- priority=critical -->

@@ -192,11 +192,11 @@ Known defects that this plan must fix:
 - Test: `tests/test_thread_decision.py`
 
 **Steps:**
-- [ ] Convert a `SourceThread` into a complaint case candidate without using any gold field.
-- [ ] Run the existing signal producers available in the repo, starting with rule triage, extraction, and verification.
-- [ ] Derive `required_fields_complete`, `evidence_covered`, `is_complaint`, `authority_valid`, budget, and clarification availability from observed outputs only.
-- [ ] Represent agent disagreement as typed conflict inputs, not as a hardcoded boolean.
-- [ ] Write a failing test where the same thread yields a deterministic `DecisionInput` across repeated runs.
+- [x] Convert a `SourceThread` into a complaint case candidate without using any gold field.
+- [x] Run the existing signal producers available in the repo, starting with rule triage, extraction, and verification.
+- [x] Derive `required_fields_complete`, `evidence_covered`, `is_complaint`, `authority_valid`, budget, and clarification availability from observed outputs only.
+- [x] Represent agent disagreement as typed conflict inputs, not as a hardcoded boolean.
+- [x] Write a failing test where the same thread yields a deterministic `DecisionInput` across repeated runs.
 
 **Acceptance:** A raw thread fixture produces a complete `DecisionInput` and a trace of every derived field.
 
