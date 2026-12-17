@@ -15,7 +15,10 @@ Only this list is active. Historical completed work remains in git history.
 ## Phase 0 — Freeze direction and baseline
 
 - [x] P0.1 Write `docs/DIRECTION.md` and link it from README <!-- priority=critical done=2026-12-17 -->
-- [ ] P0.2 Commit current Agent-Reach and thread-context reset as clean baseline <!-- priority=critical -->
+- [x] P0.2 Commit current Agent-Reach and thread-context reset as clean baseline <!-- priority=critical done=2026-12-17 hash=97fde8088aa7ec7a026e2c98a2c48f5bd5ce84e4 -->
+  - Baseline commit `97fde8088aa7ec7a026e2c98a2c48f5bd5ce84e4`
+  - Core tests `741 passed, 14 skipped, 83 deselected`
+  - Research tests `51 passed, 32 skipped, 755 deselected`
 
 ## Phase 1 — Thread dataset and evaluation contracts
 

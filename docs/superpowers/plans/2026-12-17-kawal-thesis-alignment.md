@@ -80,10 +80,12 @@ Known defects that this plan must fix:
 - Review all modified and deleted files under `services/`, `contracts/`, `scripts/`, `tests/`, and `docs/`.
 
 **Steps:**
-- [ ] Run `bash scripts/ci.sh` and `bash scripts/research_ci.sh`.
-- [ ] Review `git status` and exclude personal files such as the thesis PDF and teaching slides unless intentionally tracked.
-- [ ] Commit the Agent-Reach and thread-context reset as one coherent commit.
-- [ ] Record the commit hash and test counts in `TODO.md`.
+- [x] Run `bash scripts/ci.sh` and `bash scripts/research_ci.sh`.
+- [x] Review `git status` and exclude personal files such as the thesis PDF and teaching slides unless intentionally tracked.
+- [x] Commit the Agent-Reach and thread-context reset as one coherent commit.
+- [x] Record the commit hash and test counts in `TODO.md`.
+
+**Baseline record:** commit `97fde8088aa7ec7a026e2c98a2c48f5bd5ce84e4`; core `741 passed, 14 skipped, 83 deselected`; research `51 passed, 32 skipped, 755 deselected`.
 
 **Acceptance:** A clean baseline exists before evaluation rewrite work begins.
 
