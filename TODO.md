@@ -26,7 +26,7 @@ Only this list is active. Historical completed work remains in git history.
 - [x] P1.2 Align decision model to five modes including `ESCALATE_TO_HUMAN` <!-- done=2026-12-17 priority=critical -->
 - [x] P1.3 Write annotation rubric and label validation tests <!-- done=2026-12-17 priority=critical -->
 - [x] P1.4 Build Agent-Reach thread collection script, snapshot fixtures, and manifest <!-- priority=critical done=2026-12-17 -->
-- [ ] P1.5 Annotate 30-thread pilot set and freeze pilot split <!-- priority=critical blocked=human-annotation -->
+- [x] P1.5 Annotate 30-thread pilot set and freeze pilot split <!-- priority=critical done=2026-12-17 note=owner-reviewed;blind-double-annotation-limitation -->
 
 ## Phase 2 — Decision layer in the active path
 

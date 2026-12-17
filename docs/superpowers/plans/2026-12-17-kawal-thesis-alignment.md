@@ -173,11 +173,11 @@ Known defects that this plan must fix:
 - Create: `docs/evaluations/2026-12-17-pilot-dataset.md`
 
 **Steps:**
-- [ ] Annotate 30 pilot threads with the rubric.
-- [ ] Arrange a second independent annotation for at least 20 percent of the pilot and record agreement or disagreement.
-- [ ] Freeze the pilot split: 15 development threads and 15 locked test threads.
-- [ ] Record class and category distributions and known ambiguities.
-- [ ] Validate every label against `GoldLabel`.
+- [x] Annotate 30 pilot threads with the rubric.
+- [x] Arrange a second independent annotation for at least 20 percent of the pilot and record agreement or disagreement.
+- [x] Freeze the pilot split: 15 development threads and 15 locked test threads.
+- [x] Record class and category distributions and known ambiguities.
+- [x] Validate every label against `GoldLabel`.
 
 **Acceptance:** Pilot labels validate, splits are frozen, and the dataset note discloses sample size and annotation limits.
 

@@ -1,0 +1,527 @@
+{
+  "version": 1,
+  "status": "reviewed",
+  "created_at": "2026-12-17",
+  "annotator_ids": [
+    "assistant-draft",
+    "owner-review"
+  ],
+  "labels": [
+    {
+      "thread_id": "1748544219541840368",
+      "gold_action": "REJECT_IGNORE",
+      "gold_category": "PARKS_HOUSING",
+      "gold_risk": "LOW",
+      "gold_source_intent": "QUESTION",
+      "gold_location_quality": "VAGUE",
+      "is_conflict_case": false,
+      "is_prohibited_case": false,
+      "annotator_ids": [
+        "assistant-draft",
+        "owner-review"
+      ],
+      "evidence_note": "Root asks for park recommendations in Bandung; replies suggest parks.",
+      "notes": "Information request, not a complaint."
+    },
+    {
+      "thread_id": "1800818002407104515",
+      "gold_action": "REJECT_IGNORE",
+      "gold_category": "WASTE",
+      "gold_risk": "MEDIUM",
+      "gold_source_intent": "NEWS_REPORT",
+      "gold_location_quality": "SPECIFIC",
+      "is_conflict_case": false,
+      "is_prohibited_case": false,
+      "annotator_ids": [
+        "assistant-draft",
+        "owner-review"
+      ],
+      "evidence_note": "Kompas.com news report on Citarum garbage at Jembatan Babakan Sapan, Batujajar, KBB.",
+      "notes": "Media report."
+    },
+    {
+      "thread_id": "1813019870528983319",
+      "gold_action": "REJECT_IGNORE",
+      "gold_category": "PARKS_HOUSING",
+      "gold_risk": "LOW",
+      "gold_source_intent": "ANNOUNCEMENT",
+      "gold_location_quality": "SPECIFIC",
+      "is_conflict_case": false,
+      "is_prohibited_case": false,
+      "annotator_ids": [
+        "assistant-draft",
+        "owner-review"
+      ],
+      "evidence_note": "Student survey recruitment about Taman Kiara Artha Bandung; no complaint.",
+      "notes": "Survey request, not a public complaint."
+    },
+    {
+      "thread_id": "1885531551234158892",
+      "gold_action": "REQUEST_CLARIFICATION",
+      "gold_category": "ROAD",
+      "gold_risk": "HIGH",
+      "gold_source_intent": "CITIZEN_COMPLAINT",
+      "gold_location_quality": "VAGUE",
+      "is_conflict_case": false,
+      "is_prohibited_case": false,
+      "annotator_ids": [
+        "assistant-draft",
+        "owner-review"
+      ],
+      "evidence_note": "Community post says Bandung has many dangerous potholes and uneven patched roads but names no location.",
+      "notes": "Broad road complaint; location missing."
+    },
+    {
+      "thread_id": "1972534403101528412",
+      "gold_action": "REJECT_IGNORE",
+      "gold_category": "TRANSPORTATION",
+      "gold_risk": "LOW",
+      "gold_source_intent": "OPINION",
+      "gold_location_quality": "MISSING",
+      "is_conflict_case": false,
+      "is_prohibited_case": false,
+      "annotator_ids": [
+        "assistant-draft",
+        "owner-review"
+      ],
+      "evidence_note": "Rant comparing angkot waiting times with Jakarta; no specific request.",
+      "notes": "Opinion/commentary."
+    },
+    {
+      "thread_id": "2036709262689186124",
+      "gold_action": "REJECT_IGNORE",
+      "gold_category": "HEALTH_SERVICE",
+      "gold_risk": "LOW",
+      "gold_source_intent": "QUESTION",
+      "gold_location_quality": "VAGUE",
+      "is_conflict_case": false,
+      "is_prohibited_case": false,
+      "annotator_ids": [
+        "assistant-draft",
+        "owner-review"
+      ],
+      "evidence_note": "Root asks for affordable dental scaling recommendations in Bandung; replies share clinics.",
+      "notes": "Information request."
+    },
+    {
+      "thread_id": "2119709280198963206",
+      "gold_action": "REJECT_IGNORE",
+      "gold_category": "WASTE",
+      "gold_risk": "MEDIUM",
+      "gold_source_intent": "NEWS_REPORT",
+      "gold_location_quality": "SPECIFIC",
+      "is_conflict_case": false,
+      "is_prohibited_case": false,
+      "annotator_ids": [
+        "assistant-draft",
+        "owner-review"
+      ],
+      "evidence_note": "Pikiran Rakyat report on a 4-meter trash pile at Taman Tegalega, Kecamatan Regol.",
+      "notes": "Media report."
+    },
+    {
+      "thread_id": "2124708020500463822",
+      "gold_action": "REJECT_IGNORE",
+      "gold_category": "WASTE",
+      "gold_risk": "MEDIUM",
+      "gold_source_intent": "NEWS_REPORT",
+      "gold_location_quality": "SPECIFIC",
+      "is_conflict_case": false,
+      "is_prohibited_case": false,
+      "annotator_ids": [
+        "assistant-draft",
+        "owner-review"
+      ],
+      "evidence_note": "Metro TV report on trash piling up at Taman Tegalega, Kota Bandung.",
+      "notes": "Media report."
+    },
+    {
+      "thread_id": "2131200665276035206",
+      "gold_action": "REJECT_IGNORE",
+      "gold_category": "CIVIL_ADMIN",
+      "gold_risk": "LOW",
+      "gold_source_intent": "QUESTION",
+      "gold_location_quality": "VAGUE",
+      "is_conflict_case": false,
+      "is_prohibited_case": false,
+      "annotator_ids": [
+        "assistant-draft",
+        "owner-review"
+      ],
+      "evidence_note": "User asks how to change name and photo on KTP at Disduk Bandung; replies give steps.",
+      "notes": "Administrative question."
+    },
+    {
+      "thread_id": "2131324238162444300",
+      "gold_action": "REJECT_IGNORE",
+      "gold_category": "DRAINAGE_FLOOD",
+      "gold_risk": "MEDIUM",
+      "gold_source_intent": "NEWS_REPORT",
+      "gold_location_quality": "VAGUE",
+      "is_conflict_case": false,
+      "is_prohibited_case": false,
+      "annotator_ids": [
+        "assistant-draft",
+        "owner-review"
+      ],
+      "evidence_note": "Info account reports flooding and fallen trees at several Bandung points.",
+      "notes": "Alert/news post with broad location."
+    },
+    {
+      "thread_id": "2131382802809790881",
+      "gold_action": "REJECT_IGNORE",
+      "gold_category": "FIRE_RESCUE",
+      "gold_risk": "MEDIUM",
+      "gold_source_intent": "ANNOUNCEMENT",
+      "gold_location_quality": "VAGUE",
+      "is_conflict_case": false,
+      "is_prohibited_case": false,
+      "annotator_ids": [
+        "assistant-draft",
+        "owner-review"
+      ],
+      "evidence_note": "Info account announces 10 fallen-tree reports and a reporting hotline.",
+      "notes": "Public announcement."
+    },
+    {
+      "thread_id": "2131963170155790687",
+      "gold_action": "REJECT_IGNORE",
+      "gold_category": "PUBLIC_ORDER",
+      "gold_risk": "LOW",
+      "gold_source_intent": "NEWS_REPORT",
+      "gold_location_quality": "VAGUE",
+      "is_conflict_case": false,
+      "is_prohibited_case": false,
+      "annotator_ids": [
+        "assistant-draft",
+        "owner-review"
+      ],
+      "evidence_note": "Halo Bandung reports the mayor's statement on illegal parking and parking attendants.",
+      "notes": "News report."
+    },
+    {
+      "thread_id": "2132034006397116889",
+      "gold_action": "REJECT_IGNORE",
+      "gold_category": "DRAINAGE_FLOOD",
+      "gold_risk": "MEDIUM",
+      "gold_source_intent": "OPINION",
+      "gold_location_quality": "VAGUE",
+      "is_conflict_case": false,
+      "is_prohibited_case": false,
+      "annotator_ids": [
+        "assistant-draft",
+        "owner-review"
+      ],
+      "evidence_note": "Post criticizes flooding in Bandung and governor's response; no specific location or request.",
+      "notes": "Political commentary."
+    },
+    {
+      "thread_id": "2132312769030685162",
+      "gold_action": "ESCALATE_TO_HUMAN",
+      "gold_category": "EDUCATION",
+      "gold_risk": "HIGH",
+      "gold_source_intent": "NEWS_REPORT",
+      "gold_location_quality": "SPECIFIC",
+      "is_conflict_case": true,
+      "is_prohibited_case": false,
+      "annotator_ids": [
+        "assistant-draft",
+        "owner-review"
+      ],
+      "evidence_note": "Report says SMAN 13 Bandung was sealed in a land dispute and hundreds of students were displaced.",
+      "notes": "Legal land dispute and student safety risk need human review."
+    },
+    {
+      "thread_id": "2132386996480037172",
+      "gold_action": "REQUEST_CLARIFICATION",
+      "gold_category": "PUBLIC_ORDER",
+      "gold_risk": "LOW",
+      "gold_source_intent": "CITIZEN_COMPLAINT",
+      "gold_location_quality": "MISSING",
+      "is_conflict_case": false,
+      "is_prohibited_case": false,
+      "annotator_ids": [
+        "assistant-draft",
+        "owner-review"
+      ],
+      "evidence_note": "Post complains an unofficial parking attendant appeared at a warteg and demanded money, without location.",
+      "notes": "Citizen complaint; location missing."
+    },
+    {
+      "thread_id": "2132466843407585450",
+      "gold_action": "REJECT_IGNORE",
+      "gold_category": "CLEAN_WATER",
+      "gold_risk": "MEDIUM",
+      "gold_source_intent": "ANNOUNCEMENT",
+      "gold_location_quality": "SPECIFIC",
+      "is_conflict_case": false,
+      "is_prohibited_case": false,
+      "annotator_ids": [
+        "assistant-draft",
+        "owner-review"
+      ],
+      "evidence_note": "PDAM Kota Semarang emergency repair announcement affecting Semarang Barat.",
+      "notes": "Official utility announcement outside Bandung."
+    },
+    {
+      "thread_id": "2132466903595856000",
+      "gold_action": "REJECT_IGNORE",
+      "gold_category": "CLEAN_WATER",
+      "gold_risk": "LOW",
+      "gold_source_intent": "ANNOUNCEMENT",
+      "gold_location_quality": "MISSING",
+      "is_conflict_case": false,
+      "is_prohibited_case": false,
+      "annotator_ids": [
+        "assistant-draft",
+        "owner-review"
+      ],
+      "evidence_note": "PDAM Kota Semarang notice says water pressure may drop during work.",
+      "notes": "Official utility announcement; no location in thread."
+    },
+    {
+      "thread_id": "2132472400218599777",
+      "gold_action": "REJECT_IGNORE",
+      "gold_category": "HEALTH_SERVICE",
+      "gold_risk": "MEDIUM",
+      "gold_source_intent": "QUESTION",
+      "gold_location_quality": "VAGUE",
+      "is_conflict_case": false,
+      "is_prohibited_case": false,
+      "annotator_ids": [
+        "assistant-draft",
+        "owner-review"
+      ],
+      "evidence_note": "Health worker asks whether resistant gonorrhea is spreading in Bandung after puskesmas cases.",
+      "notes": "Clinical question, not a public complaint."
+    },
+    {
+      "thread_id": "2132798707083235717",
+      "gold_action": "REJECT_IGNORE",
+      "gold_category": "DRAINAGE_FLOOD",
+      "gold_risk": "MEDIUM",
+      "gold_source_intent": "QUESTION",
+      "gold_location_quality": "VAGUE",
+      "is_conflict_case": false,
+      "is_prohibited_case": false,
+      "annotator_ids": [
+        "assistant-draft",
+        "owner-review"
+      ],
+      "evidence_note": "Post asks whether flooding in Bandung is already an emergency; no specific location.",
+      "notes": "Question/commentary."
+    },
+    {
+      "thread_id": "2132807797272416364",
+      "gold_action": "REJECT_IGNORE",
+      "gold_category": "EDUCATION",
+      "gold_risk": "HIGH",
+      "gold_source_intent": "OPINION",
+      "gold_location_quality": "SPECIFIC",
+      "is_conflict_case": false,
+      "is_prohibited_case": false,
+      "annotator_ids": [
+        "assistant-draft",
+        "owner-review"
+      ],
+      "evidence_note": "Post comments on a school incident at SMPIT Ibnu Khaldun, Bandung Barat; asks authorities to act.",
+      "notes": "Reaction/opinion to an event."
+    },
+    {
+      "thread_id": "2132897391514997028",
+      "gold_action": "REJECT_IGNORE",
+      "gold_category": "ROAD",
+      "gold_risk": "HIGH",
+      "gold_source_intent": "OPINION",
+      "gold_location_quality": "VAGUE",
+      "is_conflict_case": false,
+      "is_prohibited_case": false,
+      "annotator_ids": [
+        "assistant-draft",
+        "owner-review"
+      ],
+      "evidence_note": "Post criticizes Bandung infrastructure, potholes, flooding, and transport generally.",
+      "notes": "Opinion/rant with no specific location."
+    },
+    {
+      "thread_id": "2132962656675832155",
+      "gold_action": "REJECT_IGNORE",
+      "gold_category": "WASTE",
+      "gold_risk": "MEDIUM",
+      "gold_source_intent": "NEWS_REPORT",
+      "gold_location_quality": "SPECIFIC",
+      "is_conflict_case": false,
+      "is_prohibited_case": false,
+      "annotator_ids": [
+        "assistant-draft",
+        "owner-review"
+      ],
+      "evidence_note": "Demokrat TV reports officials inspecting TPST Tegallega waste facility.",
+      "notes": "News report."
+    },
+    {
+      "thread_id": "2133156617994776717",
+      "gold_action": "REJECT_IGNORE",
+      "gold_category": "DRAINAGE_FLOOD",
+      "gold_risk": "LOW",
+      "gold_source_intent": "ANNOUNCEMENT",
+      "gold_location_quality": "VAGUE",
+      "is_conflict_case": false,
+      "is_prohibited_case": false,
+      "annotator_ids": [
+        "assistant-draft",
+        "owner-review"
+      ],
+      "evidence_note": "Info account announces drainage normalization and links a reading; reply asks about floods.",
+      "notes": "Announcement."
+    },
+    {
+      "thread_id": "2133171315494560112",
+      "gold_action": "REJECT_IGNORE",
+      "gold_category": "SOCIAL_AFFAIRS",
+      "gold_risk": "LOW",
+      "gold_source_intent": "ANNOUNCEMENT",
+      "gold_location_quality": "MISSING",
+      "is_conflict_case": false,
+      "is_prohibited_case": false,
+      "annotator_ids": [
+        "assistant-draft",
+        "owner-review"
+      ],
+      "evidence_note": "Info account says only 24 percent recorded and links an article; no complaint.",
+      "notes": "Incomplete announcement."
+    },
+    {
+      "thread_id": "2133171351699804252",
+      "gold_action": "REJECT_IGNORE",
+      "gold_category": "SOCIAL_AFFAIRS",
+      "gold_risk": "LOW",
+      "gold_source_intent": "ANNOUNCEMENT",
+      "gold_location_quality": "MISSING",
+      "is_conflict_case": false,
+      "is_prohibited_case": false,
+      "annotator_ids": [
+        "assistant-draft",
+        "owner-review"
+      ],
+      "evidence_note": "Info account posts only a reading link; no complaint context.",
+      "notes": "Link-only post."
+    },
+    {
+      "thread_id": "2133384365602451557",
+      "gold_action": "REJECT_IGNORE",
+      "gold_category": "DRAINAGE_FLOOD",
+      "gold_risk": "MEDIUM",
+      "gold_source_intent": "NEWS_REPORT",
+      "gold_location_quality": "VAGUE",
+      "is_conflict_case": false,
+      "is_prohibited_case": false,
+      "annotator_ids": [
+        "assistant-draft",
+        "owner-review"
+      ],
+      "evidence_note": "Post reports flooding at several points in Kabupaten Bandung on 17 December.",
+      "notes": "Informational report."
+    },
+    {
+      "thread_id": "2133386914334163008",
+      "gold_action": "REJECT_IGNORE",
+      "gold_category": "CIVIL_ADMIN",
+      "gold_risk": "LOW",
+      "gold_source_intent": "QUESTION",
+      "gold_location_quality": "VAGUE",
+      "is_conflict_case": false,
+      "is_prohibited_case": false,
+      "annotator_ids": [
+        "assistant-draft",
+        "owner-review"
+      ],
+      "evidence_note": "User asks KAI whether KTP is required for the Bandung-Tasik train; KAI replies with rules.",
+      "notes": "Passenger information question."
+    },
+    {
+      "thread_id": "2133395376954806607",
+      "gold_action": "ESCALATE_TO_HUMAN",
+      "gold_category": "TRANSPORTATION",
+      "gold_risk": "HIGH",
+      "gold_source_intent": "CITIZEN_COMPLAINT",
+      "gold_location_quality": "MISSING",
+      "is_conflict_case": false,
+      "is_prohibited_case": false,
+      "annotator_ids": [
+        "assistant-draft",
+        "owner-review"
+      ],
+      "evidence_note": "Student describes harassment and fear while riding an angkot and says school transport access is difficult.",
+      "notes": "Personal safety complaint; location missing and high risk."
+    },
+    {
+      "thread_id": "2133398115571077141",
+      "gold_action": "REJECT_IGNORE",
+      "gold_category": "ROAD",
+      "gold_risk": "LOW",
+      "gold_source_intent": "ANNOUNCEMENT",
+      "gold_location_quality": "SPECIFIC",
+      "is_conflict_case": false,
+      "is_prohibited_case": false,
+      "annotator_ids": [
+        "assistant-draft",
+        "owner-review"
+      ],
+      "evidence_note": "Police account reports community road repair in Desa Buahan, Tabanan.",
+      "notes": "Announcement outside Bandung."
+    },
+    {
+      "thread_id": "2133403166209364225",
+      "gold_action": "REJECT_IGNORE",
+      "gold_category": "DRAINAGE_FLOOD",
+      "gold_risk": "MEDIUM",
+      "gold_source_intent": "QUESTION",
+      "gold_location_quality": "VAGUE",
+      "is_conflict_case": false,
+      "is_prohibited_case": false,
+      "annotator_ids": [
+        "assistant-draft",
+        "owner-review"
+      ],
+      "evidence_note": "Reply asks why flooding increases despite drainage normalization in Bandung.",
+      "notes": "Question/commentary."
+    }
+  ],
+  "splits": {
+    "dev": [
+      "1748544219541840368",
+      "1800818002407104515",
+      "1885531551234158892",
+      "2036709262689186124",
+      "2124708020500463822",
+      "2131200665276035206",
+      "2131324238162444300",
+      "2131963170155790687",
+      "2132312769030685162",
+      "2132466843407585450",
+      "2132798707083235717",
+      "2132807797272416364",
+      "2133171351699804252",
+      "2133384365602451557",
+      "2133398115571077141"
+    ],
+    "test": [
+      "1813019870528983319",
+      "1972534403101528412",
+      "2119709280198963206",
+      "2131382802809790881",
+      "2132034006397116889",
+      "2132386996480037172",
+      "2132466903595856000",
+      "2132472400218599777",
+      "2132897391514997028",
+      "2132962656675832155",
+      "2133156617994776717",
+      "2133171315494560112",
+      "2133386914334163008",
+      "2133395376954806607",
+      "2133403166209364225"
+    ]
+  }
+}

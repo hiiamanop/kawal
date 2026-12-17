@@ -3,7 +3,7 @@
 Instructions: read the full frozen thread in `fixtures/x_threads/` before
 labeling. Use `docs/annotation-rubric.md` and produce one `GoldLabel` per thread.
 
-Status: pending human annotation. Do not treat the query category hint as gold.
+Status: reviewed and approved by owner; final pilot labels are in `fixtures/x_thread_labels.json`. Query category hint is not gold.
 
 | Thread ID | Query category hint | Posts | Hashtags | URL | Root excerpt |
 |---|---|---:|---|---|---|
