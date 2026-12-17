@@ -42,8 +42,12 @@ Main application areas:
   `resources/js/lib/city.ts`.
 - `public/fonts/` holds the extracted reference fonts.
 - `public/images/kawal-logo.png` and `public/images/kawal-shield.png` are the
-  cropped Kawal Civic Shield logo used in the topbar, footer, login card, and
-  favicon.
+  cropped Kawal Civic Shield logo used in the topbar, footer, and login card.
+  Favicon assets are `public/favicon.ico` and `public/images/kawal-favicon.ico`
+  (multi-size 16/32/48 ICO), `favicon-16x16.png`, `favicon-32x32.png`,
+  `favicon-48x48.png`, `apple-touch-icon.png`, and `android-chrome-192x192.png`.
+  The `<head>` links versioned paths under `/images/` so browsers do not reuse
+  the old Laravel favicon from cache.
 
 ## Data model and isolation
 
