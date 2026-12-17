@@ -297,10 +297,10 @@ Known defects that this plan must fix:
 
 **Steps:**
 - [x] Freeze prompts, model ids, prices, thresholds, and confidence settings before running.
-- [ ] Run all systems on the 15-thread development split and then the 15-thread locked test split.
-- [ ] Record real LLM outputs and replay cassettes.
-- [ ] Review failures by system and document whether the decision layer helps, hurts, or is inconclusive.
-- [ ] Fix only defects that are independent of test labels; do not tune on locked test threads.
+- [x] Run all systems on the 15-thread development split and then the 15-thread locked test split.
+- [x] Record real LLM outputs and replay cassettes.
+- [x] Review failures by system and document whether the decision layer helps, hurts, or is inconclusive.
+- [x] Fix only defects that are independent of test labels; do not tune on locked test threads.
 
 **Acceptance:** Pilot report includes per-system action quality, safety, cost, latency, confidence intervals, and a plain list of failure modes.
 

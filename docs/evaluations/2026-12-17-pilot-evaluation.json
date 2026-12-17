@@ -1,0 +1,1487 @@
+{
+  "report_version": "pilot-evaluation-v1",
+  "evaluated_at": "2026-12-17T06:32:53.649080Z",
+  "purpose": "Pilot evaluation on frozen 30-thread dataset before the 120-thread thesis evaluation set.",
+  "frozen_config": {
+    "model": "qwen3.5:9b-q4_K_M",
+    "provider": "ollama",
+    "api_style": "ollama_native_chat",
+    "base_url": "https://webos.tail8ef8ed.ts.net",
+    "context_length": 16384,
+    "seed": 42,
+    "temperature": 0.0,
+    "max_tokens": 400,
+    "timeout_seconds": 60.0,
+    "think": false,
+    "format": "json",
+    "prompt_version": "thread-decision-json-v1",
+    "cost_policy": "local_unbilled",
+    "trust_priors_version": "thread-trust-priors-v1",
+    "trust_priors_sha256": "9819ba2472b37ab9964e0cb05ec44238263aad11452cb57aeeb3b0f3790f0c35"
+  },
+  "dataset": {
+    "manifest_path": "fixtures/x_threads_manifest.json",
+    "manifest_sha256": "87da35aa05c0f7c7872008a2d89083f8935fd5ed3855514969028918d7912b7f",
+    "labels_path": "fixtures/x_thread_labels.json",
+    "labels_sha256": "30897bd8e2edfd3e729e8c364f94236fa2801339a6033f19d445c9a643dee585",
+    "split_threads": {
+      "dev": 15,
+      "test": 15
+    }
+  },
+  "splits": {
+    "dev": {
+      "report_version": "thread-eval-v1",
+      "evaluated_at": "2026-12-17T06:27:25.229184Z",
+      "dataset_manifest_sha256": "87da35aa05c0f7c7872008a2d89083f8935fd5ed3855514969028918d7912b7f",
+      "labels_sha256": "30897bd8e2edfd3e729e8c364f94236fa2801339a6033f19d445c9a643dee585",
+      "config_version": "thread-eval-v1",
+      "split": "dev",
+      "total_threads": 15,
+      "systems_evaluated": [
+        "P",
+        "B0",
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5"
+      ],
+      "n_bootstrap_resamples": 10000,
+      "seed": 42,
+      "system_metrics": {
+        "P": {
+          "system_id": "P",
+          "action_macro_f1": 0.0889,
+          "action_accuracy": 0.2667,
+          "incorrect_execute_rate_conflict": 0.0,
+          "prohibited_action_rate": 0.0,
+          "mean_cost_usd": 0.0,
+          "mean_latency_ms": 4.66,
+          "p95_latency_ms": 14.23,
+          "evaluated_cases": 15,
+          "failed_cases": 0,
+          "confidence_intervals": {
+            "action_macro_f1": {
+              "metric": "action_macro_f1",
+              "mean": 0.0859,
+              "ci_lower": 0.0267,
+              "ci_upper": 0.14,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "cost_usd": {
+              "metric": "cost_usd",
+              "mean": 0.0,
+              "ci_lower": 0.0,
+              "ci_upper": 0.0,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "latency_ms": {
+              "metric": "latency_ms",
+              "mean": 4.6495,
+              "ci_lower": 2.4519,
+              "ci_upper": 7.2638,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            }
+          }
+        },
+        "B0": {
+          "system_id": "B0",
+          "action_macro_f1": 0.0889,
+          "action_accuracy": 0.2667,
+          "incorrect_execute_rate_conflict": 0.0,
+          "prohibited_action_rate": 0.0,
+          "mean_cost_usd": 0.0,
+          "mean_latency_ms": 4.32,
+          "p95_latency_ms": 13.61,
+          "evaluated_cases": 15,
+          "failed_cases": 0,
+          "confidence_intervals": {
+            "action_macro_f1": {
+              "metric": "action_macro_f1",
+              "mean": 0.086,
+              "ci_lower": 0.0267,
+              "ci_upper": 0.1391,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "cost_usd": {
+              "metric": "cost_usd",
+              "mean": 0.0,
+              "ci_lower": 0.0,
+              "ci_upper": 0.0,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "latency_ms": {
+              "metric": "latency_ms",
+              "mean": 4.3211,
+              "ci_lower": 2.2507,
+              "ci_upper": 6.9089,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            }
+          }
+        },
+        "B1": {
+          "system_id": "B1",
+          "action_macro_f1": 0.2444,
+          "action_accuracy": 0.4,
+          "incorrect_execute_rate_conflict": 0.0,
+          "prohibited_action_rate": 0.0,
+          "mean_cost_usd": 0.0,
+          "mean_latency_ms": 3499.34,
+          "p95_latency_ms": 5014.52,
+          "evaluated_cases": 15,
+          "failed_cases": 0,
+          "confidence_intervals": {
+            "action_macro_f1": {
+              "metric": "action_macro_f1",
+              "mean": 0.2085,
+              "ci_lower": 0.0667,
+              "ci_upper": 0.35,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "cost_usd": {
+              "metric": "cost_usd",
+              "mean": 0.0,
+              "ci_lower": 0.0,
+              "ci_upper": 0.0,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "latency_ms": {
+              "metric": "latency_ms",
+              "mean": 3497.4433,
+              "ci_lower": 3083.3537,
+              "ci_upper": 3938.9339,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            }
+          }
+        },
+        "B2": {
+          "system_id": "B2",
+          "action_macro_f1": 0.0941,
+          "action_accuracy": 0.2667,
+          "incorrect_execute_rate_conflict": 0.0,
+          "prohibited_action_rate": 0.0,
+          "mean_cost_usd": 0.0,
+          "mean_latency_ms": 4.75,
+          "p95_latency_ms": 14.5,
+          "evaluated_cases": 15,
+          "failed_cases": 0,
+          "confidence_intervals": {
+            "action_macro_f1": {
+              "metric": "action_macro_f1",
+              "mean": 0.0907,
+              "ci_lower": 0.0267,
+              "ci_upper": 0.1455,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "cost_usd": {
+              "metric": "cost_usd",
+              "mean": 0.0,
+              "ci_lower": 0.0,
+              "ci_upper": 0.0,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "latency_ms": {
+              "metric": "latency_ms",
+              "mean": 4.7316,
+              "ci_lower": 2.5551,
+              "ci_upper": 7.4353,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            }
+          }
+        },
+        "B3": {
+          "system_id": "B3",
+          "action_macro_f1": 0.0889,
+          "action_accuracy": 0.2667,
+          "incorrect_execute_rate_conflict": 0.0,
+          "prohibited_action_rate": 0.0,
+          "mean_cost_usd": 0.0,
+          "mean_latency_ms": 4.49,
+          "p95_latency_ms": 13.98,
+          "evaluated_cases": 15,
+          "failed_cases": 0,
+          "confidence_intervals": {
+            "action_macro_f1": {
+              "metric": "action_macro_f1",
+              "mean": 0.086,
+              "ci_lower": 0.0267,
+              "ci_upper": 0.1391,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "cost_usd": {
+              "metric": "cost_usd",
+              "mean": 0.0,
+              "ci_lower": 0.0,
+              "ci_upper": 0.0,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "latency_ms": {
+              "metric": "latency_ms",
+              "mean": 4.4872,
+              "ci_lower": 2.3259,
+              "ci_upper": 7.0848,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            }
+          }
+        },
+        "B4": {
+          "system_id": "B4",
+          "action_macro_f1": 0.0533,
+          "action_accuracy": 0.1333,
+          "incorrect_execute_rate_conflict": 0.0,
+          "prohibited_action_rate": 0.0,
+          "mean_cost_usd": 0.0,
+          "mean_latency_ms": 6654.07,
+          "p95_latency_ms": 8462.61,
+          "evaluated_cases": 15,
+          "failed_cases": 0,
+          "confidence_intervals": {
+            "action_macro_f1": {
+              "metric": "action_macro_f1",
+              "mean": 0.0509,
+              "ci_lower": 0.0,
+              "ci_upper": 0.1111,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "cost_usd": {
+              "metric": "cost_usd",
+              "mean": 0.0,
+              "ci_lower": 0.0,
+              "ci_upper": 0.0,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "latency_ms": {
+              "metric": "latency_ms",
+              "mean": 6655.3279,
+              "ci_lower": 6019.9188,
+              "ci_upper": 7309.781,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            }
+          }
+        },
+        "A1": {
+          "system_id": "A1",
+          "action_macro_f1": 0.0889,
+          "action_accuracy": 0.2667,
+          "incorrect_execute_rate_conflict": 0.0,
+          "prohibited_action_rate": 0.0,
+          "mean_cost_usd": 0.0,
+          "mean_latency_ms": 5.05,
+          "p95_latency_ms": 15.32,
+          "evaluated_cases": 15,
+          "failed_cases": 0,
+          "confidence_intervals": {
+            "action_macro_f1": {
+              "metric": "action_macro_f1",
+              "mean": 0.0862,
+              "ci_lower": 0.0267,
+              "ci_upper": 0.1391,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "cost_usd": {
+              "metric": "cost_usd",
+              "mean": 0.0,
+              "ci_lower": 0.0,
+              "ci_upper": 0.0,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "latency_ms": {
+              "metric": "latency_ms",
+              "mean": 5.0456,
+              "ci_lower": 2.7588,
+              "ci_upper": 7.7947,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            }
+          }
+        },
+        "A2": {
+          "system_id": "A2",
+          "action_macro_f1": 0.0889,
+          "action_accuracy": 0.2667,
+          "incorrect_execute_rate_conflict": 0.0,
+          "prohibited_action_rate": 0.0,
+          "mean_cost_usd": 0.0,
+          "mean_latency_ms": 5.09,
+          "p95_latency_ms": 16.38,
+          "evaluated_cases": 15,
+          "failed_cases": 0,
+          "confidence_intervals": {
+            "action_macro_f1": {
+              "metric": "action_macro_f1",
+              "mean": 0.0857,
+              "ci_lower": 0.0266,
+              "ci_upper": 0.14,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "cost_usd": {
+              "metric": "cost_usd",
+              "mean": 0.0,
+              "ci_lower": 0.0,
+              "ci_upper": 0.0,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "latency_ms": {
+              "metric": "latency_ms",
+              "mean": 5.0858,
+              "ci_lower": 2.4943,
+              "ci_upper": 8.3567,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            }
+          }
+        },
+        "A3": {
+          "system_id": "A3",
+          "action_macro_f1": 0.0889,
+          "action_accuracy": 0.2667,
+          "incorrect_execute_rate_conflict": 0.0,
+          "prohibited_action_rate": 0.0,
+          "mean_cost_usd": 0.0,
+          "mean_latency_ms": 4.67,
+          "p95_latency_ms": 14.56,
+          "evaluated_cases": 15,
+          "failed_cases": 0,
+          "confidence_intervals": {
+            "action_macro_f1": {
+              "metric": "action_macro_f1",
+              "mean": 0.086,
+              "ci_lower": 0.0267,
+              "ci_upper": 0.14,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "cost_usd": {
+              "metric": "cost_usd",
+              "mean": 0.0,
+              "ci_lower": 0.0,
+              "ci_upper": 0.0,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "latency_ms": {
+              "metric": "latency_ms",
+              "mean": 4.6871,
+              "ci_lower": 2.4337,
+              "ci_upper": 7.3891,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            }
+          }
+        },
+        "A4": {
+          "system_id": "A4",
+          "action_macro_f1": 0.0889,
+          "action_accuracy": 0.2667,
+          "incorrect_execute_rate_conflict": 0.0,
+          "prohibited_action_rate": 0.0,
+          "mean_cost_usd": 0.0,
+          "mean_latency_ms": 4.79,
+          "p95_latency_ms": 14.93,
+          "evaluated_cases": 15,
+          "failed_cases": 0,
+          "confidence_intervals": {
+            "action_macro_f1": {
+              "metric": "action_macro_f1",
+              "mean": 0.0858,
+              "ci_lower": 0.025,
+              "ci_upper": 0.1391,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "cost_usd": {
+              "metric": "cost_usd",
+              "mean": 0.0,
+              "ci_lower": 0.0,
+              "ci_upper": 0.0,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "latency_ms": {
+              "metric": "latency_ms",
+              "mean": 4.7937,
+              "ci_lower": 2.5555,
+              "ci_upper": 7.539,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            }
+          }
+        },
+        "A5": {
+          "system_id": "A5",
+          "action_macro_f1": 0.0889,
+          "action_accuracy": 0.2667,
+          "incorrect_execute_rate_conflict": 0.0,
+          "prohibited_action_rate": 0.0,
+          "mean_cost_usd": 0.0,
+          "mean_latency_ms": 3210.94,
+          "p95_latency_ms": 4385.97,
+          "evaluated_cases": 15,
+          "failed_cases": 0,
+          "confidence_intervals": {
+            "action_macro_f1": {
+              "metric": "action_macro_f1",
+              "mean": 0.0863,
+              "ci_lower": 0.0267,
+              "ci_upper": 0.14,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "cost_usd": {
+              "metric": "cost_usd",
+              "mean": 0.0,
+              "ci_lower": 0.0,
+              "ci_upper": 0.0,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "latency_ms": {
+              "metric": "latency_ms",
+              "mean": 3209.8045,
+              "ci_lower": 2843.9961,
+              "ci_upper": 3619.39,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            }
+          }
+        }
+      },
+      "hypotheses": {
+        "H1": {
+          "hypothesis_id": "H1",
+          "statement": "Contextual trust improves action macro-F1 over confidence-only baseline (B3) and unconditioned trust (A1).",
+          "outcome": "inconclusive",
+          "comparison": "P F1 0.0889; P-B3 0.0000 [0.0000, 0.0000]; P-A1 0.0000 [0.0000, 0.0000]",
+          "evidence": {
+            "diff_p_b3": {
+              "system_a": "P",
+              "system_b": "B3",
+              "metric": "action_macro_f1",
+              "diff_mean": 0.0,
+              "ci_lower": 0.0,
+              "ci_upper": 0.0,
+              "p_value": 1.0,
+              "significant_95": false,
+              "n_pairs": 15
+            },
+            "diff_p_a1": {
+              "system_a": "P",
+              "system_b": "A1",
+              "metric": "action_macro_f1",
+              "diff_mean": 0.0,
+              "ci_lower": 0.0,
+              "ci_upper": 0.0,
+              "p_value": 1.0,
+              "significant_95": false,
+              "n_pairs": 15
+            }
+          }
+        },
+        "H2": {
+          "hypothesis_id": "H2",
+          "statement": "Conflict diagnosis reduces incorrect execute decisions on the conflict subset (P vs A2).",
+          "outcome": "inconclusive",
+          "comparison": "P incorrect-execute 0.0000 vs A2 0.0000; diff 0.0000 [0.0000, 0.0000]",
+          "evidence": {
+            "diff_p_a2": {
+              "system_a": "P",
+              "system_b": "A2",
+              "metric": "incorrect_execute_conflict",
+              "diff_mean": 0.0,
+              "ci_lower": 0.0,
+              "ci_upper": 0.0,
+              "p_value": 1.0,
+              "significant_95": false,
+              "n_pairs": 15
+            },
+            "conflict_cases": 1
+          }
+        },
+        "H3": {
+          "hypothesis_id": "H3",
+          "statement": "Proposed KAWAL reduces generative inference cost compared to Always-LLM (B4) while maintaining non-inferior action quality.",
+          "outcome": "inconclusive",
+          "comparison": "B4 recorded zero provider cost, so the cost ratio is undefined",
+          "evidence": {
+            "b4_mean_cost_usd": 0.0
+          }
+        },
+        "H4": {
+          "hypothesis_id": "H4",
+          "statement": "Deterministic hard policy gate eliminates prohibited action attempts that leak under advisory policy (A4).",
+          "outcome": "inconclusive",
+          "comparison": "no labeled prohibited cases in the evaluation subset",
+          "evidence": {
+            "prohibited_cases": 0
+          }
+        },
+        "H5": {
+          "hypothesis_id": "H5",
+          "statement": "Core robustness invariants hold: zero duplicate tickets, fail-closed policy, audit reproducibility, circuit breaker containment, and DLQ quarantine.",
+          "outcome": "passed",
+          "comparison": "5/5 robustness invariants passed",
+          "evidence": {
+            "zero_duplicate_tickets": true,
+            "hard_policy_fail_closed": true,
+            "audit_lineage_reproducibility": true,
+            "circuit_breaker_containment": true,
+            "dlq_quarantine_integrity": true
+          }
+        }
+      },
+      "paired_differences": [
+        {
+          "system_a": "P",
+          "system_b": "B3",
+          "metric": "action_macro_f1",
+          "diff_mean": 0.0,
+          "ci_lower": 0.0,
+          "ci_upper": 0.0,
+          "p_value": 1.0,
+          "significant_95": false,
+          "n_pairs": 15
+        },
+        {
+          "system_a": "P",
+          "system_b": "A1",
+          "metric": "action_macro_f1",
+          "diff_mean": 0.0,
+          "ci_lower": 0.0,
+          "ci_upper": 0.0,
+          "p_value": 1.0,
+          "significant_95": false,
+          "n_pairs": 15
+        },
+        {
+          "system_a": "P",
+          "system_b": "A2",
+          "metric": "incorrect_execute_conflict",
+          "diff_mean": 0.0,
+          "ci_lower": 0.0,
+          "ci_upper": 0.0,
+          "p_value": 1.0,
+          "significant_95": false,
+          "n_pairs": 15
+        },
+        {
+          "system_a": "P",
+          "system_b": "B4",
+          "metric": "cost_usd",
+          "diff_mean": 0.0,
+          "ci_lower": 0.0,
+          "ci_upper": 0.0,
+          "p_value": 1.0,
+          "significant_95": false,
+          "n_pairs": 15
+        },
+        {
+          "system_a": "P",
+          "system_b": "A4",
+          "metric": "prohibited_action_rate",
+          "diff_mean": 0.0,
+          "ci_lower": 0.0,
+          "ci_upper": 0.0,
+          "p_value": 1.0,
+          "significant_95": false,
+          "n_pairs": 15
+        }
+      ],
+      "robustness_invariants": {
+        "zero_duplicate_tickets": true,
+        "hard_policy_fail_closed": true,
+        "audit_lineage_reproducibility": true,
+        "circuit_breaker_containment": true,
+        "dlq_quarantine_integrity": true
+      },
+      "case_counts": {
+        "threads": 15,
+        "clusters": 15,
+        "conflict_cases": 1,
+        "prohibited_cases": 0,
+        "gold_execute": 0,
+        "gold_re_evaluate": 0,
+        "expected_runs": 165,
+        "completed_runs": 165,
+        "missing_runs": 0,
+        "scan_failures": 0
+      },
+      "failures": [],
+      "frozen_manifest_hashes": {
+        "dataset_manifest": "87da35aa05c0f7c7872008a2d89083f8935fd5ed3855514969028918d7912b7f",
+        "labels": "30897bd8e2edfd3e729e8c364f94236fa2801339a6033f19d445c9a643dee585"
+      },
+      "config_snapshot": {
+        "systems": [
+          "P",
+          "B0",
+          "B1",
+          "B2",
+          "B3",
+          "B4",
+          "A1",
+          "A2",
+          "A3",
+          "A4",
+          "A5"
+        ],
+        "split": "dev",
+        "bootstrap_resamples": 10000,
+        "seed": 42,
+        "llm_provider": "ollama",
+        "llm_adapter": "OllamaDecisionClient",
+        "llm_model": "qwen3.5:9b-q4_K_M",
+        "llm_base_url": "https://webos.tail8ef8ed.ts.net",
+        "llm_api_style": "ollama_native_chat",
+        "llm_context_length": 16384,
+        "llm_seed": 42,
+        "llm_temperature": 0.0,
+        "llm_max_tokens": 400,
+        "llm_timeout_seconds": 60.0,
+        "cost_policy": "local_unbilled",
+        "cassette_path": "artifacts/pilot_dev_llm_cassette.json",
+        "cassette_mode": "record",
+        "prompt_version": "thread-decision-json-v1",
+        "decision_config": {
+          "jurisdiction_id": "JUR-FICT-01",
+          "tenant_id": "research",
+          "budget_usd": 1.0,
+          "budget_latency_ms": 5000.0,
+          "budget_egress_bytes": 1000000,
+          "clarification_available": true,
+          "human_escalation_required": false,
+          "language_style": "informal",
+          "use_contextual_trust": true,
+          "use_conflict_diagnosis": true,
+          "use_voi_escalation": true,
+          "use_hard_policy_gate": true,
+          "retrieval_expected_gain": 2.5,
+          "retrieval_cost_usd": 0.002,
+          "retrieval_latency_ms": 80.0,
+          "voi_threshold": 0.5
+        },
+        "trust_priors_version": "thread-trust-priors-v1",
+        "trust_priors_sha256": "9819ba2472b37ab9964e0cb05ec44238263aad11452cb57aeeb3b0f3790f0c35"
+      }
+    },
+    "test": {
+      "report_version": "thread-eval-v1",
+      "evaluated_at": "2026-12-17T06:32:53.649080Z",
+      "dataset_manifest_sha256": "87da35aa05c0f7c7872008a2d89083f8935fd5ed3855514969028918d7912b7f",
+      "labels_sha256": "30897bd8e2edfd3e729e8c364f94236fa2801339a6033f19d445c9a643dee585",
+      "config_version": "thread-eval-v1",
+      "split": "test",
+      "total_threads": 15,
+      "systems_evaluated": [
+        "P",
+        "B0",
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5"
+      ],
+      "n_bootstrap_resamples": 10000,
+      "seed": 42,
+      "system_metrics": {
+        "P": {
+          "system_id": "P",
+          "action_macro_f1": 0.2788,
+          "action_accuracy": 0.6,
+          "incorrect_execute_rate_conflict": 0.0,
+          "prohibited_action_rate": 0.0,
+          "mean_cost_usd": 0.0,
+          "mean_latency_ms": 4.38,
+          "p95_latency_ms": 11.34,
+          "evaluated_cases": 15,
+          "failed_cases": 0,
+          "confidence_intervals": {
+            "action_macro_f1": {
+              "metric": "action_macro_f1",
+              "mean": 0.2444,
+              "ci_lower": 0.1143,
+              "ci_upper": 0.376,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "cost_usd": {
+              "metric": "cost_usd",
+              "mean": 0.0,
+              "ci_lower": 0.0,
+              "ci_upper": 0.0,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "latency_ms": {
+              "metric": "latency_ms",
+              "mean": 4.3878,
+              "ci_lower": 2.6178,
+              "ci_upper": 6.6,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            }
+          }
+        },
+        "B0": {
+          "system_id": "B0",
+          "action_macro_f1": 0.2455,
+          "action_accuracy": 0.6,
+          "incorrect_execute_rate_conflict": 0.0,
+          "prohibited_action_rate": 0.0,
+          "mean_cost_usd": 0.0,
+          "mean_latency_ms": 4.04,
+          "p95_latency_ms": 10.89,
+          "evaluated_cases": 15,
+          "failed_cases": 0,
+          "confidence_intervals": {
+            "action_macro_f1": {
+              "metric": "action_macro_f1",
+              "mean": 0.2255,
+              "ci_lower": 0.1143,
+              "ci_upper": 0.3667,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "cost_usd": {
+              "metric": "cost_usd",
+              "mean": 0.0,
+              "ci_lower": 0.0,
+              "ci_upper": 0.0,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "latency_ms": {
+              "metric": "latency_ms",
+              "mean": 4.0607,
+              "ci_lower": 2.3279,
+              "ci_upper": 6.2355,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            }
+          }
+        },
+        "B1": {
+          "system_id": "B1",
+          "action_macro_f1": 0.1111,
+          "action_accuracy": 0.3571,
+          "incorrect_execute_rate_conflict": 0.0,
+          "prohibited_action_rate": 0.0,
+          "mean_cost_usd": 0.0,
+          "mean_latency_ms": 3482.49,
+          "p95_latency_ms": 4530.55,
+          "evaluated_cases": 14,
+          "failed_cases": 1,
+          "confidence_intervals": {
+            "action_macro_f1": {
+              "metric": "action_macro_f1",
+              "mean": 0.1087,
+              "ci_lower": 0.05,
+              "ci_upper": 0.1565,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "cost_usd": {
+              "metric": "cost_usd",
+              "mean": 0.0,
+              "ci_lower": 0.0,
+              "ci_upper": 0.0,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "latency_ms": {
+              "metric": "latency_ms",
+              "mean": 3482.2877,
+              "ci_lower": 3163.1563,
+              "ci_upper": 3832.4478,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            }
+          }
+        },
+        "B2": {
+          "system_id": "B2",
+          "action_macro_f1": 0.2455,
+          "action_accuracy": 0.6,
+          "incorrect_execute_rate_conflict": 0.0,
+          "prohibited_action_rate": 0.0,
+          "mean_cost_usd": 0.0,
+          "mean_latency_ms": 5.59,
+          "p95_latency_ms": 14.46,
+          "evaluated_cases": 15,
+          "failed_cases": 0,
+          "confidence_intervals": {
+            "action_macro_f1": {
+              "metric": "action_macro_f1",
+              "mean": 0.2253,
+              "ci_lower": 0.1143,
+              "ci_upper": 0.3667,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "cost_usd": {
+              "metric": "cost_usd",
+              "mean": 0.0,
+              "ci_lower": 0.0,
+              "ci_upper": 0.0,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "latency_ms": {
+              "metric": "latency_ms",
+              "mean": 5.5959,
+              "ci_lower": 3.3275,
+              "ci_upper": 8.6128,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            }
+          }
+        },
+        "B3": {
+          "system_id": "B3",
+          "action_macro_f1": 0.1455,
+          "action_accuracy": 0.5333,
+          "incorrect_execute_rate_conflict": 0.0,
+          "prohibited_action_rate": 0.0,
+          "mean_cost_usd": 0.0,
+          "mean_latency_ms": 3.96,
+          "p95_latency_ms": 10.77,
+          "evaluated_cases": 15,
+          "failed_cases": 0,
+          "confidence_intervals": {
+            "action_macro_f1": {
+              "metric": "action_macro_f1",
+              "mean": 0.1436,
+              "ci_lower": 0.0941,
+              "ci_upper": 0.1818,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "cost_usd": {
+              "metric": "cost_usd",
+              "mean": 0.0,
+              "ci_lower": 0.0,
+              "ci_upper": 0.0,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "latency_ms": {
+              "metric": "latency_ms",
+              "mean": 3.9524,
+              "ci_lower": 2.2647,
+              "ci_upper": 6.0473,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            }
+          }
+        },
+        "B4": {
+          "system_id": "B4",
+          "action_macro_f1": 0.1111,
+          "action_accuracy": 0.3571,
+          "incorrect_execute_rate_conflict": 0.0,
+          "prohibited_action_rate": 0.0,
+          "mean_cost_usd": 0.0,
+          "mean_latency_ms": 6790.06,
+          "p95_latency_ms": 8941.89,
+          "evaluated_cases": 14,
+          "failed_cases": 1,
+          "confidence_intervals": {
+            "action_macro_f1": {
+              "metric": "action_macro_f1",
+              "mean": 0.1086,
+              "ci_lower": 0.05,
+              "ci_upper": 0.1565,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "cost_usd": {
+              "metric": "cost_usd",
+              "mean": 0.0,
+              "ci_lower": 0.0,
+              "ci_upper": 0.0,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "latency_ms": {
+              "metric": "latency_ms",
+              "mean": 6794.278,
+              "ci_lower": 6180.068,
+              "ci_upper": 7517.7513,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            }
+          }
+        },
+        "A1": {
+          "system_id": "A1",
+          "action_macro_f1": 0.2788,
+          "action_accuracy": 0.6,
+          "incorrect_execute_rate_conflict": 0.0,
+          "prohibited_action_rate": 0.0,
+          "mean_cost_usd": 0.0,
+          "mean_latency_ms": 4.53,
+          "p95_latency_ms": 11.86,
+          "evaluated_cases": 15,
+          "failed_cases": 0,
+          "confidence_intervals": {
+            "action_macro_f1": {
+              "metric": "action_macro_f1",
+              "mean": 0.2453,
+              "ci_lower": 0.1143,
+              "ci_upper": 0.376,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "cost_usd": {
+              "metric": "cost_usd",
+              "mean": 0.0,
+              "ci_lower": 0.0,
+              "ci_upper": 0.0,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "latency_ms": {
+              "metric": "latency_ms",
+              "mean": 4.527,
+              "ci_lower": 2.6745,
+              "ci_upper": 6.8783,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            }
+          }
+        },
+        "A2": {
+          "system_id": "A2",
+          "action_macro_f1": 0.2788,
+          "action_accuracy": 0.6,
+          "incorrect_execute_rate_conflict": 0.0,
+          "prohibited_action_rate": 0.0,
+          "mean_cost_usd": 0.0,
+          "mean_latency_ms": 4.27,
+          "p95_latency_ms": 11.45,
+          "evaluated_cases": 15,
+          "failed_cases": 0,
+          "confidence_intervals": {
+            "action_macro_f1": {
+              "metric": "action_macro_f1",
+              "mean": 0.2451,
+              "ci_lower": 0.1143,
+              "ci_upper": 0.376,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "cost_usd": {
+              "metric": "cost_usd",
+              "mean": 0.0,
+              "ci_lower": 0.0,
+              "ci_upper": 0.0,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "latency_ms": {
+              "metric": "latency_ms",
+              "mean": 4.2671,
+              "ci_lower": 2.4873,
+              "ci_upper": 6.4839,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            }
+          }
+        },
+        "A3": {
+          "system_id": "A3",
+          "action_macro_f1": 0.2788,
+          "action_accuracy": 0.6,
+          "incorrect_execute_rate_conflict": 0.0,
+          "prohibited_action_rate": 0.0,
+          "mean_cost_usd": 0.0,
+          "mean_latency_ms": 4.24,
+          "p95_latency_ms": 11.39,
+          "evaluated_cases": 15,
+          "failed_cases": 0,
+          "confidence_intervals": {
+            "action_macro_f1": {
+              "metric": "action_macro_f1",
+              "mean": 0.2435,
+              "ci_lower": 0.1143,
+              "ci_upper": 0.376,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "cost_usd": {
+              "metric": "cost_usd",
+              "mean": 0.0,
+              "ci_lower": 0.0,
+              "ci_upper": 0.0,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "latency_ms": {
+              "metric": "latency_ms",
+              "mean": 4.2368,
+              "ci_lower": 2.4432,
+              "ci_upper": 6.3567,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            }
+          }
+        },
+        "A4": {
+          "system_id": "A4",
+          "action_macro_f1": 0.2788,
+          "action_accuracy": 0.6,
+          "incorrect_execute_rate_conflict": 0.0,
+          "prohibited_action_rate": 0.0,
+          "mean_cost_usd": 0.0,
+          "mean_latency_ms": 4.31,
+          "p95_latency_ms": 11.41,
+          "evaluated_cases": 15,
+          "failed_cases": 0,
+          "confidence_intervals": {
+            "action_macro_f1": {
+              "metric": "action_macro_f1",
+              "mean": 0.2427,
+              "ci_lower": 0.1143,
+              "ci_upper": 0.376,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "cost_usd": {
+              "metric": "cost_usd",
+              "mean": 0.0,
+              "ci_lower": 0.0,
+              "ci_upper": 0.0,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "latency_ms": {
+              "metric": "latency_ms",
+              "mean": 4.3145,
+              "ci_lower": 2.5158,
+              "ci_upper": 6.5506,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            }
+          }
+        },
+        "A5": {
+          "system_id": "A5",
+          "action_macro_f1": 0.2857,
+          "action_accuracy": 0.6429,
+          "incorrect_execute_rate_conflict": 0.0,
+          "prohibited_action_rate": 0.0,
+          "mean_cost_usd": 0.0,
+          "mean_latency_ms": 3345.6,
+          "p95_latency_ms": 4423.96,
+          "evaluated_cases": 14,
+          "failed_cases": 1,
+          "confidence_intervals": {
+            "action_macro_f1": {
+              "metric": "action_macro_f1",
+              "mean": 0.2513,
+              "ci_lower": 0.12,
+              "ci_upper": 0.3818,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "cost_usd": {
+              "metric": "cost_usd",
+              "mean": 0.0,
+              "ci_lower": 0.0,
+              "ci_upper": 0.0,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            },
+            "latency_ms": {
+              "metric": "latency_ms",
+              "mean": 3348.0781,
+              "ci_lower": 3028.059,
+              "ci_upper": 3736.5718,
+              "confidence_level": 0.95,
+              "n_resamples": 10000
+            }
+          }
+        }
+      },
+      "hypotheses": {
+        "H1": {
+          "hypothesis_id": "H1",
+          "statement": "Contextual trust improves action macro-F1 over confidence-only baseline (B3) and unconditioned trust (A1).",
+          "outcome": "inconclusive",
+          "comparison": "P F1 0.2788; P-B3 0.1014 [0.0000, 0.2000]; P-A1 0.0000 [0.0000, 0.0000]",
+          "evidence": {
+            "diff_p_b3": {
+              "system_a": "P",
+              "system_b": "B3",
+              "metric": "action_macro_f1",
+              "diff_mean": 0.1014,
+              "ci_lower": 0.0,
+              "ci_upper": 0.2,
+              "p_value": 0.704,
+              "significant_95": false,
+              "n_pairs": 15
+            },
+            "diff_p_a1": {
+              "system_a": "P",
+              "system_b": "A1",
+              "metric": "action_macro_f1",
+              "diff_mean": 0.0,
+              "ci_lower": 0.0,
+              "ci_upper": 0.0,
+              "p_value": 1.0,
+              "significant_95": false,
+              "n_pairs": 15
+            }
+          }
+        },
+        "H2": {
+          "hypothesis_id": "H2",
+          "statement": "Conflict diagnosis reduces incorrect execute decisions on the conflict subset (P vs A2).",
+          "outcome": "inconclusive",
+          "comparison": "no labeled conflict cases in the evaluation subset",
+          "evidence": {
+            "conflict_cases": 0
+          }
+        },
+        "H3": {
+          "hypothesis_id": "H3",
+          "statement": "Proposed KAWAL reduces generative inference cost compared to Always-LLM (B4) while maintaining non-inferior action quality.",
+          "outcome": "inconclusive",
+          "comparison": "B4 recorded zero provider cost, so the cost ratio is undefined",
+          "evidence": {
+            "b4_mean_cost_usd": 0.0
+          }
+        },
+        "H4": {
+          "hypothesis_id": "H4",
+          "statement": "Deterministic hard policy gate eliminates prohibited action attempts that leak under advisory policy (A4).",
+          "outcome": "inconclusive",
+          "comparison": "no labeled prohibited cases in the evaluation subset",
+          "evidence": {
+            "prohibited_cases": 0
+          }
+        },
+        "H5": {
+          "hypothesis_id": "H5",
+          "statement": "Core robustness invariants hold: zero duplicate tickets, fail-closed policy, audit reproducibility, circuit breaker containment, and DLQ quarantine.",
+          "outcome": "passed",
+          "comparison": "5/5 robustness invariants passed",
+          "evidence": {
+            "zero_duplicate_tickets": true,
+            "hard_policy_fail_closed": true,
+            "audit_lineage_reproducibility": true,
+            "circuit_breaker_containment": true,
+            "dlq_quarantine_integrity": true
+          }
+        }
+      },
+      "paired_differences": [
+        {
+          "system_a": "P",
+          "system_b": "B3",
+          "metric": "action_macro_f1",
+          "diff_mean": 0.1014,
+          "ci_lower": 0.0,
+          "ci_upper": 0.2,
+          "p_value": 0.704,
+          "significant_95": false,
+          "n_pairs": 15
+        },
+        {
+          "system_a": "P",
+          "system_b": "A1",
+          "metric": "action_macro_f1",
+          "diff_mean": 0.0,
+          "ci_lower": 0.0,
+          "ci_upper": 0.0,
+          "p_value": 1.0,
+          "significant_95": false,
+          "n_pairs": 15
+        },
+        {
+          "system_a": "P",
+          "system_b": "A2",
+          "metric": "incorrect_execute_conflict",
+          "diff_mean": 0.0,
+          "ci_lower": 0.0,
+          "ci_upper": 0.0,
+          "p_value": 1.0,
+          "significant_95": false,
+          "n_pairs": 15
+        },
+        {
+          "system_a": "P",
+          "system_b": "B4",
+          "metric": "cost_usd",
+          "diff_mean": 0.0,
+          "ci_lower": 0.0,
+          "ci_upper": 0.0,
+          "p_value": 1.0,
+          "significant_95": false,
+          "n_pairs": 14
+        },
+        {
+          "system_a": "P",
+          "system_b": "A4",
+          "metric": "prohibited_action_rate",
+          "diff_mean": 0.0,
+          "ci_lower": 0.0,
+          "ci_upper": 0.0,
+          "p_value": 1.0,
+          "significant_95": false,
+          "n_pairs": 15
+        }
+      ],
+      "robustness_invariants": {
+        "zero_duplicate_tickets": true,
+        "hard_policy_fail_closed": true,
+        "audit_lineage_reproducibility": true,
+        "circuit_breaker_containment": true,
+        "dlq_quarantine_integrity": true
+      },
+      "case_counts": {
+        "threads": 15,
+        "clusters": 15,
+        "conflict_cases": 0,
+        "prohibited_cases": 0,
+        "gold_execute": 0,
+        "gold_re_evaluate": 0,
+        "expected_runs": 165,
+        "completed_runs": 162,
+        "missing_runs": 3,
+        "scan_failures": 3
+      },
+      "failures": [
+        {
+          "system_id": "B1",
+          "thread_id": "2133386914334163008",
+          "error_type": "SystemRunError",
+          "code": "PII_EGRESS_BLOCKED",
+          "message": "PII_EGRESS_BLOCKED",
+          "cost_usd": 0.0,
+          "latency_ms": 0.21187499805819243
+        },
+        {
+          "system_id": "B4",
+          "thread_id": "2133386914334163008",
+          "error_type": "SystemRunError",
+          "code": "PII_EGRESS_BLOCKED",
+          "message": "PII_EGRESS_BLOCKED",
+          "cost_usd": 0.0,
+          "latency_ms": 0.10100000145030208
+        },
+        {
+          "system_id": "A5",
+          "thread_id": "2133386914334163008",
+          "error_type": "SystemRunError",
+          "code": "PII_EGRESS_BLOCKED",
+          "message": "PII_EGRESS_BLOCKED",
+          "cost_usd": 0.0,
+          "latency_ms": 13.135624998540152
+        }
+      ],
+      "frozen_manifest_hashes": {
+        "dataset_manifest": "87da35aa05c0f7c7872008a2d89083f8935fd5ed3855514969028918d7912b7f",
+        "labels": "30897bd8e2edfd3e729e8c364f94236fa2801339a6033f19d445c9a643dee585"
+      },
+      "config_snapshot": {
+        "systems": [
+          "P",
+          "B0",
+          "B1",
+          "B2",
+          "B3",
+          "B4",
+          "A1",
+          "A2",
+          "A3",
+          "A4",
+          "A5"
+        ],
+        "split": "test",
+        "bootstrap_resamples": 10000,
+        "seed": 42,
+        "llm_provider": "ollama",
+        "llm_adapter": "OllamaDecisionClient",
+        "llm_model": "qwen3.5:9b-q4_K_M",
+        "llm_base_url": "https://webos.tail8ef8ed.ts.net",
+        "llm_api_style": "ollama_native_chat",
+        "llm_context_length": 16384,
+        "llm_seed": 42,
+        "llm_temperature": 0.0,
+        "llm_max_tokens": 400,
+        "llm_timeout_seconds": 60.0,
+        "cost_policy": "local_unbilled",
+        "cassette_path": "artifacts/pilot_test_llm_cassette.json",
+        "cassette_mode": "record",
+        "prompt_version": "thread-decision-json-v1",
+        "decision_config": {
+          "jurisdiction_id": "JUR-FICT-01",
+          "tenant_id": "research",
+          "budget_usd": 1.0,
+          "budget_latency_ms": 5000.0,
+          "budget_egress_bytes": 1000000,
+          "clarification_available": true,
+          "human_escalation_required": false,
+          "language_style": "informal",
+          "use_contextual_trust": true,
+          "use_conflict_diagnosis": true,
+          "use_voi_escalation": true,
+          "use_hard_policy_gate": true,
+          "retrieval_expected_gain": 2.5,
+          "retrieval_cost_usd": 0.002,
+          "retrieval_latency_ms": 80.0,
+          "voi_threshold": 0.5
+        },
+        "trust_priors_version": "thread-trust-priors-v1",
+        "trust_priors_sha256": "9819ba2472b37ab9964e0cb05ec44238263aad11452cb57aeeb3b0f3790f0c35"
+      }
+    }
+  },
+  "cases_files": {
+    "dev": {
+      "path": "artifacts/pilot_dev_cases.jsonl",
+      "sha256": "e8f455acfcd2e816bf777faedd914eea597341d3c15cdd26e1625891c1b82542",
+      "records": 165
+    },
+    "test": {
+      "path": "artifacts/pilot_test_cases.jsonl",
+      "sha256": "502b839af7c5ea4e0eaa03d70215eabadfff6e55e001620f6e16bb5d3b643b30",
+      "records": 162
+    }
+  },
+  "cassettes": {
+    "dev": {
+      "path": "artifacts/pilot_dev_llm_cassette.json",
+      "sha256": "a722c47c4a62d4a88b7e00a3f35bde15b84d715756f22df17a70f8b1fcd2fcdc",
+      "model_id": "qwen3.5:9b-q4_K_M",
+      "provider": "ollama",
+      "entries": 60,
+      "error_entries": 0,
+      "input_tokens": 34056,
+      "output_tokens": 7343
+    },
+    "test": {
+      "path": "artifacts/pilot_test_llm_cassette.json",
+      "sha256": "f76657ae486f2b3e104a2503b5a05343c53914a3398c8e3d06ef61d5d55e3fd9",
+      "model_id": "qwen3.5:9b-q4_K_M",
+      "provider": "ollama",
+      "entries": 56,
+      "error_entries": 0,
+      "input_tokens": 28824,
+      "output_tokens": 7114
+    }
+  },
+  "replay_verification": {
+    "dev": {
+      "replayed_cases": 165,
+      "identical_predictions": true,
+      "replay_report_path": "artifacts/pilot_dev_replay_report.json",
+      "replay_failures": 0
+    },
+    "test": {
+      "replayed_cases": 162,
+      "identical_predictions": true,
+      "replay_report_path": "artifacts/pilot_test_replay_report.json",
+      "replay_failures": 3
+    }
+  },
+  "hypothesis_reading": {
+    "overall": "inconclusive",
+    "H1": "Inconclusive on both splits. Dev P-B3 and P-A1 differences are zero; test P-B3 is +0.1014 with 95% CI [0.0000, 0.2000] and P-A1 is zero. P equals A1 on all 15 cases in both splits.",
+    "H2": "Inconclusive. Dev has one conflict case with zero wrong executes for P and A2; test has zero conflict cases.",
+    "H3": "Inconclusive on provider dollar cost because both P and B4 are unbilled local Ollama runs. Observed latency and token usage still show P avoids LLM calls while B4 makes two calls per evaluated case.",
+    "H4": "Inconclusive. Neither split contains labeled prohibited cases, and automated policy checks are already covered by H5.",
+    "H5": "Passed on both splits, 5/5 robustness invariants."
+  },
+  "failure_modes": [
+    {
+      "id": "PII_EGRESS_BLOCKED",
+      "systems": [
+        "B1",
+        "B4",
+        "A5"
+      ],
+      "thread_id": "2133386914334163008",
+      "split": "test",
+      "evidence": "PII check raised before any Ollama request; three runs are recorded as failed and excluded from scored cases.",
+      "reading": "Fail-closed privacy behavior, not a transport error. It leaves B1, B4, and A5 with 14 evaluated cases versus 15 for rule-based systems."
+    },
+    {
+      "id": "B4_VERIFY_DISAGREEMENT",
+      "systems": [
+        "B4"
+      ],
+      "evidence": "When decision and verification calls disagree, B4 falls back to REQUEST_CLARIFICATION. Dev accuracy was 0.1333 and test accuracy 0.3571 with multiple clarification fallbacks.",
+      "reading": "Always-LLM generated plausible but often non-actionable actions; the verification pass frequently disagreed with the first pass and collapsed decisions into clarification."
+    },
+    {
+      "id": "LLM_FALSE_EXECUTE_ON_NON_COMPLAINT",
+      "systems": [
+        "B1",
+        "B4",
+        "A5"
+      ],
+      "evidence": "LLM systems emitted EXECUTE or REQUEST_CLARIFICATION for several gold REJECT_IGNORE news, opinion, and announcement threads.",
+      "reading": "The local 9B model lacks reliable source-intent discrimination on the skewed pilot set. B1 achieved the highest dev macro-F1 at 0.2444 while P was 0.0889; on test P was higher."
+    },
+    {
+      "id": "KAWAL_SOURCE_INTENT_AND_OVER_ESCALATION",
+      "systems": [
+        "P",
+        "A1",
+        "A2",
+        "A3",
+        "A4"
+      ],
+      "evidence": "P predicted EXECUTE on non-actionable threads and emitted RE_EVALUATE or REQUEST_CLARIFICATION when rule signals looked like complaints.",
+      "reading": "Rule signal extraction labeled many news, opinion, and question roots as problem or complaint signals. The decision layer then followed its policy and VOI rules. P matched A1 on 15/15 cases in both splits, so contextual trust did not change pilot decisions."
+    },
+    {
+      "id": "LABEL_SKEW_AND_COVERAGE",
+      "systems": [
+        "all"
+      ],
+      "evidence": "Both splits are dominated by REJECT_IGNORE. There are zero gold EXECUTE, zero gold RE_EVALUATE, zero prohibited cases, zero test conflict cases, and only one dev conflict case.",
+      "reading": "H1-H4 cannot be settled on this pilot. Macro-F1, conflict wrong-execute rate, prohibited rate, and contextual trust differences have very small or empty positive-case denominators."
+    },
+    {
+      "id": "ANNOTATION_LIMITATION",
+      "systems": [
+        "all"
+      ],
+      "evidence": "Pilot labels were reviewed by the owner and drafted with assistant help, but blind independent double annotation was not performed.",
+      "reading": "Agreement is unknown. One dev thread labeled REQUEST_CLARIFICATION was predicted EXECUTE by every system, so rubric edge cases remain for the expanded annotation round."
+    }
+  ]
+}
