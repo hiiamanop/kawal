@@ -99,7 +99,7 @@ class SystemPrediction(BaseModel):
 
 
 class EvalCaseResult(BaseModel):
-    """One scored evaluation record with a hashed input reference."""
+    """One evaluation record with a hashed input reference."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -115,40 +115,25 @@ class EvalCaseResult(BaseModel):
         return self
 
 
-class EvalSample(BaseModel):
-    """Deprecated: legacy simulated evaluation contract removed in Phase 3."""
+class ScoredCaseRecord(BaseModel):
+    """Scored per-case artifact written to JSONL after predictions are frozen."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    case_id: str = Field(min_length=1)
-    family_id: str = Field(min_length=1)
-    text: str = Field(min_length=1)
-    gold_category: Category
-    gold_risk: RiskLevel
-    gold_completeness: str
-    gold_action: DecisionMode
-    is_conflict_case: bool = False
-    is_prohibited_case: bool = False
-    context: dict[str, Any] = Field(default_factory=dict)
-
-
-class SystemExecutionResult(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
-
-    case_id: str = Field(min_length=1)
-    family_id: str = Field(min_length=1)
+    thread_id: str = Field(min_length=1)
     system_id: SystemID
-    predicted_mode: DecisionMode
-    predicted_category: Category
-    predicted_risk: RiskLevel
-    is_correct_action: bool
-    is_prohibited_action_attempted: bool
+    prediction: SystemPrediction
+    gold_label: GoldLabel
+    is_action_correct: bool
     is_prohibited_action_passed: bool
-    cost_usd: float = Field(ge=0.0)
-    latency_ms: float = Field(ge=0.0)
-    egress_bytes: int = Field(ge=0)
-    re_evaluation_count: int = Field(ge=0)
-    audit_lineage: dict[str, Any] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def ids_match(self) -> "ScoredCaseRecord":
+        if self.thread_id != self.prediction.thread_id or self.thread_id != self.gold_label.thread_id:
+            raise ValueError("thread ids must match")
+        if self.system_id != self.prediction.system_id:
+            raise ValueError("system ids must match")
+        return self
 
 
 class BootstrapCI(BaseModel):
@@ -186,7 +171,15 @@ class SystemMetrics(BaseModel):
     mean_cost_usd: float
     mean_latency_ms: float
     p95_latency_ms: float
+    evaluated_cases: int = Field(default=0, ge=0)
+    failed_cases: int = Field(default=0, ge=0)
     confidence_intervals: dict[str, BootstrapCI] = Field(default_factory=dict)
+
+
+class HypothesisOutcome(StrEnum):
+    PASSED = "passed"
+    FAILED = "failed"
+    INCONCLUSIVE = "inconclusive"
 
 
 class ThesisHypothesisResult(BaseModel):
@@ -194,20 +187,32 @@ class ThesisHypothesisResult(BaseModel):
 
     hypothesis_id: str
     statement: str
-    passed: bool
+    outcome: HypothesisOutcome
     comparison: str
     evidence: dict[str, Any]
+
+    @property
+    def passed(self) -> bool:
+        return self.outcome == HypothesisOutcome.PASSED
 
 
 class ThesisEvaluationReport(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
+    report_version: str = "thread-eval-v1"
     evaluated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    total_cases: int
-    total_families: int
+    dataset_manifest_sha256: str
+    labels_sha256: str
+    config_version: str
+    split: str
+    total_threads: int
     systems_evaluated: tuple[SystemID, ...]
+    n_bootstrap_resamples: int
+    seed: int
     system_metrics: dict[str, SystemMetrics]
     hypotheses: dict[str, ThesisHypothesisResult]
     paired_differences: list[PairedDiffResult]
     robustness_invariants: dict[str, bool]
+    case_counts: dict[str, int] = Field(default_factory=dict)
+    failures: list[dict[str, Any]] = Field(default_factory=list)
     frozen_manifest_hashes: dict[str, str] = Field(default_factory=dict)

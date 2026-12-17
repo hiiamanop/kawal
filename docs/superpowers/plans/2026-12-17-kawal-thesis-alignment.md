@@ -261,12 +261,12 @@ Known defects that this plan must fix:
 - Test: `tests/test_evaluation_systems.py`
 
 **Steps:**
-- [ ] Remove every branch that reads `sample.gold_*`.
-- [ ] Make every system implement the same raw `EvalThreadInput -> SystemPrediction` contract.
-- [ ] Implement B0 rules-only, B1 single LLM, B2 static multi-agent DAG, B3 confidence-only, B4 always-LLM, P full KAWAL, and A1–A5 component ablations using real components or injected offline clients.
-- [ ] Measure cost from usage and latency from wall-clock execution.
-- [ ] Add a test that mutates or removes gold labels and proves predictions do not change.
-- [ ] Add a test that rules-only has zero provider cost and LLM systems record client usage.
+- [x] Remove every branch that reads `sample.gold_*`.
+- [x] Make every system implement the same raw `EvalThreadInput -> SystemPrediction` contract.
+- [x] Implement B0 rules-only, B1 single LLM, B2 static multi-agent DAG, B3 confidence-only, B4 always-LLM, P full KAWAL, and A1–A5 component ablations using real components or injected offline clients.
+- [x] Measure cost from usage and latency from wall-clock execution.
+- [x] Add a test that mutates or removes gold labels and proves predictions do not change.
+- [x] Add a test that rules-only has zero provider cost and LLM systems record client usage.
 
 **Acceptance:** Every system consumes raw threads only, and all cost and latency values are measured per run.
 

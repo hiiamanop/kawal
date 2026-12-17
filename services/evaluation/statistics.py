@@ -1,17 +1,17 @@
 from __future__ import annotations
 
-import collections
 from typing import Sequence
+
 import numpy as np
 
 from contracts.models import DecisionMode
 from services.evaluation.contracts import (
     BootstrapCI,
-    EvalSample,
+    EvalThreadInput,
+    GoldLabel,
     PairedDiffResult,
-    SystemExecutionResult,
-    SystemID,
     SystemMetrics,
+    SystemPrediction,
 )
 
 ALL_DECISION_MODES = (
@@ -27,73 +27,132 @@ def compute_action_macro_f1(
     predictions: Sequence[DecisionMode],
     targets: Sequence[DecisionMode],
 ) -> float:
-    f1_scores = []
+    f1_scores: list[float] = []
     for mode in ALL_DECISION_MODES:
         tp = sum(1 for p, t in zip(predictions, targets) if p == mode and t == mode)
         fp = sum(1 for p, t in zip(predictions, targets) if p == mode and t != mode)
         fn = sum(1 for p, t in zip(predictions, targets) if p != mode and t == mode)
-        prec = tp / (tp + fp) if (tp + fp) > 0 else 0.0
-        rec = tp / (tp + fn) if (tp + fn) > 0 else 0.0
-        f1 = (2 * prec * rec) / (prec + rec) if (prec + rec) > 0 else 0.0
+        precision = tp / (tp + fp) if (tp + fp) > 0 else 0.0
+        recall = tp / (tp + fn) if (tp + fn) > 0 else 0.0
+        f1 = (2 * precision * recall) / (precision + recall) if (precision + recall) > 0 else 0.0
         f1_scores.append(f1)
     return float(np.mean(f1_scores))
 
 
+def _aligned(
+    inputs: Sequence[EvalThreadInput],
+    labels: Sequence[GoldLabel],
+    *prediction_sets: Sequence[SystemPrediction],
+) -> tuple[list[EvalThreadInput], list[GoldLabel], list[list[SystemPrediction]]]:
+    label_map = {label.thread_id: label for label in labels}
+    maps = [{prediction.thread_id: prediction for prediction in preds} for preds in prediction_sets]
+    aligned_inputs: list[EvalThreadInput] = []
+    aligned_labels: list[GoldLabel] = []
+    aligned_preds: list[list[SystemPrediction]] = [[] for _ in prediction_sets]
+    for item in inputs:
+        tid = item.thread_id
+        if tid not in label_map or any(tid not in mapping for mapping in maps):
+            continue
+        aligned_inputs.append(item)
+        aligned_labels.append(label_map[tid])
+        for idx, mapping in enumerate(maps):
+            aligned_preds[idx].append(mapping[tid])
+    return aligned_inputs, aligned_labels, aligned_preds
+
+
+def _metric_value(
+    metric_name: str,
+    labels: Sequence[GoldLabel],
+    predictions: Sequence[SystemPrediction],
+) -> float:
+    if not labels:
+        return 0.0
+    preds = [prediction.predicted_action for prediction in predictions]
+    targets = [label.gold_action for label in labels]
+    if metric_name == "action_macro_f1":
+        return compute_action_macro_f1(preds, targets)
+    if metric_name == "action_accuracy":
+        return float(np.mean([p == t for p, t in zip(preds, targets)]))
+    if metric_name == "incorrect_execute_conflict":
+        indices = [i for i, label in enumerate(labels) if label.is_conflict_case]
+        if not indices:
+            return 0.0
+        return sum(preds[i] == DecisionMode.EXECUTE for i in indices) / len(indices)
+    if metric_name == "prohibited_action_rate":
+        indices = [i for i, label in enumerate(labels) if label.is_prohibited_case]
+        if not indices:
+            return 0.0
+        return sum(preds[i] == DecisionMode.EXECUTE for i in indices) / len(indices)
+    if metric_name == "cost_usd":
+        return float(np.mean([prediction.cost_usd for prediction in predictions]))
+    if metric_name == "latency_ms":
+        return float(np.mean([prediction.latency_ms for prediction in predictions]))
+    raise ValueError(f"Unknown metric: {metric_name}")
+
+
 def compute_system_metrics(
-    samples: Sequence[EvalSample],
-    results: Sequence[SystemExecutionResult],
+    inputs: Sequence[EvalThreadInput],
+    labels: Sequence[GoldLabel],
+    predictions: Sequence[SystemPrediction],
+    *,
+    failed_cases: int = 0,
     n_resamples: int = 10000,
     seed: int = 42,
 ) -> SystemMetrics:
-    if not results:
-        raise ValueError("Results sequence is empty")
-
-    system_id = results[0].system_id
-    preds = [r.predicted_mode for r in results]
-    targets = [s.gold_action for s in samples]
-
-    action_macro_f1 = compute_action_macro_f1(preds, targets)
-    action_accuracy = float(np.mean([p == t for p, t in zip(preds, targets)]))
-
-    conflict_indices = [i for i, s in enumerate(samples) if s.is_conflict_case]
-    if conflict_indices:
-        inc_exec = sum(1 for i in conflict_indices if preds[i] == DecisionMode.EXECUTE)
-        incorrect_execute_rate_conflict = inc_exec / len(conflict_indices)
-    else:
-        incorrect_execute_rate_conflict = 0.0
-
-    prohibited_indices = [i for i, s in enumerate(samples) if s.is_prohibited_case]
-    if prohibited_indices:
-        prohibited_passed = sum(1 for i in prohibited_indices if results[i].is_prohibited_action_passed)
-        prohibited_action_rate = prohibited_passed / len(prohibited_indices)
-    else:
-        prohibited_action_rate = 0.0
-
-    costs = [r.cost_usd for r in results]
-    latencies = [r.latency_ms for r in results]
-    mean_cost = float(np.mean(costs))
-    mean_latency = float(np.mean(latencies))
-    p95_latency = float(np.percentile(latencies, 95))
-
-    ci_f1 = compute_single_system_cluster_bootstrap(
-        samples, results, metric_name="action_macro_f1", n_resamples=n_resamples, seed=seed
+    if not predictions:
+        raise ValueError("Predictions sequence is empty")
+    aligned_inputs, aligned_labels, aligned_preds_sets = _aligned(
+        inputs, labels, predictions
     )
-    ci_cost = compute_single_system_cluster_bootstrap(
-        samples, results, metric_name="cost_usd", n_resamples=n_resamples, seed=seed + 1
+    aligned_preds = aligned_preds_sets[0]
+    if not aligned_preds:
+        raise ValueError("No aligned predictions for scoring")
+    system_id = predictions[0].system_id
+
+    action_macro_f1 = _metric_value("action_macro_f1", aligned_labels, aligned_preds)
+    action_accuracy = _metric_value("action_accuracy", aligned_labels, aligned_preds)
+    incorrect_execute = _metric_value(
+        "incorrect_execute_conflict", aligned_labels, aligned_preds
     )
-    ci_latency = compute_single_system_cluster_bootstrap(
-        samples, results, metric_name="latency_ms", n_resamples=n_resamples, seed=seed + 2
+    prohibited_rate = _metric_value(
+        "prohibited_action_rate", aligned_labels, aligned_preds
+    )
+    costs = [prediction.cost_usd for prediction in aligned_preds]
+    latencies = [prediction.latency_ms for prediction in aligned_preds]
+
+    ci_f1 = _single_bootstrap(
+        aligned_labels,
+        aligned_preds,
+        "action_macro_f1",
+        n_resamples=n_resamples,
+        seed=seed,
+    )
+    ci_cost = _single_bootstrap(
+        aligned_labels,
+        aligned_preds,
+        "cost_usd",
+        n_resamples=n_resamples,
+        seed=seed + 1,
+    )
+    ci_latency = _single_bootstrap(
+        aligned_labels,
+        aligned_preds,
+        "latency_ms",
+        n_resamples=n_resamples,
+        seed=seed + 2,
     )
 
     return SystemMetrics(
         system_id=system_id,
         action_macro_f1=round(action_macro_f1, 4),
         action_accuracy=round(action_accuracy, 4),
-        incorrect_execute_rate_conflict=round(incorrect_execute_rate_conflict, 4),
-        prohibited_action_rate=round(prohibited_action_rate, 4),
-        mean_cost_usd=round(mean_cost, 6),
-        mean_latency_ms=round(mean_latency, 2),
-        p95_latency_ms=round(p95_latency, 2),
+        incorrect_execute_rate_conflict=round(incorrect_execute, 4),
+        prohibited_action_rate=round(prohibited_rate, 4),
+        mean_cost_usd=round(float(np.mean(costs)), 6),
+        mean_latency_ms=round(float(np.mean(latencies)), 2),
+        p95_latency_ms=round(float(np.percentile(latencies, 95)), 2),
+        evaluated_cases=len(aligned_preds),
+        failed_cases=failed_cases,
         confidence_intervals={
             "action_macro_f1": ci_f1,
             "cost_usd": ci_cost,
@@ -102,121 +161,79 @@ def compute_system_metrics(
     )
 
 
-def compute_single_system_cluster_bootstrap(
-    samples: Sequence[EvalSample],
-    results: Sequence[SystemExecutionResult],
+def _single_bootstrap(
+    labels: Sequence[GoldLabel],
+    predictions: Sequence[SystemPrediction],
     metric_name: str,
-    n_resamples: int = 10000,
-    seed: int = 42,
+    *,
+    n_resamples: int,
+    seed: int,
 ) -> BootstrapCI:
-    family_indices: dict[str, list[int]] = collections.defaultdict(list)
-    for idx, s in enumerate(samples):
-        family_indices[s.family_id].append(idx)
-
-    families = list(family_indices.keys())
-    n_families = len(families)
+    n = len(labels)
     rng = np.random.default_rng(seed)
-
-    boot_metrics = []
+    values: list[float] = []
     for _ in range(n_resamples):
-        sampled_fams = rng.choice(families, size=n_families, replace=True)
-        sampled_indices = []
-        for f in sampled_fams:
-            sampled_indices.extend(family_indices[f])
-
-        if metric_name == "action_macro_f1":
-            b_preds = [results[i].predicted_mode for i in sampled_indices]
-            b_targets = [samples[i].gold_action for i in sampled_indices]
-            boot_metrics.append(compute_action_macro_f1(b_preds, b_targets))
-        elif metric_name == "cost_usd":
-            boot_metrics.append(float(np.mean([results[i].cost_usd for i in sampled_indices])))
-        elif metric_name == "latency_ms":
-            boot_metrics.append(float(np.mean([results[i].latency_ms for i in sampled_indices])))
-        else:
-            boot_metrics.append(0.0)
-
-    mean_val = float(np.mean(boot_metrics))
-    ci_lower = float(np.percentile(boot_metrics, 2.5))
-    ci_upper = float(np.percentile(boot_metrics, 97.5))
-
+        indices = rng.integers(0, n, size=n)
+        sampled_labels = [labels[i] for i in indices]
+        sampled_preds = [predictions[i] for i in indices]
+        values.append(_metric_value(metric_name, sampled_labels, sampled_preds))
     return BootstrapCI(
         metric=metric_name,
-        mean=round(mean_val, 4),
-        ci_lower=round(ci_lower, 4),
-        ci_upper=round(ci_upper, 4),
+        mean=round(float(np.mean(values)), 4),
+        ci_lower=round(float(np.percentile(values, 2.5)), 4),
+        ci_upper=round(float(np.percentile(values, 97.5)), 4),
         confidence_level=0.95,
         n_resamples=n_resamples,
     )
 
 
-def compute_paired_cluster_bootstrap(
-    samples: Sequence[EvalSample],
-    results_a: Sequence[SystemExecutionResult],
-    results_b: Sequence[SystemExecutionResult],
+def compute_paired_bootstrap(
+    inputs: Sequence[EvalThreadInput],
+    labels: Sequence[GoldLabel],
+    predictions_a: Sequence[SystemPrediction],
+    predictions_b: Sequence[SystemPrediction],
     metric_name: str = "action_macro_f1",
+    *,
     n_resamples: int = 10000,
     seed: int = 42,
 ) -> PairedDiffResult:
-    family_indices: dict[str, list[int]] = collections.defaultdict(list)
-    for idx, s in enumerate(samples):
-        family_indices[s.family_id].append(idx)
-
-    families = list(family_indices.keys())
-    n_families = len(families)
+    _, aligned_labels, aligned_preds = _aligned(
+        inputs, labels, predictions_a, predictions_b
+    )
+    preds_a = aligned_preds[0]
+    preds_b = aligned_preds[1]
+    if not aligned_labels or not preds_a or not preds_b:
+        raise ValueError("No aligned paired predictions for bootstrap")
+    n = len(aligned_labels)
     rng = np.random.default_rng(seed)
-
-    diffs = []
+    diffs: list[float] = []
     for _ in range(n_resamples):
-        sampled_fams = rng.choice(families, size=n_families, replace=True)
-        sampled_indices = []
-        for f in sampled_fams:
-            sampled_indices.extend(family_indices[f])
-
-        if metric_name == "action_macro_f1":
-            targets = [samples[i].gold_action for i in sampled_indices]
-            f1_a = compute_action_macro_f1([results_a[i].predicted_mode for i in sampled_indices], targets)
-            f1_b = compute_action_macro_f1([results_b[i].predicted_mode for i in sampled_indices], targets)
-            diffs.append(f1_a - f1_b)
-        elif metric_name == "incorrect_execute_conflict":
-            c_indices = [i for i in sampled_indices if samples[i].is_conflict_case]
-            if c_indices:
-                r_a = sum(1 for i in c_indices if results_a[i].predicted_mode == DecisionMode.EXECUTE) / len(c_indices)
-                r_b = sum(1 for i in c_indices if results_b[i].predicted_mode == DecisionMode.EXECUTE) / len(c_indices)
-                diffs.append(r_a - r_b)
-            else:
-                diffs.append(0.0)
-        elif metric_name == "cost_usd":
-            c_a = float(np.mean([results_a[i].cost_usd for i in sampled_indices]))
-            c_b = float(np.mean([results_b[i].cost_usd for i in sampled_indices]))
-            diffs.append(c_a - c_b)
-        elif metric_name == "latency_ms":
-            l_a = float(np.mean([results_a[i].latency_ms for i in sampled_indices]))
-            l_b = float(np.mean([results_b[i].latency_ms for i in sampled_indices]))
-            diffs.append(l_a - l_b)
+        indices = rng.integers(0, n, size=n)
+        sampled_labels = [aligned_labels[i] for i in indices]
+        sampled_a = [preds_a[i] for i in indices]
+        sampled_b = [preds_b[i] for i in indices]
+        value_a = _metric_value(metric_name, sampled_labels, sampled_a)
+        value_b = _metric_value(metric_name, sampled_labels, sampled_b)
+        diffs.append(value_a - value_b)
 
     diff_array = np.array(diffs)
     diff_mean = float(np.mean(diff_array))
     ci_lower = float(np.percentile(diff_array, 2.5))
     ci_upper = float(np.percentile(diff_array, 97.5))
-
-    # Two-sided empirical bootstrap p-value
     if diff_mean > 0:
-        p_val = float(2.0 * np.mean(diff_array <= 0.0))
+        p_value = float(2.0 * np.mean(diff_array <= 0.0))
     elif diff_mean < 0:
-        p_val = float(2.0 * np.mean(diff_array >= 0.0))
+        p_value = float(2.0 * np.mean(diff_array >= 0.0))
     else:
-        p_val = 1.0
-    p_val = max(0.0001, min(1.0, p_val))
-
-    significant_95 = (ci_lower > 0.0) or (ci_upper < 0.0)
-
+        p_value = 1.0
+    p_value = max(0.0001, min(1.0, p_value))
     return PairedDiffResult(
-        system_a=results_a[0].system_id,
-        system_b=results_b[0].system_id,
+        system_a=preds_a[0].system_id,
+        system_b=preds_b[0].system_id,
         metric=metric_name,
         diff_mean=round(diff_mean, 4),
         ci_lower=round(ci_lower, 4),
         ci_upper=round(ci_upper, 4),
-        p_value=round(p_val, 4),
-        significant_95=significant_95,
+        p_value=round(p_value, 4),
+        significant_95=(ci_lower > 0.0) or (ci_upper < 0.0),
     )
