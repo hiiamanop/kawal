@@ -296,7 +296,7 @@ Known defects that this plan must fix:
 - Create: `docs/evaluations/2026-12-17-pilot-evaluation.json`
 
 **Steps:**
-- [ ] Freeze prompts, model ids, prices, thresholds, and confidence settings before running.
+- [x] Freeze prompts, model ids, prices, thresholds, and confidence settings before running.
 - [ ] Run all systems on the 15-thread development split and then the 15-thread locked test split.
 - [ ] Record real LLM outputs and replay cassettes.
 - [ ] Review failures by system and document whether the decision layer helps, hurts, or is inconclusive.

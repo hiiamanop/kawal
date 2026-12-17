@@ -18,7 +18,7 @@ for the `test` job.
 Last local result after Phase 1 contract, five-mode, and collector tests:
 
 ```text
-807 passed, 14 skipped, 82 deselected
+808 passed, 14 skipped, 82 deselected
 ```
 
 ### Monitor console

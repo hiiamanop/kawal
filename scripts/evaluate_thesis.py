@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import argparse
-import json
+import hashlib
 from pathlib import Path
 import sys
 from typing import Any
@@ -12,7 +12,11 @@ if str(REPO_ROOT) not in sys.path:
 
 from scripts.generate_thesis_tables import load_stress_report, write_thesis_tables
 from scripts.harness_llm_cli import add_llm_arguments, build_chat_client
-from services.core.thread_decision import ThreadDecisionConfig
+from services.core.thread_decision import (
+    DEFAULT_TRUST_PRIORS_PATH,
+    ThreadDecisionConfig,
+    TrustPriorConfig,
+)
 from services.evaluation.contracts import SystemID, ThesisEvaluationReport
 from services.evaluation.runner import (
     DEFAULT_SYSTEMS,
@@ -131,16 +135,30 @@ def main(
         "model_id",
         getattr(llm_client, "model_id", "injected-client"),
     )
+    trust_priors = TrustPriorConfig.from_file(DEFAULT_TRUST_PRIORS_PATH)
     config_snapshot = {
         "systems": [system.value for system in systems],
         "split": args.split,
         "bootstrap_resamples": args.bootstrap_resamples,
         "seed": args.seed,
+        "llm_adapter": type(llm_client).__name__,
         "llm_model": model_id,
         "llm_max_tokens": args.max_tokens,
         "llm_timeout_seconds": args.timeout_seconds,
+        "llm_input_price_per_million": args.input_price_per_million,
+        "llm_output_price_per_million": args.output_price_per_million,
+        "cassette_path": args.cassette,
+        "cassette_mode": (
+            None
+            if not args.cassette
+            else "replay" if args.replay_cassette else "record"
+        ),
         "prompt_version": PROMPT_VERSION,
         "decision_config": ThreadDecisionConfig().model_dump(mode="json"),
+        "trust_priors_version": trust_priors.version,
+        "trust_priors_sha256": hashlib.sha256(
+            DEFAULT_TRUST_PRIORS_PATH.read_bytes()
+        ).hexdigest(),
     }
 
     report, scored = run_thread_evaluation(

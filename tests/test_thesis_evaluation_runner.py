@@ -8,6 +8,10 @@ import pytest
 
 from contracts.models import Category, DecisionMode, RiskLevel
 from scripts.evaluate_thesis import main as evaluate_main
+from services.evaluation.runner import load_eval_dataset, run_thread_evaluation
+from services.evaluation.systems import OpenRouterDecisionClient
+from services.harness.cassette import CassetteChatClient
+from services.harness.llm import ChatResponse, ChatUsage
 from scripts.generate_thesis_tables import (
     generate_latex_tables,
     generate_markdown_tables,
@@ -52,6 +56,39 @@ class FakeLLMClient:
             ),
             cost_usd=self.cost_usd,
             trace={"role": role, "model": self.model_id, "cost_source": "provider"},
+        )
+
+
+class FakeChatClient:
+    model_id = "fake-cassette-model"
+    provider = "openai"
+
+    def complete(
+        self,
+        system_prompt: str,
+        user_prompt: str,
+        max_tokens: int,
+        timeout_seconds: float,
+    ) -> ChatResponse:
+        del system_prompt, user_prompt, max_tokens, timeout_seconds
+        return ChatResponse(
+            content=json.dumps(
+                {
+                    "action": "EXECUTE",
+                    "category": "ROAD",
+                    "risk": "MEDIUM",
+                    "rationale": "recorded decision",
+                }
+            ),
+            model=self.model_id,
+            provider=self.provider,
+            usage=ChatUsage(
+                input_tokens=120,
+                output_tokens=30,
+                cost_usd=0.003,
+                cost_source="provider",
+            ),
+            latency_ms=12.5,
         )
 
 
@@ -259,6 +296,71 @@ def test_cli_emits_traceable_report_cases_and_tables(tmp_path: Path) -> None:
     assert "\\toprule" in latex
     assert "INCONCLUSIVE" in latex
     assert "Tabel 1" not in markdown
+
+
+def test_cli_replays_recorded_cassette_without_live_provider(tmp_path: Path) -> None:
+    fixture = _write_fixture(tmp_path)
+    cassette_path = tmp_path / "cassette.json"
+    inputs, labels, _ = load_eval_dataset(
+        threads_dir=fixture["threads_dir"],
+        manifest_path=fixture["manifest"],
+        labels_path=fixture["labels"],
+        split="all",
+    )
+    recorder = CassetteChatClient(
+        cassette_path,
+        mode="record",
+        inner=FakeChatClient(),
+        overwrite=True,
+    )
+    run_thread_evaluation(
+        inputs,
+        labels,
+        systems=(SystemID.B1, SystemID.B4, SystemID.A5),
+        llm_client=OpenRouterDecisionClient(recorder),
+        n_bootstrap_resamples=10,
+        split="all",
+    )
+
+    report_path = tmp_path / "replay" / "report.json"
+    cases_path = tmp_path / "replay" / "cases.jsonl"
+    exit_code = evaluate_main(
+        [
+            "--threads-dir",
+            str(fixture["threads_dir"]),
+            "--manifest",
+            str(fixture["manifest"]),
+            "--labels",
+            str(fixture["labels"]),
+            "--split",
+            "all",
+            "--systems",
+            "P,B1,B4,A5",
+            "--report-path",
+            str(report_path),
+            "--cases-path",
+            str(cases_path),
+            "--tables-dir",
+            str(tmp_path / "replay" / "tables"),
+            "--bootstrap-resamples",
+            "10",
+            "--cassette",
+            str(cassette_path),
+            "--replay-cassette",
+        ]
+    )
+    assert exit_code == 0
+    report = ThesisEvaluationReport.model_validate(
+        json.loads(report_path.read_text(encoding="utf-8"))
+    )
+    assert report.failures == []
+    assert report.case_counts["completed_runs"] == 8
+    assert report.system_metrics["B1"].mean_cost_usd == pytest.approx(0.003)
+    assert report.system_metrics["B4"].mean_cost_usd == pytest.approx(0.006)
+    assert report.system_metrics["A5"].mean_cost_usd == pytest.approx(0.003)
+    assert report.config_snapshot["cassette_mode"] == "replay"
+    assert report.config_snapshot["llm_model"] == "fake-cassette-model"
+    assert report.config_snapshot["trust_priors_version"] == "thread-trust-priors-v1"
 
 
 def test_runner_records_failures_and_missing_runs(tmp_path: Path) -> None:
