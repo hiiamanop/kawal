@@ -3,6 +3,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 from contracts.harness import SourceThread, ThreadPost
 from services.harness.sources import AgentReachXThreadSource, ReplayXThreadSource, SourceError
 from scripts.collect_eval_threads import QuerySpec, ThreadCollector
@@ -220,3 +222,47 @@ def test_collector_excludes_thread_ids_from_existing_manifest(tmp_path: Path) ->
     summary = collector.collect((QuerySpec("jalan rusak"),), max_threads=1)
     assert summary["total_threads"] == 0
     assert summary["new_threads"] == 0
+
+
+def test_collector_persists_manifest_and_reports_progress_after_each_thread(
+    tmp_path: Path,
+) -> None:
+    post = FakePost("t1", "https://x.com/warga/status/t1")
+    thread = _thread("t1")
+
+    class ExplodingSearch:
+        def fetch(self, query: str, limit: int = 5) -> list[object]:
+            if query == "boom":
+                raise RuntimeError("interrupted")
+            return [post]
+
+    progress: list[dict[str, object]] = []
+    collector = ThreadCollector(
+        tmp_path / "threads",
+        tmp_path / "manifest.json",
+        search_source=ExplodingSearch(),
+        thread_source=FakeThreadSource({post.url: thread}),
+        search_delay_seconds=0.0,
+        thread_delay_seconds=0.0,
+        sleep_fn=lambda _: None,
+        progress_fn=progress.append,
+    )
+
+    with pytest.raises(RuntimeError):
+        collector.collect(
+            (QuerySpec("jalan rusak"), QuerySpec("boom")),
+            max_threads=2,
+            threads_per_query=1,
+        )
+
+    manifest = json.loads((tmp_path / "manifest.json").read_text())
+    assert [entry["thread_id"] for entry in manifest["threads"]] == ["t1"]
+    assert progress == [
+        {
+            "collected": 1,
+            "max_threads": 2,
+            "thread_id": "t1",
+            "category_hint": None,
+            "query": "jalan rusak",
+        }
+    ]

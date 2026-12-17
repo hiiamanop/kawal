@@ -233,6 +233,7 @@ class ThreadCollector:
         thread_delay_seconds: float = 2.0,
         sleep_fn: Callable[[float], None] = time.sleep,
         exclude_manifest_path: str | Path | None = None,
+        progress_fn: Callable[[dict[str, Any]], None] | None = None,
     ) -> None:
         self._out_dir = Path(out_dir)
         self._manifest_path = Path(manifest_path)
@@ -244,6 +245,7 @@ class ThreadCollector:
         self._calls = 0
         self._search_calls = 0
         self._excluded_ids = self._load_excluded_ids(exclude_manifest_path)
+        self._progress_fn = progress_fn
 
     @staticmethod
     def _load_excluded_ids(path: str | Path | None) -> set[str]:
@@ -408,10 +410,27 @@ class ThreadCollector:
                             }
                         )
                     ]
+                    manifest["threads"] = sorted(
+                        entries.values(), key=lambda item: str(item["thread_id"])
+                    )
                     self._save_manifest(manifest)
                     new_count += 1
                     made_progress = True
                     added_for_query += 1
+                    if self._progress_fn is not None:
+                        self._progress_fn(
+                            {
+                                "collected": len(entries),
+                                "max_threads": max_threads,
+                                "thread_id": thread.thread_id,
+                                "category_hint": (
+                                    spec.category_hint.value
+                                    if spec.category_hint
+                                    else None
+                                ),
+                                "query": spec.query,
+                            }
+                        )
             if not made_progress:
                 break
 
@@ -491,6 +510,12 @@ def main(argv: list[str] | None = None) -> int:
         search_delay_seconds=args.search_delay_seconds,
         thread_delay_seconds=args.thread_delay_seconds,
         exclude_manifest_path=args.exclude_manifest,
+        progress_fn=lambda item: print(
+            f"[collect] {item['collected']}/{item['max_threads']} "
+            f"{item['thread_id']} {item['category_hint'] or 'UNHINTED'}",
+            file=sys.stderr,
+            flush=True,
+        ),
     )
     summary = collector.collect(
         queries,
