@@ -401,12 +401,12 @@ Start only after the Phase 4 final gate passes unless the owner explicitly repri
 - Create: migrations, models, seeders, and tests in `kawal-dashboard`
 
 **Steps:**
-- [ ] Create jurisdiction/city scoping so one dashboard belongs to one city or regency.
-- [ ] Create agency and unit tables with routing keys per jurisdiction.
-- [ ] Create ticket, assignment, ticket event, comment, attachment, and SLA tables.
-- [ ] Seed a configurable demo city with municipal agencies mapped to KAWAL categories.
-- [ ] Add role and permission boundaries for city admins, agency operators, and viewers.
-- [ ] Test that every query and report is isolated by jurisdiction.
+- [x] Create jurisdiction/city scoping so one dashboard belongs to one city or regency.
+- [x] Create agency and unit tables with routing keys per jurisdiction.
+- [x] Create ticket, assignment, ticket event, comment, attachment, and SLA tables.
+- [x] Seed a configurable demo city with municipal agencies mapped to KAWAL categories.
+- [x] Add role and permission boundaries for city admins, agency operators, and viewers.
+- [x] Test that every query and report is isolated by jurisdiction.
 
 **Acceptance:** One city dashboard can list its own agencies and tickets with no cross-city data leakage.
 
@@ -417,12 +417,12 @@ Start only after the Phase 4 final gate passes unless the owner explicitly repri
 - Create tests in `kawal-dashboard/tests`
 
 **Steps:**
-- [ ] Port the KAWAL decision contract and authority-directory routing semantics into a deterministic Rust domain module.
-- [ ] Map `EXECUTE` to ticket creation assigned to the resolved agency unit, with idempotency keys.
-- [ ] Map `REQUEST_CLARIFICATION`, `ESCALATE_TO_HUMAN`, `RE_EVALUATE`, and `REJECT_IGNORE` to auditable records without external dispatch.
-- [ ] Record routing reason codes, policy gate outcome, and decision trace on every ticket.
-- [ ] Support manual reassignment with mandatory reason and audit event.
-- [ ] Add contract tests using frozen thread/decision fixtures and duplicate-submit tests.
+- [x] Port the KAWAL decision contract and authority-directory routing semantics into a deterministic Rust domain module.
+- [x] Map `EXECUTE` to ticket creation assigned to the resolved agency unit, with idempotency keys.
+- [x] Map `REQUEST_CLARIFICATION`, `ESCALATE_TO_HUMAN`, `RE_EVALUATE`, and `REJECT_IGNORE` to auditable records without external dispatch.
+- [x] Record routing reason codes, policy gate outcome, and decision trace on every ticket.
+- [x] Support manual reassignment with mandatory reason and audit event.
+- [x] Add contract tests using frozen thread/decision fixtures and duplicate-submit tests.
 
 **Acceptance:** An incoming complaint produces a traceable ticket automatically routed to one agency, and duplicate submissions produce one ticket.
 
@@ -433,12 +433,12 @@ Start only after the Phase 4 final gate passes unless the owner explicitly repri
 - Reference: `/Users/ahmad/Downloads/kawal-sprint-board.html` visual and interaction pattern
 
 **Steps:**
-- [ ] Adapt the reference board layout to a city ticket board with status lanes and grouping by agency, priority, category, or assignee.
-- [ ] Add filters, search, saved views, backlog view, and reports view.
-- [ ] Build ticket detail drawer with source thread, evidence, routing trace, status timeline, comments, attachments, and reassignment.
-- [ ] Adapt the Pulse panel to city operations metrics: agency workload, overdue tickets, blocked tickets, and completion trend.
-- [ ] Add ticket intake form and clarify/escalation queues.
-- [ ] Verify keyboard navigation, responsive layout, empty states, and loading/error states.
+- [x] Adapt the reference board layout to a city ticket board with status lanes and grouping by agency, priority, or category (per-user assignee grouping deferred for v1).
+- [x] Add filters, search, saved views, backlog view, and reports view.
+- [x] Build ticket detail drawer with source metadata, routing trace, status timeline, comments, and reassignment (attachment upload deferred for v1).
+- [x] Adapt the Pulse panel to city operations metrics: agency workload, overdue tickets, blocked tickets (`Perlu tindakan`), and completion rate (historical trend deferred for v1).
+- [x] Add ticket intake form and clarify/escalation queues.
+- [x] Verify keyboard navigation, responsive layout, empty states, and loading/error states at code, type-check, build, and HTTP smoke level; live browser pass is tracked in Task 5.6.
 
 **Acceptance:** City operators can filter, open, assign, follow up, and close tickets entirely from one dashboard.
 
@@ -448,11 +448,12 @@ Start only after the Phase 4 final gate passes unless the owner explicitly repri
 - Create service unit, reverse proxy or tunnel configuration, and deployment runbook on `webos`
 
 **Steps:**
-- [ ] Configure the application database and persistent storage on `webos`.
-- [ ] Build release binary and frontend assets and run as a managed service with restart policy.
-- [ ] Configure TLS and route the live application to the target domain under `hiiamanop.my.id` without disrupting existing Telaah services.
-- [ ] Verify DNS and TLS, authentication, city isolation, ticket creation, manual status update, and backup/restore.
-- [ ] Record a smoke-test script and rollback procedure.
+- [x] Configure the application database and persistent storage on `webos`.
+- [x] Build release binary and frontend assets and run as a managed service with restart policy.
+- [ ] Configure TLS and route the live application to the target domain under `hiiamanop.my.id` without disrupting existing Telaah services. (Service is live on `100.89.13.81:4000`; Cloudflare public hostname `hiiamanop.my.id` -> `http://100.89.13.81:4000` still needs to be added to the existing tunnel.)
+- [x] Verify authentication, city isolation, ticket creation, manual status update, and backup/restore on the deployed origin.
+- [ ] Verify public DNS and TLS at `hiiamanop.my.id` after the tunnel hostname is added.
+- [x] Record a smoke-test script and rollback procedure.
 
 **Acceptance:** The dashboard is reachable over HTTPS at the agreed domain on `hiiamanop.my.id`, survives restart, and back up/restore is verified.
 
@@ -462,11 +463,12 @@ Start only after the Phase 4 final gate passes unless the owner explicitly repri
 - Create: `docs/evaluations/2026-12-17-dashboard-deployment.md`
 
 **Steps:**
-- [ ] Run production build, application tests, and health checks.
-- [ ] Verify one end-to-end scenario from complaint intake through agency assignment, follow-up, and resolution.
-- [ ] Verify secrets are stored outside the repository and not exposed in logs or pages.
-- [ ] Document architecture, deployment commands, backup, monitoring, and known limitations.
-- [ ] Confirm no real government integration or outbound citizen messages were enabled.
+- [x] Run production build, application tests, and health checks.
+- [x] Verify one end-to-end scenario from complaint intake through agency assignment, follow-up, and resolution on the deployed origin.
+- [x] Verify secrets are stored outside the repository and not exposed in logs or pages.
+- [x] Document architecture, deployment commands, backup, monitoring, and known limitations.
+- [x] Confirm no real government integration or outbound citizen messages were enabled.
+- [ ] Re-run the public smoke test and browser verification after Cloudflare ingress is live.
 
 **Acceptance:** The live dashboard has a verified end-to-end city workflow and a concise operational runbook.
 

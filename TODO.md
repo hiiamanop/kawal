@@ -53,9 +53,9 @@ Only this list is active. Historical completed work remains in git history.
 Start only after Phase 4 passes unless explicitly reprioritized.
 
 - [x] P5.1 Install Laravel Rust toolchain and scaffold dashboard on webos <!-- priority=high done=2026-12-17 -->
-- [ ] P5.2 Model cities, agencies, tickets, roles, and audit events <!-- priority=high -->
-- [ ] P5.3 Implement deterministic Rust auto-routing and ticket workflow <!-- priority=high -->
-- [ ] P5.4 Build city dashboard UI from the KAWAL sprint board reference <!-- priority=high -->
+- [x] P5.2 Model cities, agencies, tickets, roles, and audit events <!-- priority=high done=2026-12-17 -->
+- [x] P5.3 Implement deterministic Rust auto-routing and ticket workflow <!-- priority=high done=2026-12-17 -->
+- [x] P5.4 Build city dashboard UI from the KAWAL sprint board reference <!-- priority=high done=2026-12-17 -->
 - [ ] P5.5 Deploy live on webos at hiiamanop.my.id <!-- priority=high -->
 - [ ] P5.6 Run live verification and write dashboard runbook <!-- priority=high -->
 
