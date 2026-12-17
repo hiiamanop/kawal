@@ -193,6 +193,8 @@ class ThreadSignalResult(BaseModel):
 
     thread_id: str
     case_id: str
+    tenant_id: str
+    jurisdiction_id: str
     decision_input: DecisionInput
     decision_plan: DecisionPlan
     triage: TriageOutput
@@ -541,6 +543,8 @@ class ThreadSignalExtractor:
         return ThreadSignalResult(
             thread_id=thread.thread_id,
             case_id=case_id,
+            tenant_id=cfg.tenant_id,
+            jurisdiction_id=cfg.jurisdiction_id,
             decision_input=decision_input,
             decision_plan=decision_plan,
             triage=triage,

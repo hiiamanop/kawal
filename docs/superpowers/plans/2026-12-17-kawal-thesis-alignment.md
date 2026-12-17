@@ -223,12 +223,12 @@ Known defects that this plan must fix:
 - Test: `tests/test_thread_execution.py`
 
 **Steps:**
-- [ ] Map `EXECUTE` to an idempotent simulator ticket using the existing stable idempotency key.
-- [ ] Map `REQUEST_CLARIFICATION` to a local draft clarification command only.
-- [ ] Map `ESCALATE_TO_HUMAN` to a local review record containing evidence and reason codes.
-- [ ] Map `RE_EVALUATE` to a trace event without side effects.
-- [ ] Map `REJECT_IGNORE` to no side effect with a reason trace.
-- [ ] Add tests for duplicate `EXECUTE` retries producing one ticket and no outbound message.
+- [x] Map `EXECUTE` to an idempotent simulator ticket using the existing stable idempotency key.
+- [x] Map `REQUEST_CLARIFICATION` to a local draft clarification command only.
+- [x] Map `ESCALATE_TO_HUMAN` to a local review record containing evidence and reason codes.
+- [x] Map `RE_EVALUATE` to a trace event without side effects.
+- [x] Map `REJECT_IGNORE` to no side effect with a reason trace.
+- [x] Add tests for duplicate `EXECUTE` retries producing one ticket and no outbound message.
 
 **Acceptance:** Every decision mode has an explicit, tested, auditable execution outcome.
 
