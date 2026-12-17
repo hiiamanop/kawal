@@ -1,55 +1,6 @@
 {
   "version": 1,
-  "threads": [
-    {
-      "thread_id": "2132491666879914137",
-      "file": "x_threads_thesis/x_thread_2132491666879914137.json",
-      "url": "https://x.com/NenkMonica/status/2132491666879914137",
-      "author_handle": "NenkMonica",
-      "category_hint": "DRAINAGE_FLOOD",
-      "query": "lapor banjir bandung",
-      "post_count": 35,
-      "hashtags": [],
-      "collected_at": "2026-12-17T06:41:45.123947+00:00",
-      "sha256": "546e1f6e7a2873c060f8dd8adbccb9c3285d0780f99c56506b629b65812f3e39",
-      "content_sha256": "864203f33383097b40c5fe90fefa9a2ce75582e874eb897bed07cb839d728f2c"
-    },
-    {
-      "thread_id": "2133446280634618169",
-      "file": "x_threads_thesis/x_thread_2133446280634618169.json",
-      "url": "https://x.com/rayzapratamaa/status/2133446280634618169",
-      "author_handle": "rayzapratamaa",
-      "category_hint": "DRAINAGE_FLOOD",
-      "query": "lapor banjir bandung",
-      "post_count": 2,
-      "hashtags": [],
-      "collected_at": "2026-12-17T06:48:29.078868+00:00",
-      "sha256": "b6c64d00d9c087f10e0c78ba5304fc462848348a0c0eba1d7a05d6c755bc61f5",
-      "content_sha256": "b5c6a4b7c2151bd1a1ef60e4e9cdd58f52078b59c5cc82110b1daabcacc99b99"
-    },
-    {
-      "thread_id": "2133453488030146601",
-      "file": "x_threads_thesis/x_thread_2133453488030146601.json",
-      "url": "https://x.com/RAAFlNHA/status/2133453488030146601",
-      "author_handle": "RAAFlNHA",
-      "category_hint": "FIRE_RESCUE",
-      "query": "lapor pohon tumbang bandung",
-      "post_count": 2,
-      "hashtags": [],
-      "collected_at": "2026-12-17T06:46:19.352560+00:00",
-      "sha256": "dea62d8edda49b87aaa66de51d7da5f5740554ba9584404a7153a58f0194cab5",
-      "content_sha256": "a1c9716a07f258c71e94a22752d85be0ef9525785dc8ec998667b51f43e09665"
-    }
-  ],
-  "queries": [
-    {
-      "query": "lapor banjir bandung",
-      "category_hint": "DRAINAGE_FLOOD"
-    },
-    {
-      "query": "lapor pohon tumbang bandung",
-      "category_hint": "FIRE_RESCUE"
-    }
-  ],
-  "updated_at": "2026-12-17T07:55:48.909857+00:00"
+  "threads": [],
+  "queries": [],
+  "updated_at": "2026-12-17T08:35:49.267465+00:00"
 }

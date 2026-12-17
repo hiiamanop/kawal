@@ -416,6 +416,24 @@ def test_recency_operators_and_thesis_result_filter() -> None:
     assert not thesis_result_matches(
         Post("Lapor jalan rusak di Bandung", None), spec, since_date
     )
+    assert not thesis_result_matches(
+        Post("BANDUNG LAUTAN BANJIR di jalan Bandung", recent), spec, since_date
+    )
+    assert not thesis_result_matches(
+        Post("Kalo ada yang nanya kenapa bandung sering banjir", recent),
+        spec,
+        since_date,
+    )
+    assert not thesis_result_matches(
+        Post("Ngga hujan aja trotoar di bandung udah extreme", recent),
+        spec,
+        since_date,
+    )
+    assert thesis_result_matches(
+        Post("min tolong jalan sukarno hatta bandung gelap banget", recent),
+        spec,
+        since_date,
+    )
     transformed = with_recency_operators((spec,), "2026-11-17")
     assert transformed[0].query.endswith(
         "since:2026-11-17 lang:id -filter:retweets"

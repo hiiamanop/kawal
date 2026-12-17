@@ -211,6 +211,32 @@ THESIS_QUERIES: tuple[QuerySpec, ...] = tuple(
 
 THESIS_LOOKBACK_DAYS = 30
 LOCATION_TERMS = ("bandung", "cimahi", "jabar", "jawa barat")
+COMPLAINT_CUES = (
+    "lapor",
+    "melapor",
+    "aduan",
+    "keluhan",
+    "tolong",
+    "mohon",
+    "bantu",
+    "perbaiki",
+    "diperbaiki",
+    "benerin",
+    "dibenerin",
+    "beresin",
+    "diberesin",
+    "urusin",
+    "kapan",
+    "min ",
+    "admin",
+    "pemkot",
+    "pemda",
+    "dinas",
+    "satpol",
+    "tanggung jawab",
+    "cek dong",
+    "cek donk",
+)
 CATEGORY_TERMS: dict[Category, tuple[str, ...]] = {
     Category.ROAD: (
         "jalan",
@@ -378,6 +404,8 @@ def thesis_result_matches(
         terms = CATEGORY_TERMS.get(spec.category_hint, ())
         if terms and not any(_contains_term(text, term) for term in terms):
             return False
+    if not any(_contains_term(text, cue) for cue in COMPLAINT_CUES):
+        return False
     return True
 
 
