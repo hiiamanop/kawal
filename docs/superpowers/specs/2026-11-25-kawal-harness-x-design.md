@@ -2,7 +2,7 @@
 
 **Status:** Draft for approval (revision 2)
 **Date:** 2026-11-25
-**Scope:** X only via Agent-Reach, one initial category, one initial city, role-based multi-agent, case artifact as output. No WhatsApp, Threads, government ticket system, or citizen replies in this milestone.
+**Scope:** X only via Agent-Reach, one initial category, one initial city, role-based multi-agent, case artifact as output. No other channels, government ticket system, or citizen replies in this milestone.
 
 ---
 
@@ -35,7 +35,7 @@ Core principles:
 
 ## 3. Non-goals
 
-- Threads, WhatsApp, Facebook, Instagram, or any other channel.
+- Other social platforms or channels.
 - Integration with a real government ticket system.
 - Replies, mentions, DMs, or notifications to citizens.
 - Handling all categories or all cities at once.
@@ -451,7 +451,7 @@ If live search fails, the milestone is blocked until a real X post is captured. 
 5. Every agent call records model, cost, latency, and prompt version.
 6. Replaying twice does not create duplicate cases.
 7. Automated tests cover the main path, conflict path, and budget path.
-8. No calls to WhatsApp, Threads, government systems, or citizen-reply services.
+8. No calls to other social channels, government systems, or citizen-reply services.
 9. One real X post is captured through Agent-Reach (search or public URL read) and saved as the committed fixture. Live search may remain login-gated; the public read path is acceptable for the fixture.
 
 ---

@@ -18,11 +18,11 @@ from services.clarification.engine import (
     start_clarification_session,
     submit_clarification_reply,
 )
-from services.intake.openwa import OpenWAConnector
+from services.intake.connector import InMemoryMessageConnector, MessageConnector
 
 
 def format_clarification_message(session: ClarificationSession) -> str:
-    """Format the current round's questions politely for WhatsApp delivery."""
+    """Format the current round's questions for channel delivery."""
     current_round = session.rounds[-1]
     lines = [
         "Halo, terima kasih telah menghubungi layanan aduan.",
@@ -35,12 +35,12 @@ def format_clarification_message(session: ClarificationSession) -> str:
 
 
 class ClarificationDispatcher:
-    def __init__(self, openwa_connector: OpenWAConnector | None = None) -> None:
-        self._openwa_connector = openwa_connector or OpenWAConnector()
+    def __init__(self, messaging_connector: MessageConnector | None = None) -> None:
+        self._messaging_connector = messaging_connector or InMemoryMessageConnector()
 
     @property
-    def connector(self) -> OpenWAConnector:
-        return self._openwa_connector
+    def connector(self) -> MessageConnector:
+        return self._messaging_connector
 
     def build_clarification_command(
         self,
@@ -72,12 +72,12 @@ class ClarificationDispatcher:
         quoted_source_message_id: str | None = None,
         connection: object = None,
     ) -> tuple[ClarificationSession, OutboundSendReceipt]:
-        """Format and send clarification questions for the current round via WhatsApp with idempotency."""
+        """Format and send clarification questions for the current round with idempotency."""
         command = self.build_clarification_command(
             session=session,
             quoted_source_message_id=quoted_source_message_id,
         )
-        receipt = self._openwa_connector.send_text(command, connection=connection)
+        receipt = self._messaging_connector.send_text(command, connection=connection)
         return session, receipt
 
     def handle_citizen_reply(

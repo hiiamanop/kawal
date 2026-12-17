@@ -14,7 +14,6 @@ from infra.db import TransactionRunner
 from services.clarification.dispatcher import ClarificationDispatcher
 from services.core.pipeline import CaseProcessingPipeline
 from services.core.worker import CaseReadyWorker
-from services.intake.openwa import OpenWAConnector
 from services.intelligence.semantic_cache import (
     InMemoryCacheStore,
     PostgresCacheStore,

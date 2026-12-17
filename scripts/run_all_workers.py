@@ -44,7 +44,6 @@ def build_worker_commands(
     python_bin: str,
     database_url: str,
     redpanda_bootstrap: str,
-    include_intake: bool = False,
     extra_env: Mapping[str, str] | None = None,
 ) -> dict[str, list[str]]:
     repo_root = Path(__file__).resolve().parent.parent
@@ -60,16 +59,6 @@ def build_worker_commands(
             "--batch-size",
             "20",
             "--poll-seconds",
-            "0.5",
-        ],
-        "intake-assembly": [
-            python_bin,
-            str(repo_root / "scripts" / "run_intake_assembly_worker.py"),
-            "--database-url",
-            database_url,
-            "--bootstrap-servers",
-            redpanda_bootstrap,
-            "--poll-interval",
             "0.5",
         ],
         "case-ready": [
@@ -95,12 +84,6 @@ def build_worker_commands(
             or "google/gemini-2.5-flash",
         ],
     }
-
-    if include_intake:
-        cmds["openwa-intake"] = [
-            python_bin,
-            str(repo_root / "scripts" / "run_openwa_intake.py"),
-        ]
 
     return cmds
 
@@ -205,11 +188,6 @@ def main() -> int:
         default=os.getenv("KAWAL_REDPANDA_BOOTSTRAP", "127.0.0.1:19092"),
         help="Redpanda bootstrap address",
     )
-    parser.add_argument(
-        "--with-intake",
-        action="store_true",
-        help="Also run the OpenWA webhook intake server",
-    )
     args = parser.parse_args()
 
     python_bin = sys.executable
@@ -217,7 +195,6 @@ def main() -> int:
         python_bin=python_bin,
         database_url=args.database_url,
         redpanda_bootstrap=args.bootstrap_servers,
-        include_intake=args.with_intake,
     )
 
     env = os.environ.copy()

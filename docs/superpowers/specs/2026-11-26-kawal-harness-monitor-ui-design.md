@@ -24,19 +24,19 @@ tickets, reply to citizens, or contact agencies automatically.
 - Track operator status: new, monitoring, ready to forward, forwarded, dismissed.
 - Generate a forwarding packet as Markdown and JSON for human review.
 - Provide a replay mode for offline demos and tests.
-- Replace the legacy WhatsApp dashboard with a ChatGPT-style local UI.
+- Replace the legacy dashboard with a ChatGPT-style local UI.
 - Keep core tests offline and deterministic.
 
 ## Non-goals
 
-- No automatic dispatch to government systems, email, WhatsApp, or police.
+- No automatic dispatch to government systems, email, messaging channels, or police.
 - No citizen replies or public responses.
 - No multi-user authentication or role management in phase 1.
 - No public internet deployment; default bind is `127.0.0.1`.
 - No full social-media firehose; X search is a sampled view, not a complete feed.
 - No geocoding or map view in phase 1.
 - No semantic clustering of duplicate complaints in phase 1.
-- No change to the legacy WhatsApp pipeline internals; only its dashboard is
+- No change to the earlier conversation pipeline internals; only its dashboard is
   replaced.
 
 ## Assumptions
@@ -381,14 +381,14 @@ needs-review, rejected, or all.
 - Replay scan test with a small fixture directory.
 - Error tests for Agent Reach failure, duplicate scan, and invalid status
   transition.
-- Remove or replace legacy dashboard tests; keep the legacy WhatsApp pipeline
+- Remove or replace legacy dashboard tests; keep the earlier conversation pipeline
   code untouched.
 - Add one positive and one ambiguous case per category to the rule-path tests.
 
 ## Migration and cleanup
 
 - Replace `services/dashboard/app.py` with the monitor console.
-- Remove the legacy WhatsApp dashboard routes, including `/track` and
+- Remove the legacy dashboard routes, including `/track` and
   `/api/tickets`, and their tests.
 - Replace `scripts/run_dashboard.py` with `scripts/run_monitor.py`.
 - Update `README.md`, `docs/testing.md`, and `docs/` references.
@@ -399,7 +399,7 @@ needs-review, rejected, or all.
 ### Legacy `/track` removal
 
 The legacy `/track` and `/api/tickets` routes are removed. No PostgreSQL shim
-and no compatibility page are kept. The legacy WhatsApp pipeline code remains
+and no compatibility page are kept. The earlier conversation pipeline code remains
 untouched, but links it emits to `http://localhost:8088/track/<ticket>` will
 return 404 after the monitor console replaces the old dashboard. This is
 accepted because that pipeline is experimental and not the current target.

@@ -18,7 +18,7 @@ from contracts.models import (
 )
 from services.clarification.dispatcher import ClarificationDispatcher
 from services.core.pipeline import CaseProcessingPipeline, PipelineResult
-from services.intake.openwa import OpenWAConnector
+from services.intake.connector import InMemoryMessageConnector
 from services.reliability.client import ReliableTicketClient
 from services.simulator.store import TicketSimulator
 
@@ -119,10 +119,10 @@ def run_stress_profile(
     pipeline: CaseProcessingPipeline | None = None,
 ) -> StressResult:
     simulator = TicketSimulator()
-    connector = OpenWAConnector()
+    connector = InMemoryMessageConnector()
     pipe = pipeline or CaseProcessingPipeline(
         ticket_client=ReliableTicketClient(simulator=simulator),
-        clarification_dispatcher=ClarificationDispatcher(openwa_connector=connector),
+        clarification_dispatcher=ClarificationDispatcher(messaging_connector=connector),
         default_jurisdiction_id="JUR-FICT-01",
     )
 
@@ -139,7 +139,7 @@ def run_stress_profile(
         try:
             result = pipe.process_messages(
                 tenant_id="tenant-stress",
-                conversation_id=f"stress-conv-{case_idx}@c.us",
+                conversation_id=f"stress-conv-{case_idx}",
                 messages=messages,
                 case_id=case_id,
             )

@@ -5,7 +5,7 @@ import pytest
 from contracts.models import Category, DecisionMode, ProcessingState
 from services.clarification.dispatcher import ClarificationDispatcher
 from services.core.pipeline import CaseProcessingPipeline
-from services.intake.openwa import OpenWAConnector
+from services.intake.connector import InMemoryMessageConnector
 from services.ml import LocalMLRuntime
 from services.reliability.client import ReliableTicketClient
 from services.simulator.store import TicketSimulator
@@ -21,7 +21,7 @@ def test_landmark_disentanglement_road_near_hospital_multi_turn() -> None:
     pipeline = CaseProcessingPipeline(
         ml_runtime=runtime,
         ticket_client=ReliableTicketClient(simulator=simulator),
-        clarification_dispatcher=ClarificationDispatcher(openwa_connector=OpenWAConnector()),
+        clarification_dispatcher=ClarificationDispatcher(messaging_connector=InMemoryMessageConnector()),
         default_jurisdiction_id="JUR-FICT-01",
         defer_execution=False,
     )

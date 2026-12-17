@@ -4,7 +4,7 @@
 
 **Goal:** Add a versioned pgvector-backed semantic cache that skips the LLM on safe exact or high-confidence repeated complaints, while preserving the harness trust guards and measuring false reuse and cost savings.
 
-**Architecture:** A `CacheFirstRunner` wraps the existing `HarnessOrchestrator`. It always runs free deterministic Triage, Extraction, and Verifier guards, then performs an exact or pgvector lookup. A hit produces a new case for the current post; a miss or failed guard delegates to the unchanged inner orchestrator. Only accepted, rule-consistent, PII-free cases are recorded. The legacy WhatsApp cache stays untouched.
+**Architecture:** A `CacheFirstRunner` wraps the existing `HarnessOrchestrator`. It always runs free deterministic Triage, Extraction, and Verifier guards, then performs an exact or pgvector lookup. A hit produces a new case for the current post; a miss or failed guard delegates to the unchanged inner orchestrator. Only accepted, rule-consistent, PII-free cases are recorded. The earlier conversation cache stays untouched.
 
 **Tech Stack:** Python 3.11+, Pydantic 2, NumPy, psycopg 3, PostgreSQL 16 + pgvector, pytest, existing cassette/LLM harness.
 
@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- X-only harness. Do not change WhatsApp pipeline behavior.
+- X-only harness. Do not change the earlier conversation pipeline behavior.
 - Cache only `status=ACCEPTED`, `trust_decision=AGREED`, `location_quality=SPECIFIC`, `source_intent=CITIZEN_COMPLAINT`, rule/LLM category agreement, and PII-free payloads.
 - Never store the full complaint body in the cache.
 - Reuse requires matching namespace, analysis version, embedding model, category, and source intent.

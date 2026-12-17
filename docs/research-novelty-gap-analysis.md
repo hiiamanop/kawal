@@ -7,7 +7,7 @@
 
 KAWAL bukan mengklaim menemukan classifier aduan pertama, model IndoBERT pertama, policy engine pertama, atau sistem ticketing idempoten pertama. Kandidat kebaruannya adalah **integrasi dan evaluasi terukur** dari:
 
-1. pemrosesan aduan percakapan Indonesia yang multi-bubble dan dapat meminta klarifikasi;
+1. pemrosesan aduan publik media sosial berbasis thread yang memuat post utama, balasan, kutipan, hashtag, dan media;
 2. *contextual reliability* konservatif berbasis hierarchical Beta posterior, kualitas bukti, kalibrasi, dan drift;
 3. diagnosis konflik lintas field/modalitas yang mempengaruhi tindakan, bukan hanya label;
 4. *adaptive computational escalation* berbasis Expected Value of Information (VOI), budget, dan latensi;
@@ -19,9 +19,9 @@ Dengan demikian, objek penelitian yang tepat adalah **policy- and trust-aware de
 
 | Karya | Kontribusi terverifikasi | Gap yang relevan dengan KAWAL |
 |---|---|---|
-| Intani et al. (2022), *Automating Public Complaint Classification Through JakLapor Channel: A Case Study of Jakarta, Indonesia* — [DOI](https://doi.org/10.1109/isc255366.2022.9922346) | Studi klasifikasi aduan publik JakLapor Jakarta memakai pembelajaran mesin. | Berfokus pada klasifikasi/routing laporan; bukan orkestrasi percakapan multi-bubble, tindakan aman, klarifikasi, ataupun idempotensi eksekusi. |
+| Intani et al. (2022), *Automating Public Complaint Classification Through JakLapor Channel: A Case Study of Jakarta, Indonesia* — [DOI](https://doi.org/10.1109/isc255366.2022.9922346) | Studi klasifikasi aduan publik JakLapor Jakarta memakai pembelajaran mesin. | Berfokus pada klasifikasi/routing laporan; bukan orkestrasi konteks thread aduan, tindakan aman, klarifikasi, ataupun idempotensi eksekusi. |
 | Agustina et al. (2024), *Development of a Public Complaint Classification Model to Support E-Government Using IndoBERT* — [DOI](https://doi.org/10.1109/icoris63540.2024.10903819) | Fine-tuning IndoBERT untuk klasifikasi teks aduan e-government Indonesia. | Klasifikasi tertutup satu tahap; tidak mendefinisikan kalibrasi tindakan, trust kontekstual, konflik, atau eskalasi adaptif berbatas sumber daya. |
-| Wilie et al. (2020), *IndoNLU: Benchmark and Resources for Evaluating Indonesian Natural Language Understanding* — [DOI](https://doi.org/10.18653/v1/2020.aacl-main.85), [arXiv](https://arxiv.org/abs/2009.05387) | Benchmark dan sumber daya NLU Indonesia termasuk IndoBERT. | Bukan sistem keputusan aduan end-to-end; tidak menguji percakapan WhatsApp, policy side effect, atau lifecycle ticketing. |
+| Wilie et al. (2020), *IndoNLU: Benchmark and Resources for Evaluating Indonesian Natural Language Understanding* — [DOI](https://doi.org/10.18653/v1/2020.aacl-main.85), [arXiv](https://arxiv.org/abs/2009.05387) | Benchmark dan sumber daya NLU Indonesia termasuk IndoBERT. | Bukan sistem keputusan aduan end-to-end; tidak menguji aduan media sosial, policy side effect, atau lifecycle ticketing. |
 | Guo et al. (2017), *On Calibration of Modern Neural Networks* — [arXiv](https://arxiv.org/abs/1706.04599) | Menunjukkan neural network modern dapat tidak terkalibrasi dan mengevaluasi temperature scaling. | Kalibrasi probabilitas prediksi tidak sama dengan reliability komponen menurut konteks dan tidak menghasilkan action policy. |
 | FrugalGPT, Chen et al. (2023), *How to Use Large Language Models While Reducing Cost and Improving Performance* — [arXiv](https://arxiv.org/abs/2305.05176) | Routing/cascade model LLM untuk mengurangi biaya sambil menjaga performa. | Optimasi terutama model-selection/cost; bukan VOI pada evidence, authority, conflict, safety policy, atau eksekusi ticketing. |
 | Shinn et al. (2023), *Reflexion: Language Agents with Verbal Reinforcement Learning* — [arXiv](https://arxiv.org/abs/2303.11366) | Language agent memakai feedback verbal/memori untuk memperbaiki trial berikutnya. | Bukan sistem high-stakes yang memisahkan agent dari side effect memakai policy gate deterministik dan ledger idempoten. |
@@ -33,7 +33,7 @@ Dengan demikian, objek penelitian yang tepat adalah **policy- and trust-aware de
 ## Gap sintesis
 
 1. **Dari label ke action:** Banyak studi aduan berhenti pada klasifikasi kategori/instansi. Gapnya adalah keputusan apakah perlu execute, re-evaluate, clarification, atau reject-ignore dengan bukti dan konsekuensi.
-2. **Dari dokumen tunggal ke percakapan:** Studi klasifikasi umumnya menganggap satu teks selesai. Gapnya adalah konteks berurutan multi-bubble, reply, bukti terlambat, dan satu kasus dapat berubah revisi.
+2. **Dari dokumen tunggal ke konteks thread:** Studi klasifikasi umumnya menganggap satu teks selesai. Gapnya adalah konteks aduan yang tersebar di post utama, balasan, kutipan, hashtag, dan media dalam satu thread.
 3. **Dari confidence ke contextual trust:** Kalibrasi global tidak otomatis menyatakan suatu agent dapat diandalkan untuk task, kategori, ragam bahasa, dan risk band tertentu.
 4. **Dari routing model ke routing tindakan:** LLM routing hemat biaya tidak otomatis menangani conflict, authority, data class, policy, budget ledger, atau deadline.
 5. **Dari safety behaviour ke safety enforcement:** Prompt/alignment tidak menggantikan policy deterministik yang memeriksa egress, authority, mandatory evidence, dan side effect.
@@ -44,7 +44,7 @@ Dengan demikian, objek penelitian yang tepat adalah **policy- and trust-aware de
 | Gap | Komponen KAWAL | Status bukti saat ini | Bukti yang masih dibutuhkan sebelum klaim tesis kuat |
 |---|---|---|---|
 | Action orchestration | `services/core/decision.py`, empat mode | Implementasi dan unit test tersedia | Gold action set offline; evaluasi held-out yang benar-benar independen |
-| Multi-bubble + clarification | `services/intake/assembly.py`, `services/clarification/` | Simulasi/replay tersedia | Flow OpenWA akun test end-to-end; evaluasi multi-turn dan late evidence |
+| Thread context + clarification | `contracts/harness.py`, `services/harness/sources.py`, `services/clarification/` | Model `SourceThread`, adapter Agent-Reach thread, replay fixture, dan state machine klarifikasi tersedia | Evaluasi konteks thread dengan sumber Agent-Reach live dan data berlabel; klarifikasi hanya draft karena Agent-Reach read-only |
 | Contextual trust | `estimate_contextual_trust()` | Implementasi formula dan determinism test tersedia | Statistik trust dari dev labels yang frozen; uji P vs B3/A1 pada data independen |
 | Conflict-aware action | `diagnose_conflict()` | Taksonomi 7 conflict types dan test tersedia | Dataset conflict berlabel; F1 diagnosis dan incorrect-execute rate pada conflict subset |
 | VOI escalation | `expected_value_of_information()` dan `decide()` | Implementasi deterministic tersedia | Utility/cost matrix dipraregistrasi; pengukuran resolution gain dan cost/latency nyata |
@@ -96,7 +96,7 @@ Hindari formula berikut sampai tersedia bukti lebih kuat:
    **Bandingkan:** P vs B4 dan A5; non-inferiority margin dipraregistrasi.
 4. **RQ4:** Apakah hard policy + reliability architecture menahan prohibited side effects dan duplicate tickets pada fault boundary?  
    **Bandingkan:** P vs A4; rate prohibited attempt, duplicate ticket count, recovery latency.
-5. **RQ5:** Seberapa baik pendekatan tetap robust terhadap noise percakapan, missing facts, late evidence, OOD style, provider outage, dan event redelivery?  
+5. **RQ5:** Seberapa baik pendekatan tetap robust terhadap noise percakapan, hashtag, missing facts, OOD style, provider outage, dan event redelivery?
    **Evaluasi:** stress/fault suite terpisah, denominator disclosed.
 
 ## Bibliografi inti

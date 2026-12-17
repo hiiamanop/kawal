@@ -15,7 +15,7 @@ from services.clarification.engine import (
     ClarificationStatus,
     start_clarification_session,
 )
-from services.intake.openwa import OpenWAConnector
+from services.intake.connector import InMemoryMessageConnector
 
 
 def _make_raw_reply(
@@ -49,8 +49,8 @@ def test_format_clarification_message() -> None:
 
 
 def test_dispatch_clarification_request_idempotent() -> None:
-    connector = OpenWAConnector()
-    dispatcher = ClarificationDispatcher(openwa_connector=connector)
+    connector = InMemoryMessageConnector()
+    dispatcher = ClarificationDispatcher(messaging_connector=connector)
 
     session = start_clarification_session(
         case_id="case-disp-2",
@@ -73,13 +73,13 @@ def test_dispatch_clarification_request_idempotent() -> None:
     assert receipt2.send_id == receipt1.send_id
     assert receipt2.source_message_id == receipt1.source_message_id
 
-    # Crucial: transport was called ONLY ONCE! Zero duplicate sends over WhatsApp
+    # Crucial: transport was called ONLY ONCE! Zero duplicate sends on the channel
     assert len(connector.sent_messages) == 1
 
 
 def test_handle_citizen_reply_resolves_session() -> None:
-    connector = OpenWAConnector()
-    dispatcher = ClarificationDispatcher(openwa_connector=connector)
+    connector = InMemoryMessageConnector()
+    dispatcher = ClarificationDispatcher(messaging_connector=connector)
 
     session = start_clarification_session(
         case_id="case-disp-3",
@@ -112,8 +112,8 @@ def test_handle_citizen_reply_resolves_session() -> None:
 
 
 def test_handle_citizen_reply_advances_round_and_auto_dispatches_round_2() -> None:
-    connector = OpenWAConnector()
-    dispatcher = ClarificationDispatcher(openwa_connector=connector)
+    connector = InMemoryMessageConnector()
+    dispatcher = ClarificationDispatcher(messaging_connector=connector)
 
     session = start_clarification_session(
         case_id="case-disp-4",
@@ -150,8 +150,8 @@ def test_handle_citizen_reply_advances_round_and_auto_dispatches_round_2() -> No
 
 
 def test_clarification_stops_at_round_3_limit_without_infinite_loop() -> None:
-    connector = OpenWAConnector()
-    dispatcher = ClarificationDispatcher(openwa_connector=connector)
+    connector = InMemoryMessageConnector()
+    dispatcher = ClarificationDispatcher(messaging_connector=connector)
 
     session = start_clarification_session(
         case_id="case-disp-5",

@@ -9,17 +9,17 @@ from contracts.models import (
 )
 from services.clarification.dispatcher import ClarificationDispatcher
 from services.core.pipeline import CaseProcessingPipeline
-from services.intake.openwa import OpenWAConnector
+from services.intake.connector import InMemoryMessageConnector
 from services.reliability.client import ReliableTicketClient
 from services.simulator.store import TicketSimulator
 
 
 def test_pipeline_complete_complaint_executes_to_ticketed() -> None:
     simulator = TicketSimulator()
-    connector = OpenWAConnector()
+    connector = InMemoryMessageConnector()
     pipeline = CaseProcessingPipeline(
         ticket_client=ReliableTicketClient(simulator=simulator),
-        clarification_dispatcher=ClarificationDispatcher(openwa_connector=connector),
+        clarification_dispatcher=ClarificationDispatcher(messaging_connector=connector),
         default_jurisdiction_id="JUR-FICT-01",
     )
 
@@ -50,10 +50,10 @@ def test_pipeline_complete_complaint_executes_to_ticketed() -> None:
 
 def test_pipeline_incomplete_complaint_requests_clarification() -> None:
     simulator = TicketSimulator()
-    connector = OpenWAConnector()
+    connector = InMemoryMessageConnector()
     pipeline = CaseProcessingPipeline(
         ticket_client=ReliableTicketClient(simulator=simulator),
-        clarification_dispatcher=ClarificationDispatcher(openwa_connector=connector),
+        clarification_dispatcher=ClarificationDispatcher(messaging_connector=connector),
         default_jurisdiction_id="JUR-FICT-01",
     )
 
@@ -85,10 +85,10 @@ def test_pipeline_incomplete_complaint_requests_clarification() -> None:
 
 def test_pipeline_resolves_after_citizen_replies_with_address() -> None:
     simulator = TicketSimulator()
-    connector = OpenWAConnector()
+    connector = InMemoryMessageConnector()
     pipeline = CaseProcessingPipeline(
         ticket_client=ReliableTicketClient(simulator=simulator),
-        clarification_dispatcher=ClarificationDispatcher(openwa_connector=connector),
+        clarification_dispatcher=ClarificationDispatcher(messaging_connector=connector),
         default_jurisdiction_id="JUR-FICT-01",
     )
 
@@ -123,10 +123,10 @@ def test_pipeline_resolves_after_citizen_replies_with_address() -> None:
 
 def test_pipeline_reject_spam_or_opinion() -> None:
     simulator = TicketSimulator()
-    connector = OpenWAConnector()
+    connector = InMemoryMessageConnector()
     pipeline = CaseProcessingPipeline(
         ticket_client=ReliableTicketClient(simulator=simulator),
-        clarification_dispatcher=ClarificationDispatcher(openwa_connector=connector),
+        clarification_dispatcher=ClarificationDispatcher(messaging_connector=connector),
     )
 
     result = pipeline.process_messages(
@@ -145,10 +145,10 @@ def test_pipeline_reject_spam_or_opinion() -> None:
 
 def test_pipeline_idempotent_replay_zero_duplicate_tickets() -> None:
     simulator = TicketSimulator()
-    connector = OpenWAConnector()
+    connector = InMemoryMessageConnector()
     pipeline = CaseProcessingPipeline(
         ticket_client=ReliableTicketClient(simulator=simulator),
-        clarification_dispatcher=ClarificationDispatcher(openwa_connector=connector),
+        clarification_dispatcher=ClarificationDispatcher(messaging_connector=connector),
         default_jurisdiction_id="JUR-FICT-01",
     )
 

@@ -4,7 +4,7 @@ M6 adds a versioned semantic cache to the X-only harness. It can skip the LLM
 for exact or high-confidence repeated complaints while keeping the existing
 deterministic trust guards authoritative.
 
-The legacy WhatsApp cache (`case_knowledge_bank`) is unchanged.
+The earlier conversation cache (`case_knowledge_bank`) is separate and unchanged.
 
 ## Why
 

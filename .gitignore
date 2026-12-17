@@ -11,8 +11,6 @@ HF_HOME/
 *.onnx
 artifacts/
 runs/
-OpenWA/
-openwa_qr.png
 
 # docs/
 qr.png

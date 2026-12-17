@@ -1593,7 +1593,7 @@ def _build(
         "real_world": False,
         "canonical_spans": [list(x) for x in spans],
         "bubble_canonical_spans": {message_id: [list(x) for x in spans]},
-        "discourse_structure": "whatsapp_citizen_report",
+        "discourse_structure": "social_media_citizen_report",
         "discourse_genre": "citizen_complaint",
     }
 
@@ -1609,7 +1609,7 @@ def _build(
         duration="OBSERVED",
         claim_certainty="FIRST_HAND",
         persona="CITIZEN",
-        noise={"style": "informal_whatsapp"},
+        noise={"style": "informal_social_media"},
         attachment_role="NONE",
         turns=(turn,),
         expected_action_by_turn=(expected,),

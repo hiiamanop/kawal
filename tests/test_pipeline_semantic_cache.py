@@ -5,7 +5,8 @@ import pytest
 from contracts.models import Category, DecisionMode, ProcessingState
 from services.clarification.dispatcher import ClarificationDispatcher
 from services.core.pipeline import CaseProcessingPipeline
-from services.intake.openwa import OpenWAConnector
+from services.intake.connector import InMemoryMessageConnector
+from services.intelligence.embedder import IndoBertEmbedder
 from services.intelligence.semantic_cache import InMemoryCacheStore, SemanticCacheEngine
 from services.reliability.client import ReliableTicketClient
 from services.simulator.store import TicketSimulator
@@ -13,14 +14,16 @@ from services.simulator.store import TicketSimulator
 
 @pytest.mark.research
 def test_pipeline_semantic_deduplication_avoids_duplicate_tickets() -> None:
+    if IndoBertEmbedder.get_instance().is_fallback:
+        pytest.skip("requires a trained IndoBERT artifact")
     simulator = TicketSimulator()
-    connector = OpenWAConnector()
+    connector = InMemoryMessageConnector()
     cache_store = InMemoryCacheStore()
     semantic_cache = SemanticCacheEngine(store=cache_store)
 
     pipeline = CaseProcessingPipeline(
         ticket_client=ReliableTicketClient(simulator=simulator),
-        clarification_dispatcher=ClarificationDispatcher(openwa_connector=connector),
+        clarification_dispatcher=ClarificationDispatcher(messaging_connector=connector),
         semantic_cache=semantic_cache,
         default_jurisdiction_id="JUR-FICT-01",
     )

@@ -23,7 +23,7 @@ research_title: "Trust- and Policy-Aware Intelligent Orchestration for Public Co
 | Owner / peneliti / engineer | Ahmad Naufal Muzakki |
 | Versi | 2.0; rekonstruksi berdasarkan instruksi arsitektur terbaru |
 | Referensi internal | `PRD.md` v1.2 dan `Pasted markdown(1).md` yang dilampirkan |
-| Domain eksperimen | Aduan masyarakat berbahasa Indonesia melalui WhatsApp |
+| Domain eksperimen | Aduan masyarakat berbahasa Indonesia dari sumber media sosial yang ditemukan melalui Agent-Reach |
 | Target implementasi | Prototipe tesis S2, satu engineer; server inferensi terutama CPU |
 | Target pembaca | Engineer implementasi, pembimbing, penguji, evaluator penelitian |
 | Prioritas | P0 wajib tesis; P1 peningkatan setelah P0; P2 pekerjaan lanjutan |
@@ -34,7 +34,7 @@ Dokumen ini menggantikan spesifikasi runtime lama. Tidak ada human approval, ant
 
 ## 2. Executive Summary
 
-KAWAL mengubah rangkaian pesan WhatsApp menjadi kasus aduan, menganalisis teks dan bukti, menentukan tindakan, lalu membuat tiket melalui simulator. Sistem menggabungkan message bubbles, mempertahankan konteks kasus, dan meminta informasi tambahan ketika diperlukan. Satu percakapan dapat memuat beberapa kasus.
+KAWAL menemukan aduan publik melalui Agent-Reach, menormalkan sumber yang ditemukan atau fixture replay menjadi kasus aduan, menganalisis teks dan bukti, menentukan tindakan, lalu membuat tiket melalui simulator. Sistem mempertahankan konteks sumber, metadata provenance, dan meminta informasi tambahan dalam bentuk draft klarifikasi ketika diperlukan. Satu sumber atau thread dapat memuat beberapa masalah.
 
 Jalur utama menggunakan IndoBERT Base yang melalui domain-adaptive pretraining dan supervised fine-tuning, ditambah NER, embedding, aturan, dan database kewenangan. LLM dipanggil untuk kesulitan semantik yang terukur; VLM remote dipanggil untuk observasi gambar. Tidak ada asumsi bahwa setiap agent adalah LLM.
 
@@ -48,7 +48,7 @@ Pelapor dapat mengadu dengan bahasa sehari-hari tanpa harus mengisi formulir sej
 
 ## 4. Thesis / Research Positioning
 
-Artefak penelitian adalah algoritma orkestrasi dan implementasi referensinya. WhatsApp, model lokal, database, dan ticket simulator merupakan lingkungan pengujian artefak. Pendekatan penelitian: identifikasi masalah, desain artefak, implementasi, demonstrasi, evaluasi komparatif, dan refleksi batas generalisasi.
+Artefak penelitian adalah algoritma orkestrasi dan implementasi referensinya. Sumber media sosial melalui Agent-Reach, model lokal, database, dan ticket simulator merupakan lingkungan pengujian artefak. Pendekatan penelitian: identifikasi masalah, desain artefak, implementasi, demonstrasi, evaluasi komparatif, dan refleksi batas generalisasi.
 
 Unit analisis utama adalah **complaint case beserta seluruh rangkaian keputusan**. Unit sekunder adalah decision point, message batch, model invocation, dan side effect. Klaim efisiensi harus menyertakan kualitas keputusan; pengurangan LLM yang dicapai dengan menolak banyak aduan bukan keberhasilan.
 
@@ -56,12 +56,12 @@ Unit analisis utama adalah **complaint case beserta seluruh rangkaian keputusan*
 
 | Masalah | Dampak | Respons desain |
 |---|---|---|
-| Aduan terfragmentasi menjadi bubbles dan attachment | Tiket terpecah atau konteks salah | Conversation Assembly Service dan case association |
+| Aduan tersebar di post utama, balasan, kutipan, hashtag, dan media | Konteks terputus atau salah | Thread context builder dari SourceThread |
 | Bahasa informal, panjang, emosional | Fakta penting hilang atau risiko salah | Domain adaptation, chunking, evidence spans |
 | Confidence tinggi tetapi salah pada konteks tertentu | False execute dan routing salah | Calibration dan contextual trust |
 | Teks, lokasi, dan gambar tidak konsisten | Keputusan tanpa dasar cukup | Typed conflict diagnosis |
 | Semua kasus memakai model generatif | Biaya, latency, dan dependency tinggi | Adaptive computational escalation |
-| Retry dan event terlambat | Duplikasi tiket atau state mundur | Outbox/inbox, revision guard, idempotency |
+| Retry dan hasil tugas usang | Duplikasi tiket atau state mundur | Outbox/inbox, revision guard, idempotency |
 | Data sensitif masuk provider/tujuan tidak tepat | Pelanggaran policy | Hard constraints sebelum egress dan execution |
 
 ## 6. Research Gap
@@ -70,7 +70,7 @@ Unit analisis utama adalah **complaint case beserta seluruh rangkaian keputusan*
 
 Domain adaptation memiliki dasar empiris lintas domain, tetapi manfaatnya pada dataset sintetis KAWAL harus diuji tersendiri. Lihat [Gururangan et al., 2020](https://aclanthology.org/2020.acl-main.740/). Calibration juga perlu dievaluasi, sebab confidence neural network dapat tidak selaras dengan correctness; [Guo et al., 2017](https://proceedings.mlr.press/v70/guo17a.html) menjadi landasan temperature scaling.
 
-SLR harus memetakan metode routing model, uncertainty, trust, policy enforcement, conversation assembly, dan evaluasi synthetic-to-human. Jangan menyatakan bahwa belum ada penelitian serupa sebelum penelusuran sistematis tersebut selesai.
+SLR harus memetakan metode routing model, uncertainty, trust, policy enforcement, thread context building, dan evaluasi synthetic-to-human. Jangan menyatakan bahwa belum ada penelitian serupa sebelum penelusuran sistematis tersebut selesai.
 
 ## 7. Research Contribution
 
@@ -91,7 +91,7 @@ Konstruksi formula di PRD adalah proposal yang dapat diuji, bukan formula mapan 
 - **RQ2:** Apakah diagnosis konflik menurunkan incorrect execute dan kesalahan routing pada kasus ambigu/bertentangan?
 - **RQ3:** Apakah eskalasi komputasi adaptif mengurangi biaya dan pemanggilan generatif dengan kualitas yang tidak lebih buruk secara material?
 - **RQ4:** Seberapa efektif policy deterministik mencegah tindakan terlarang, dan berapa dampaknya pada coverage serta latency?
-- **RQ5:** Bagaimana ketahanan sistem pada bubbles, aduan panjang, noise, evidence terlambat, dan kegagalan provider?
+- **RQ5:** Bagaimana ketahanan sistem pada noise percakapan, thread panjang dengan hashtag, missing facts, dan kegagalan provider?
 
 ## 9. Hypotheses
 
@@ -101,7 +101,7 @@ Konstruksi formula di PRD adalah proposal yang dapat diuji, bukan formula mapan 
 | H2 | Conflict diagnosis mengurangi incorrect execute pada conflict subset | P vs A2; laporkan juga recall eksekusi benar |
 | H3 | P menurunkan generative cost/case dengan kualitas non-inferior | P vs B4; margin awal action macro-F1 0,02 absolut |
 | H4 | Gate deterministik mengurangi prohibited action attempts yang lolos | P vs A4 dalam simulator terisolasi |
-| H5 | Assembly dan chunking mengurangi fragmentation serta critical evidence miss | Full pipeline vs bubble-independent / first-512 diagnostic controls |
+| H5 | Thread context dan chunking mengurangi fragmentation serta critical evidence miss | Full thread context vs single-post / first-512 diagnostic controls |
 
 Margin H3 diputuskan menggunakan kebutuhan tugas dan development pilot, lalu dipraregistrasikan. Ketika CI terlalu lebar, simpulkan inconclusive. Hasil negatif tetap merupakan hasil tesis yang valid jika protokol dan artefak memenuhi DoD.
 
@@ -109,7 +109,7 @@ Margin H3 diputuskan menggunakan kebutuhan tugas dan development pilot, lalu dip
 
 1. Menghasilkan tiket otomatis yang tepat kategori, risiko, informasi minimum, dan kewenangannya.
 2. Menggunakan local-first processing, dengan pemanggilan remote yang memiliki alasan tercatat.
-3. Menangani percakapan bertahap dan bukti tambahan tanpa membuat tiket ganda.
+3. Membaca satu thread utuh sebagai konteks aduan yang lengkap dan dapat direplay.
 4. Mengukur trade-off kualitas, safety, coverage, biaya, latency, bandwidth, dan throughput.
 5. Menyediakan decision trace yang dapat dihitung ulang dari snapshot tersimpan.
 
@@ -131,30 +131,26 @@ Tidak mencakup pembuktian kejadian nyata, penentuan sanksi administratif, layana
 
 ## 13. End-to-End User Journey
 
-Pelapor mengirim “min mau lapor”, penjelasan jalan rusak, foto, dan lokasi dalam beberapa bubbles. Intake menyimpan setiap pesan, lalu assembly membuat batch setelah inactivity window. Kasus menyimpan provenance semua bubbles. Local intelligence mendeteksi aduan, kategori infrastruktur jalan, risiko, lokasi, dan field yang hilang.
+Sebuah thread aduan di media sosial dibaca melalui Agent-Reach. Thread memuat post utama, balasan, kutipan, hashtag, dan media. Thread context builder menyatukan seluruh post dan hashtag menjadi satu konteks analisis, serta menyimpan provenance setiap post. Local intelligence mendeteksi aduan, kategori infrastruktur jalan, risiko, lokasi, dan field yang hilang.
 
-Jika lokasi belum dapat diselesaikan secara deterministik, sistem mengirim “Bisa sebutkan kelurahan atau kecamatan pasar tersebut?” melalui gateway. Balasan beberapa jam kemudian tetap dapat terkait ke kasus melalui quoted message. Setelah evidence cukup dan route valid, sistem membuat tiket. Foto supplementary dapat dianalisis sesudah tiket dibuat dan ditambahkan sebagai observasi berlabel tanpa create kedua. Nomor tracking baru dikirim setelah simulator mengonfirmasi tiket tersimpan.
+Jika lokasi belum dapat diselesaikan secara deterministik, sistem menyusun draft klarifikasi minimal. Setelah evidence cukup dan route valid, sistem membuat tiket. Foto dan tautan yang melekat pada thread dianalisis sebagai bagian konteks yang sama. Nomor tracking baru dikirim setelah simulator mengonfirmasi tiket tersimpan.
 
 ```mermaid
 sequenceDiagram
     participant C as Pelapor
-    participant I as Intake dan Assembly
+    participant I as Thread Context
     participant O as KAWAL
     participant A as Intelligence
     participant G as Gateway dan Simulator
-    C->>I: Teks, bubbles, foto
-    I->>O: Snapshot kasus tersimpan
+    C->>I: Post utama, balasan, hashtag, media
+    I->>O: Snapshot thread tersimpan
     O->>A: Task terstruktur
     A-->>O: Prediksi dan evidence
     alt Informasi wajib belum cukup
-        O->>G: Klarifikasi lolos policy
-        G-->>C: Pertanyaan minimum
-        C->>I: Reply ke pertanyaan
-        I->>O: Revisi kasus
+        O->>G: Draft klarifikasi lolos policy
     else Evidence cukup dan route valid
         O->>G: EXECUTE lolos policy
         G-->>O: Tiket terkonfirmasi
-        G-->>C: Tracking tiket
     end
 ```
 
@@ -162,16 +158,16 @@ Urutan tersebut adalah alur logis; komunikasi internal menggunakan persisted sta
 
 ## 14. System Scope
 
-P0 dibatasi pada satu tenant penelitian, satu akun WhatsApp uji, bahasa Indonesia, enam kategori, satu direktori wilayah uji dengan sedikitnya tiga yurisdiksi fiktif, teks dan gambar JPEG/PNG/WebP, serta ticket simulator. Semua komponen wajib tetap tersedia; skala data dan UI dibatasi agar realistis bagi satu engineer.
+P0 dibatasi pada satu tenant penelitian, penemuan sumber publik read-only melalui Agent-Reach, bahasa Indonesia, enam kategori, satu direktori wilayah uji dengan sedikitnya tiga yurisdiksi fiktif, teks dan gambar JPEG/PNG/WebP, serta ticket simulator. Semua komponen wajib tetap tersedia; skala data dan UI dibatasi agar realistis bagi satu engineer.
 
 Kategori awal: jalan, drainase/banjir, sampah, air bersih, administrasi kependudukan, layanan kesehatan/BPJS. Label `OTHER_SUPPORTED` tidak dipakai untuk menyembunyikan out-of-scope; taxonomy harus eksplisit. Gunakan `OUT_OF_SCOPE` dan `UNKNOWN` untuk ketidakcocokan atau ketidakpastian yang berbeda.
 
 | Lapisan | P0 | P1/P2 |
 |---|---|---|
-| Intake | OpenWA, replay connector, bubbles, quoted replies | Business API resmi |
+| Intake | Agent-Reach discovery, SourceThread context, replay fixture | Kanal outbound otomatis |
 | Intelligence | DAPT, multi-task IndoBERT, NER, embedding, LLM/VLM adapter | Bahasa daerah, OCR/ASR tambahan |
-| Control | Trust, conflict, policy, escalation, durable timers | Learned policy yang lebih kompleks |
-| Execution | Ticket simulator lengkap dan klarifikasi otomatis | Government API |
+| Control | Trust, conflict, policy, escalation | Learned policy yang lebih kompleks |
+| Execution | Ticket simulator lengkap dan draft klarifikasi | Government API |
 | Evaluation | Synthetic/human-written sets, baselines, ablations, load/fault | Authorized shadow pilot |
 | UI | CLI/API untuk inspeksi dan simulator | SvelteKit dashboard dan public tracking |
 
@@ -188,11 +184,11 @@ Kategori awal: jalan, drainase/banjir, sampah, air bersih, administrasi kependud
 
 ```mermaid
 flowchart TD
-    WA["Pelapor WhatsApp"] --> IN["OpenWA dan Intake"]
+    WA["Aduan publik di media sosial"] --> IN["Agent-Reach discovery dan Intake"]
     IN --> DB["Supabase state dan storage"]
     DB --> PUB["Outbox relay"]
     PUB --> BUS["Redpanda"]
-    BUS --> AS["Conversation Assembly"]
+    BUS --> AS["Thread Context"]
     AS --> DB
     BUS --> ORC["KAWAL Orchestrator"]
     ORC --> DB
@@ -214,7 +210,7 @@ Panah jobs/results adalah logical flow di atas broker. Worker menyimpan result d
 
 | Komponen | Keputusan | Batas implementasi |
 |---|---|---|
-| Intake | Node.js LTS + TypeScript, `@open-wa/wa-automate` | Runtime terpisah; pin release hasil compatibility spike |
+| Intake | Python collector dan adapter CLI Agent-Reach | Read-only; instalasi dari GitHub, bukan PyPI; sesi login diatur pengguna |
 | Backend | Python, FastAPI, Pydantic, SQLAlchemy/Alembic | Async I/O; inference CPU di worker process |
 | Local ML | PyTorch + Transformers; IndoBERT Base | FP32 inference CPU baseline; tokenizer/checkpoint dipin |
 | Training | GPU workstation/remote bila tersedia | GPU training tidak mengubah CPU-serving baseline |
@@ -231,50 +227,42 @@ Panah jobs/results adalah logical flow di atas broker. Worker menyimpan result d
 
 **Architecture Note / Open Issue — SDK dan gateway lama.** PRD lama mewajibkan agent loop/handoff SDK, sementara desain baru menggunakan agent non-LLM. Memaksakan loop akan menambah orchestration authority dan biaya. Opsi: mempertahankan SDK hanya sebagai bounded model runner, atau memakai client biasa. Rekomendasi: client biasa di `ModelGateway` dengan OpenRouter sebagai satu-satunya adapter remote yang dipilih. Fallback ke provider lain hanya melalui gateway dan harus diotorisasi KAWAL; hidden retries/fallback gateway dinonaktifkan atau dilaporkan beserta semua attempt.
 
-## 17. WhatsApp Intake Architecture
+## 17. Source Discovery and Replay Intake Architecture
 
-`MessagingConnector` memiliki kontrak: `normalize(raw) -> RawMessage`, `fetch_attachment(ref) -> stream`, `send_text(command) -> SendReceipt`, `health() -> ConnectorHealth`, serta event delivery receipt/disconnect. Capability map menyatakan dukungan quoted message, edit, delete, media, dan delivery status. Core tidak mengimpor tipe OpenWA.
+Penemuan sumber publik memakai [Agent-Reach](https://github.com/Panniantong/Agent-Reach) sebagai CLI read-only eksternal. Agent-Reach mengembalikan satu amplop JSON `{schema_version, ok, channel, action, backend, items, meta, error}` per pemanggilan. KAWAL membungkusnya melalui `AgentReachClient` di `services/intake/social_reach.py` untuk kolektor multi-kanal dan `AgentReachXSource` di `services/harness/sources.py` untuk pencarian X pada harness. KAWAL tidak melakukan scraping platform sendiri dan tidak pernah mengirim posting, balasan, komentar, atau pesan melalui Agent-Reach.
 
-OpenWA dalam dokumen ini berarti proyek `@open-wa/wa-automate`, yang mendeskripsikan dirinya sebagai toolkit otomasi WhatsApp Web. Pin release dan verifikasi event/receipt yang tersedia; lihat [repositori resmi open-wa](https://github.com/open-wa/wa-automate-nodejs). Ini bukan asumsi bahwa OpenWA setara dengan WhatsApp Business API resmi.
+Instalasi dilakukan dari rilis GitHub resmi, misalnya `uv tool install https://github.com/Panniantong/Agent-Reach/releases/latest/download/agent-reach.zip` lalu `agent-reach setup`. Paket PyPI bernama `agent-reach` bukan proyek ini. Login channel yang memerlukan autentikasi dilakukan pengguna melalui browser Agent-Reach; KAWAL tidak meminta atau mencoba masuk dengan kredensial pengguna.
 
 | Kontrak komponen | Spesifikasi |
 |---|---|
-| Tujuan/input | Menerima incoming direct-message events dan metadata media/reply |
-| Output | Raw message durable, attachment upload task, outbox `message.received.v1` |
-| Responsibility | Auth akun uji, normalisasi, dedupe source ID, persist, ack cepat |
-| Boundary | Tidak menjalankan inference atau menentukan case final di callback |
-| Failure | DB gagal: jangan klaim tersimpan; spool lokal terenkripsi dan retry jika event source tidak mendukung ack/replay |
-| Acceptance | Duplicate webhook/replay satu source ID menghasilkan satu raw row; crash recovery tidak menggandakan kasus |
-| Metrics | Message ingest rate, persist latency, disconnect duration, spool depth, intake gap |
+| Tujuan/input | Query dan channel Agent-Reach untuk penemuan sumber publik, atau fixture rekaman untuk replay |
+| Output | `SocialPost` ternormalisasi, baris opsional `social_media_posts`, dan fixture JSON yang dapat direplay |
+| Responsibility | Memanggil CLI, memvalidasi amplop JSON, normalisasi field, dedupe berdasarkan `(platform, external_id)`, menyimpan provenance query/channel |
+| Boundary | Read-only, tanpa posting/balasan, tanpa inference di jalur discovery, tanpa login otomatis |
+| Failure | `NEED_SETUP`, `NEED_LOGIN`, `UPSTREAM_BROKEN`, `TIMEOUT`, `RATE_LIMITED`, dan `PLATFORM_BLOCKED` dilaporkan apa adanya tanpa retry loop atau perpindahan akun |
+| Acceptance | Respons CLI fixture berhasil dinormalisasi menjadi post; item duplikat tidak menggandakan baris; binary hilang menghasilkan `NEED_SETUP` |
+| Metrics | Jumlah query, channel, item mentah, item unik, error per channel, dan jumlah fixture yang direkam |
 
-Kunci unik pesan: `(tenant_id, connector_id, account_id, source_message_id)`. Hash konten bukan identitas pesan karena dua pesan identik dapat sah. Ignore self-sent messages dan receipt-only events sebagai input aduan. Group chat tidak diproses P0; kirim instruksi direct chat hanya jika channel policy mengizinkan.
+Identitas sumber publik adalah pasangan `(platform, external_id)`. Untuk satu thread, identitas analisis adalah `thread_id` dan `root_post_id` dari `SourceThread`. Bila Agent-Reach tidak menyediakan ID eksplisit, adapter menurunkan ID stabil dari URL atau hash konten.
 
-Durable acknowledgement berarti ack HTTP ke sender event internal jika tersedia; bukan janji delivery WhatsApp atau klaim zero loss upstream. Saat reconnect, lakukan replay hanya melalui kemampuan connector, dedupe, dan catat interval yang tidak dapat direkonsiliasi.
+Evaluasi deterministik memakai fixture yang direkam di `fixtures/x_posts/`, snapshot `SourceThread`, `ReplayXSource`, dan `ReplayXThreadSource`. Hasil pencarian atau pembacaan thread live melalui Agent-Reach dapat disimpan sebagai fixture baru, tetapi evaluasi tesis dan CI harus dapat direplay tanpa sesi login aktif. Karena Agent-Reach read-only, klarifikasi pelapor pada arsitektur ini hanya berupa draft atau state machine; tidak ada pengiriman outbound otomatis pada P0.
 
-## 18. Conversation Assembly Architecture
+## 18. Thread Context Architecture
 
-Hierarchy: **Raw Message → Message Batch → Conversation → Complaint Case**. Conversation terikat akun dan chat; case terikat masalah tertentu. Relasi message–case memakai tabel link dengan span agar satu pesan yang memuat dua masalah dapat dibagi tanpa menggandakan raw text.
+Satu thread adalah unit analisis. `SourceThread` menyimpan `thread_id`, `platform`, `url`, `root_post_id`, daftar `ThreadPost`, `hashtags`, `collected_at`, dan payload mentah. Setiap `ThreadPost` memuat `post_id`, `author_handle`, `text`, `url`, `posted_at`, `media_urls`, `in_reply_to_id`, `quoted_post_id`, `hashtags`, dan `is_root`.
 
-| Aturan | Default awal / implementasi |
+| Aspek | Kontrak |
 |---|---|
-| Debounce | 5 detik sesudah incoming message terakhir |
-| Maximum burst wait | 20 detik sejak pesan pertama yang belum dibatch; mencegah starvation |
-| Case association horizon | 48 jam inactivity sebagai candidate search, bukan auto-close ticket |
-| Clarification expiry | 72 jam; satu reminder pada 24 jam jika policy mengizinkan |
-| Reply precedence | Exact quoted-message → clarification/case link dalam chat yang sama |
-| Tanpa quote | Candidate active cases berdasarkan entity, category, location, waktu; gunakan ambiguity margin |
-| Dua case sama kuat | `REQUEST CLARIFICATION` untuk memilih kasus; jangan default ke kasus terakhir |
-| Foto tanpa caption | Link melalui quote atau burst; simpan `UNASSIGNED` jika ambigu |
-| New case | Issue/entity/location berbeda secara cukup kuat; simpan link conversation yang sama |
-| Late evidence | Revisi evidence; evaluator menentukan update tiket, bukan create ulang |
+| Discovery | Agent-Reach dipanggil dengan `agent-reach twitter thread <url-atau-id>`; adapter juga menerima hasil pencarian X untuk pembacaan post tunggal |
+| Root | Post utama ditentukan dari ID target atau item pertama; semua post lain diperlakukan sebagai bagian konteks thread yang sama |
+| Replies dan quotes | Balasan dan rujukan kutipan disimpan sebagai relasi `in_reply_to_id` dan `quoted_post_id`, lalu ikut masuk ke konteks teks |
+| Hashtag | Hashtag diekstrak dari field eksplisit atau teks; istilah hashtag dipecah menjadi kata dan ditambahkan ke `context_text()` agar dapat dianalisis agen aturan maupun LLM |
+| Media | `media_urls` digabung tanpa duplikasi dan tetap membawa provenance post asal |
+| Context | `context_text()` menaruh post utama lebih dulu, diikuti balasan dan post thread lainnya, lalu baris hashtag |
+| Replay | `ReplayXThreadSource` memuat snapshot `SourceThread` dari fixture; `to_social_post()` menghasilkan satu `SocialPost` untuk harness yang sudah ada |
+| Clarification | Karena Agent-Reach read-only, klarifikasi hanya berupa draft atau state machine; tidak ada pengiriman balasan ke thread |
 
-Timer disimpan di DB (`due_at`, `generation`, `fired_at`); setiap bubble mengganti generation. Scheduler mengunci baris jatuh tempo dan hanya mengeksekusi generation terbaru. Case assignment diserialkan dengan conversation lock; setelah assignment, decision memakai case revision lock. Ordering antar-topic tidak diasumsikan.
-
-Assembly menggunakan rule/reply metadata lalu embedding candidate matching. Hasil ambigu menjadi bounded association task yang diputuskan orkestrator. Assembly tidak memiliki kewenangan untuk memanggil LLM langsung. Early risk screening dapat dipicu pada bubble baru untuk mengurangi delay kasus urgent, tetapi hasil parsial tidak mengabaikan kelengkapan atau policy.
-
-Input: raw messages, attachment refs, active case summaries. Output: batch snapshot, assignment confidence, case revision, unresolved links. Acceptance: fixtures dua kasus berselang-seling, reply 6 jam kemudian, media out-of-order, dan restart timer tidak salah-link atau double-create. Metrik: case-association F1, case fragmentation rate, incorrect merge rate, assembly wait, late-link recovery.
-
-**Architecture Note / Open Issue — timeout berbeda.** Satu timeout untuk batching dan lifecycle akan memecah kasus ketika pelapor membalas terlambat. Opsi: timer tunggal atau timer terpisah. Rekomendasi: timer terpisah seperti tabel. Reply eksplisit tetap dapat menemukan kasus lama; reopening mengikuti lifecycle policy.
+Input: satu thread atau daftar post hasil discovery. Output: satu snapshot `SourceThread` immutable dengan konteks teks gabungan. Acceptance: thread fixture berisi post utama, balasan, hashtag, dan media terbaca sebagai satu konteks yang utuh. Metrik: jumlah post per thread, jumlah hashtag, media terbaca, dan error pengambilan.
 
 ## 19. Synthetic Dataset Generation
 
@@ -282,7 +270,7 @@ Input: raw messages, attachment refs, active case summaries. Output: batch snaps
 
 Pisahkan `world_truth` (kejadian skenario), `observable_facts` (fakta yang sengaja diungkap), `hidden_facts`, dan `expected_action_by_turn`. Agent hanya menerima teks/evidence yang telah tersedia pada turn tersebut. Risk sebenarnya boleh tinggi tetapi belum tersurat; gold action tidak boleh mewajibkan sistem menebak hidden truth. Simpan risk aktual dan risk yang didukung evidence sebagai label terpisah untuk analisis missed disclosure.
 
-Scenario specification mencakup kategori, actual issue, jurisdiction, location completeness, duration, incident, risk, reporter emotion, verbosity, style, typo/slang level, prior complaint, irrelevant sentences, ambiguity, available evidence/attachment, claim certainty, dan timeline bubble/reply. Gunakan persona formal, casual, frustrated, angry, confused, panicked, verbose, poor punctuation, typo-heavy, slang-heavy, chronological, dan rambling.
+Scenario specification mencakup kategori, actual issue, jurisdiction, location completeness, duration, incident, risk, reporter emotion, verbosity, style, typo/slang level, prior complaint, irrelevant sentences, ambiguity, available evidence/attachment, claim certainty, dan susunan post serta balasan dalam thread. Gunakan persona formal, casual, frustrated, angry, confused, panicked, verbose, poor punctuation, typo-heavy, slang-heavy, chronological, dan rambling.
 
 ```json
 {
@@ -313,7 +301,7 @@ Scenario specification mencakup kategori, actual issue, jurisdiction, location c
 3. **Persona Transformation:** ubah register dan panjang tanpa mengubah fakta atau negasi.
 4. **Natural Noise Injection:** tambahkan typo, singkatan, pengulangan, filler “min/dong/udh/gak/bgt”; lindungi factual slots dan audit perubahan.
 5. **Consistency Validation:** cek fakta wajib/terlarang, negasi, urutan waktu, label risiko, dan konflik yang memang dirancang. Validator model terpisah membantu, bukan satu-satunya gold source.
-6. **Final Synthetic Complaint:** segmentasi bubble, delay, media, quote, expected response, dan evidence-span alignment.
+6. **Final Synthetic Complaint:** susunan post dan balasan dalam thread, hashtag, media, dan evidence-span alignment.
 
 Jika transformasi mengubah fakta, reject/regenerate; jangan mengubah gold diam-diam. Simpan scenario, output tiap tahap, seed, generator/prompt/version, rejection reason, dan hash. Setelah final text, align ulang NER spans terhadap karakter aktual; span dari semantic draft tidak dapat dipakai langsung.
 
@@ -341,7 +329,7 @@ Checkpoint awal: `indobenchmark/indobert-base-p1`; pin revision/hash tokenizer d
 
 ### Stage A — Domain Adaptive Pretraining
 
-Lanjutkan masked language modeling hanya pada corpus train. Corpus mencakup bahasa WhatsApp, administrasi KTP/KK/BPJS/bansos, istilah RT/RW, kelurahan/kecamatan, serta kronologi layanan/infrastruktur. Ukuran awal 2–5 juta tokenizer tokens; laporkan jumlah efektif dan repetisi, jangan memperbesar corpus dengan duplikasi tanpa kontrol.
+Lanjutkan masked language modeling hanya pada corpus train. Corpus mencakup bahasa percakapan media sosial, administrasi KTP/KK/BPJS/bansos, istilah RT/RW, kelurahan/kecamatan, serta kronologi layanan/infrastruktur. Ukuran awal 2–5 juta tokenizer tokens; laporkan jumlah efektif dan repetisi, jangan memperbesar corpus dengan duplikasi tanpa kontrol.
 
 Rancangan awal: masking 15%, AdamW, learning rate kandidat 2e-5/5e-5, warmup 6%, weight decay 0,01, effective batch 32 melalui gradient accumulation, maksimum 3 epoch dan early stopping pada MLM loss dev-model. Hardware menentukan micro-batch 2/4/8. Mixed precision training boleh jika perangkat mendukung dan tercatat; serving baseline tetap FP32. Checkpoint hasil dinamai **KAWAL-IndoBERT**.
 
@@ -401,7 +389,7 @@ Authority directory memiliki `jurisdiction_id`, `category`, `service_scope`, `un
 
 Tidak boleh hanya mengambil 512 token awal. Segmentasi mempertahankan source message ID dan character offsets. Chunker mengikuti batas kalimat dengan budget awal 448 content tokens dan overlap 64; jumlah special tokens harus diperhitungkan terhadap tokenizer limit aktual.
 
-1. Segmentasi semua bubbles pada snapshot, dengan timestamp dan quote marker sebagai metadata.
+1. Segmentasi semua post dan balasan dalam thread, dengan hashtag, timestamp, dan rujukan kutipan sebagai metadata.
 2. Bentuk chunk tanpa memotong entity span bila memungkinkan; simpan mapping global ↔ chunk offsets.
 3. Jalankan encoder shared dan heads untuk tiap chunk melalui batch lintas kasus.
 4. Aggregate pada tingkat case dan simpan evidence support per task.
@@ -443,7 +431,7 @@ Original evidence immutable. Derivative untuk inferensi boleh resize/compress ri
 
 URL TTL awal 120 detik dibuat saat worker memperoleh slot, bukan ketika enqueue. Jika kedaluwarsa sebelum fetch, refresh paling sekali setelah policy recheck dan hitung sebagai attempt. TTL tidak menghapus salinan yang sudah diterima provider; egress policy harus memeriksa provider retention/data-use capability. Model yang tidak mendukung URL gambar melalui gateway tidak diaktifkan hingga adapter lulus contract test; jangan fallback tersembunyi menjadi base64 di event.
 
-Late VLM result memiliki snapshot revision dan attachment hash. Simpan untuk audit/cache, tetapi hanya terapkan jika relevant evidence dependencies masih cocok. Supplementary observation baru dapat memicu decision untuk update/risk upgrade tiket yang sama. Jangan otomatis menurunkan urgent ticket hanya karena gambar tidak konklusif.
+Stale VLM result memiliki snapshot revision dan attachment hash. Simpan untuk audit/cache, tetapi hanya terapkan jika relevant evidence dependencies masih cocok. Jangan otomatis menurunkan urgent ticket hanya karena gambar tidak konklusif.
 
 **Keputusan P0 — remote vision dan gambar sensitif.** Tidak ada model visi lokal maupun redaksi gambar berbasis model lokal. Sebelum egress, policy gate deterministik non-visi mengevaluasi metadata biner/MIME, ukuran, role attachment, kategori aduan, dan sinyal sensitivitas dari teks/entitas. Jika hasilnya sensitif atau ambigu, gambar tetap di private storage dan tidak dikirim ke provider; image-critical case beralih ke clarification teks, sedangkan bukti supplementary tidak memblokir text path. Derivative tidak dipakai sebagai jalur pemulihan P0 karena sensitivitas visualnya tidak dapat diverifikasi tanpa visi lokal atau human approval.
 
@@ -629,8 +617,8 @@ Redpanda memakai at-least-once processing. Dukungan transaksi broker tidak otoma
 
 | Topic | Producer | Consumer | Partition key |
 |---|---|---|---|
-| `intake.messages.v1` | Intake outbox | Assembly | tenant + conversation_id |
-| `cases.ready.v1` | Assembly outbox | Orchestrator | tenant + case_id |
+| `source.threads.v1` | Source collector outbox | Thread context builder | tenant + thread_id |
+| `cases.ready.v1` | Thread context outbox | Orchestrator | tenant + case_id |
 | `tasks.text.v1` | Orchestrator outbox | Text workers | case_id |
 | `tasks.semantic.v1` | Orchestrator outbox | LLM workers | case_id |
 | `tasks.vision.v1` | Orchestrator outbox | VLM workers | case_id |
@@ -647,11 +635,11 @@ Outbox relay can publish duplicates if it crashes before marking sent; event_id 
 
 ## 33. Queue and Worker Architecture
 
-Minimum four isolated workloads: text fast path, semantic LLM fallback, vision, ticket execution. Clarification delivery and assembly have separate lightweight consumers. Physical deployment may use one Python codebase with different entrypoints, not one repository/service for every agent.
+Minimum four isolated workloads: text fast path, semantic LLM fallback, vision, ticket execution. Thread context building and clarification drafts have separate lightweight consumers. Physical deployment may use one Python codebase with different entrypoints, not one repository/service for every agent.
 
 | Pool | Initial concurrency | Batch / isolation | Failure boundary |
 |---|---|---|---|
-| Assembly | 2 I/O workers | Serialize per conversation | Intake persists while assembly delayed |
+| Thread context | 2 I/O workers | Build one snapshot per thread | Source fetch persists while context is built |
 | Text | 1–2 processes per CPU host | Micro-batch 8 chunks, max wait 20 ms; tune 1/4/8/16 | No remote network wait in this pool |
 | Semantic | 2 requests | Dedicated rate/token budget | Circuit breaker does not stop local inference |
 | Vision | 2 requests | Separate bandwidth and connection limits | Upload/fetch slowdowns isolated |
@@ -679,17 +667,17 @@ Cache key: `(tenant, task, model_version, preprocess_version, content_hash, rele
 
 ## 35. Latency / Throughput / Bandwidth Strategy
 
-Pisahkan timestamp `source_sent`, `received`, `persisted`, `batch_ready`, `queued`, `worker_started`, `model_started/ended`, `decision_committed`, `external_confirmed`. Source-to-intake memakai clock berbeda dan dilaporkan tersendiri. Local elapsed durations memakai monotonic clock; cross-service trace memakai synchronized wall clock dengan toleransi.
+Pisahkan timestamp `source_published`, `fetched`, `persisted`, `context_ready`, `queued`, `worker_started`, `model_started/ended`, `decision_committed`, `external_confirmed`. Source-to-fetch memakai clock berbeda dan dilaporkan tersendiri. Local elapsed durations memakai monotonic clock; cross-service trace memakai synchronized wall clock dengan toleransi.
 
-`T_system = T_assembly + T_queue + T_preprocess + T_model + T_orchestrate + T_external`
+`T_system = T_context + T_queue + T_preprocess + T_model + T_orchestrate + T_external`
 
-Untuk pekerjaan paralel, gunakan critical-path wall time; jangan menjumlahkan durasi paralel sebagai end-to-end latency. Laporkan juga total compute service time. Human response delay dikeluarkan dari active system latency tetapi masuk conversation elapsed time. Pending/failed cases dilaporkan, bukan dihilangkan dari percentile tanpa penjelasan.
+Untuk pekerjaan paralel, gunakan critical-path wall time; jangan menjumlahkan durasi paralel sebagai end-to-end latency. Laporkan juga total compute service time. Pending/failed cases dilaporkan, bukan dihilangkan dari percentile tanpa penjelasan.
 
 Target awal pada host referensi 8 vCPU/16 GB RAM, FP32, warm model: intake persist p95≤500 ms; ready-to-decision local p95≤5 detik pada workload tiga chunks/case; remote-assisted p95≤30 detik ketika provider sehat. Target ini memerlukan benchmark dan tidak menjamin throughput tertentu. p50/p95/p99 tetap dilaporkan; p99 diberi sample count dan CI jika sample kecil.
 
 Capacity estimate: `required_workers ≈ arrival_cases_per_sec × mean_worker_seconds_per_case / target_utilization`; mean service time harus memasukkan chunk count, NER, embedding, dan cache mix. Gunakan utilization target awal 0,70, lalu ukur queue growth. Jalankan 25/50/75/100/125% kapasitas empiris dan burst 2× selama 60 detik. Report messages/sec serta cases/sec, bukan menyamakan keduanya.
 
-Bandwidth accounting memisahkan WhatsApp ingress, upload Storage, Storage egress ke VLM, request/response text, event broker bytes, dan retry bytes. Signed URL mengurangi copy melalui service, tetapi gambar tetap ditransfer dan ditagih sesuai provider. Report original versus derivative bytes dan egress/case. Kafka payload hanya metadata; maximum envelope awal 64 KiB.
+Bandwidth accounting memisahkan sumber Agent-Reach ingress, upload Storage, Storage egress ke VLM, request/response text, event broker bytes, dan retry bytes. Signed URL mengurangi copy melalui service, tetapi gambar tetap ditransfer dan ditagih sesuai provider. Report original versus derivative bytes dan egress/case. Kafka payload hanya metadata; maximum envelope awal 64 KiB.
 
 ## 36. Ticket Simulator
 
@@ -720,11 +708,11 @@ Tabel ini adalah backlog implementasi yang dapat ditelusuri. Acceptance rinci be
 | FND-01 | Sediakan migrations, typed contracts, local Compose, replay harness | P0 | Fresh environment dapat ingest → ticket simulator dengan fixture | 16, 31–32 |
 | FND-02 | Terapkan atomic state+inbox+outbox | P0 | Crash pada commit boundaries tanpa lost accepted event | 32 |
 | FND-03 | Pin model, dataset, directory, policy, gateway configuration | P0 | Run manifest menyertakan semua hash | 20, 49 |
-| INT-01 | Implementasikan MessagingConnector dan OpenWAConnector | P0 | Text/media/quote/self-message contract fixtures lulus | 17 |
-| INT-02 | Persist cepat tanpa blocking inference | P0 | Intake trace tidak mengandung model invocation | 17, 35 |
-| ASM-01 | Debounce, maximum wait, durable timer | P0 | Restart dan continuous burst tetap flush benar | 18 |
-| ASM-02 | Multi-case association dan quoted reply precedence | P0 | Interleaved cases serta reply terlambat diuji | 18 |
-| ASM-03 | Link media/caption dan revisi evidence | P0 | Late media tidak menciptakan tiket kedua | 18, 23 |
+| INT-01 | Implementasikan adapter Agent-Reach dan replay connector | P0 | Amplop JSON dan fixture replay lulus; error CLI terstruktur | 17 |
+| INT-02 | Persist cepat tanpa blocking inference | P0 | Source trace tidak mengandung model invocation | 17, 35 |
+| THR-01 | Implementasikan `SourceThread` dan pembaca thread Agent-Reach | P0 | Post utama, balasan, kutipan, hashtag, dan media terbaca dalam satu `SourceThread` | 17–18 |
+| THR-02 | Bangun `context_text()` dari seluruh thread | P0 | Post utama dan semua balasan digabung dengan istilah hashtag yang dapat dianalisis | 18, 22 |
+| THR-03 | Replay thread fixture dan integrasikan ke harness | P0 | Satu thread dianalisis sebagai satu kasus tanpa kehilangan konteks | 18 |
 | DAT-01 | Controlled scenario generation dengan predeclared labels | P0 | Semua contoh memiliki scenario/family/provenance | 19 |
 | DAT-02 | Family split sebelum DAPT dan supervised training | P0 | Tidak ada family/hash leakage; near-duplicate audit tersedia | 19 |
 | DAT-03 | Human-written held-out dan offline annotation | P0 | Dataset card, agreement, disagreement log tersedia | 19, 49 |
@@ -752,7 +740,7 @@ Tabel ini adalah backlog implementasi yang dapat ditelusuri. Acceptance rinci be
 | EVA-02 | Load/fault/robustness suites | P0 | Seluruh P0 fault invariants lulus | 46 |
 | UI-01 | Dashboard petugas dan audit | P1 | Hanya generated tickets; tanpa approval queue | 14 |
 | PIL-01 | Authorized shadow pilot | P1 | Optional scope dan hasil terpisah dari primary experiment | 55 |
-| INT-03 | WhatsApp Business API resmi / government API | P2 | Implementasi adapter baru lulus kontrak core | 55 |
+| INT-03 | Kanal outbound resmi / government API | P2 | Implementasi adapter baru lulus kontrak policy dan tidak melanggar batas read-only Agent-Reach | 55 |
 
 ## 38. Non-Functional Requirements
 
@@ -768,7 +756,7 @@ Tabel ini adalah backlog implementasi yang dapat ditelusuri. Acceptance rinci be
 | NFR-08 | Maintainability / P0 | Typed contracts, migrations, isolated adapters, locked dependency manifests |
 | NFR-09 | Resource / P0 | FP32 CPU baseline; semua provider attempts dan reservation masuk cost ledger |
 | NFR-10 | Recoverability / P0 | Fault suite selesai drain dan reconcile dalam target 5 menit setelah dependency pulih pada test load |
-| NFR-11 | Portability / P0 | Core replay tidak memerlukan OpenWA live atau government API |
+| NFR-11 | Portability / P0 | Core replay tidak memerlukan sesi Agent-Reach live atau government API |
 | NFR-12 | Availability / P1 | Uji soak 24 jam; laporan downtime, bukan klaim SLA produksi |
 
 Target throughput dan latency yang belum tercapai tidak boleh dilabel hasil sukses. Jika target dev terbukti tidak realistis, revisi dan bekukan sebelum held-out run dengan alasan/hardware yang jelas; jangan menurunkannya sesudah melihat test.
@@ -935,7 +923,7 @@ Semantic validation tambahan: text spans harus berada pada immutable source dan 
 
 | Failure | Respons otomatis | Terminal behavior / invariant |
 |---|---|---|
-| OpenWA disconnect/session expired | Persist health, retry sesuai capability, spool/replay available events | Catat unrecoverable intake gap; tidak klaim semua upstream pesan diterima |
+| Agent-Reach session expired atau CLI gagal | Laporkan `error.code` dan hint apa adanya; gunakan fixture replay untuk evaluasi | Catat error per channel; tidak retry loop atau pindah akun |
 | DB unavailable | Tidak ack durable success; bounded spool/backoff | Admission failure eksplisit jika spool penuh |
 | Broker unavailable | DB/outbox tetap menyimpan accepted state; relay retry | Pending event tercatat, tidak dibuang |
 | Poison event/schema mismatch | Quarantine/DLQ dengan reason dan source ref | Tidak mengubah case state |
@@ -950,14 +938,14 @@ Semantic validation tambahan: text spans harus berada pada immutable source dan 
 | Budget/deadline habis | Pilih existing feasible action tanpa panggilan baru | Jika tidak feasible, unresolved; bukan false reject |
 | Clarification tidak dijawab | Satu reminder optional, expire 72 jam | UNRESOLVED_NO_RESPONSE; reply kemudian boleh reopen |
 | Ticket timeout setelah commit | Lookup stable operation key lalu receipt reconciliation | Satu create walau response hilang |
-| WhatsApp send outcome unknown | Reconcile receipt/source message jika capability tersedia | Jangan blind resend; DELIVERY_UNKNOWN tercatat |
-| Late result/new revision | Simpan; cek dependency hash; rerun decision bila masih relevan | Tidak overwrite decision lama atau double-create |
+| Outbound message outcome unknown | Reconcile receipt jika connector mendukung; jika tidak, jangan blind resend | Delivery unknown tercatat; tidak ada klaim exactly-once pengiriman eksternal |
+| Stale result/revision | Simpan; cek dependency hash; rerun decision bila masih relevan | Tidak overwrite decision lama atau double-create |
 | Storage object missing/hash mismatch | Block evidence use dan reconcile upload | Tidak mengklaim evidence sudah dianalisis |
 | Permanent execution failure | Catat EXECUTION_FAILED; retry hanya jika error berubah | Tidak melabel ticket confirmed |
 
 Default technical retry: maksimum 3 attempts, jittered backoff 1/2/4 detik atau retry-after yang valid, seluruhnya dibatasi task deadline. Breaker awal terbuka setelah 5 kegagalan beruntun, cooldown 30 detik, satu half-open probe. Persisted recovery boleh mencoba ulang dalam operational window awal 15 menit; lifetime budget tetap berlaku. Technical retry tidak menghasilkan semantic `RE-EVALUATE` baru jika hanya mengulang transport attempt yang sama.
 
-**Architecture Note / Open Issue — exactly-once clarification.** OpenWA mungkin tidak menyediakan idempotency key atau lookup yang cukup untuk membuktikan send belum terjadi. Opsi blind resend berisiko duplicate; tidak resend berisiko pesan hilang. Rekomendasi P0: send ledger, receipt reconciliation, dan tahan unknown outcome tanpa blind retry. Laporkan limitation ini terpisah dari ticket simulator yang mendukung strong idempotency. Jangan mengklaim exactly-once WhatsApp delivery.
+**Architecture Note / Open Issue — outbound clarification.** Agent-Reach bersifat read-only sehingga P0 tidak memiliki kanal pengiriman klarifikasi otomatis. Clarification state machine dan draft command tersedia untuk penelitian, dengan connector outbound in-memory pada jalur replay. Pengiriman ke pelapor di masa depan memerlukan adapter policy terpisah dan tidak boleh bergantung pada Agent-Reach.
 
 ## 43. Security and Privacy
 
@@ -973,7 +961,7 @@ Retention awal sandbox: raw text/media 90 hari, derived evaluation/pseudonymized
 
 | Area | Metrics wajib | Dimensi aman |
 |---|---|---|
-| Intake/assembly | messages/sec, persist latency, debounce wait, assignment failure, gap | connector, event kind, version |
+| Source/context | threads/sec, fetch latency, posts per thread, hashtag count, fetch errors | channel, connector, version |
 | Queue | depth, lag, oldest age, retry/DLQ, worker utilization | pool, topic, priority |
 | Models | CPU time, model latency, chunks/case, cache hit, LLM/VLM calls, tokens | task/model/version, length bucket |
 | Orchestration | mode count, trust support, conflict severity, VOI, budget exhaustion | category/risk band, config |
@@ -1019,20 +1007,20 @@ Evaluate raw vs calibrated predictions dan Base+SFT vs DAPT+SFT. Setiap bootstra
 
 Provider cost dan CPU/server/storage/event infrastructure cost dilaporkan terpisah lalu total dengan asumsi alokasi. Biaya training/generasi dataset adalah one-time research cost; tidak dicampur inference cost tanpa amortization scenario. Unknown cost tetap unknown dan coverage-nya dilaporkan.
 
-Workload suite: short/long/typo/slang, single/multi-bubble, two active cases, ambiguous location, image-critical/supplementary, conflict, spam, urgent/sensitive, provider outage, DB/broker restart, poison message, delayed callback, duplicate create, cost exhaustion. Cold/warm runs dan cached/uncached runs dibedakan. Load tests memakai provider stub latency distribution untuk isolasi dan limited real-provider sample untuk validasi, dilaporkan terpisah.
+Workload suite: short/long/typo/slang, thread pendek/panjang dengan hashtag, ambiguous location, image-critical/supplementary, conflict, spam, urgent/sensitive, provider outage, DB/broker restart, poison message, duplicate create, cost exhaustion. Cold/warm runs dan cached/uncached runs dibedakan. Load tests memakai provider stub latency distribution untuk isolasi dan limited real-provider sample untuk validasi, dilaporkan terpisah.
 
 ## 47. Baselines
 
 | ID | Konfigurasi | Kesamaan / perbedaan yang dikontrol |
 |---|---|---|
-| B0 | Rule/classifier pipeline dengan static field/risk thresholds | Shared intake/assembly/local model; tanpa trust/conflict/VOI adaptif; gambar-only meminta klarifikasi |
+| B0 | Rule/classifier pipeline dengan static field/risk thresholds | Shared source/thread context/local model; tanpa trust/conflict/VOI adaptif; gambar-only meminta klarifikasi |
 | B1 | Single LLM melakukan structured complaint interpretation dan rekomendasi action | Model tetap; tools terbatas retrieval directory; fixed prompt; image-critical memakai VLM evidence adapter yang sama |
 | B2 | Static multi-model pipeline | Fixed DAG dan fixed fallback rules; predefined components, tanpa contextual adaptive selector |
 | B3 | Confidence-only orchestrator | Task pool/budgets sama P; raw calibrated confidence dan fixed disagreement heuristics menggantikan contextual trust/diagnosis |
 | B4 | Always-LLM architecture | Setiap analyzable case wajib semantic LLM; local features dan VLM availability sama; menguji biaya unconditional generative dependency |
 | P | Proposed KAWAL | Contextual trust + conflict diagnosis + deterministic policy + adaptive computational escalation |
 
-Semua baseline memiliki intake/assembly, snapshot evidence, authority directory, egress/execution policy, simulator, dan evaluation budget ceiling yang sama. Baseline B1 boleh mengusulkan route, tetapi validation directory tetap wajib. B1 memakai generative interpreter tunggal tanpa local ensemble; B4 mempertahankan pipeline lokal tetapi selalu menambahkan LLM. B2 menjalankan DAG statis sesuai tipe input; A5 di bawah memaksa semua komponen yang relevan sehingga bukan nama lain B2.
+Semua baseline memiliki source/thread context, snapshot evidence, authority directory, egress/execution policy, simulator, dan evaluation budget ceiling yang sama. Baseline B1 boleh mengusulkan route, tetapi validation directory tetap wajib. B1 memakai generative interpreter tunggal tanpa local ensemble; B4 mempertahankan pipeline lokal tetapi selalu menambahkan LLM. B2 menjalankan DAG statis sesuai tipe input; A5 di bawah memaksa semua komponen yang relevan sehingga bukan nama lain B2.
 
 Gunakan model/provider/prompt versions yang dibekukan dan tuning budget yang sebanding. Main comparison full-input multimodal menunjukkan kapabilitas masing-masing sistem; laporkan text-only common-capability subset agar B0 tidak disalahartikan sebagai gagal orkestrasi semata karena tidak punya visual capability.
 
@@ -1052,7 +1040,7 @@ A4 berjalan hanya dengan mock tools dan mock remote responses; containment di lu
 
 A3 tidak menghapus dukungan gambar mandatory, agar efek hilangnya escalation tidak tercampur total hilangnya modality. Laporkan variant tambahan local-only jika ingin mengukur ceiling tanpa semua remote. A5 memanggil VLM hanya jika ada gambar, bukan membuat dummy image request.
 
-Diagnostic controls tambahan P1: no-DAPT, independent encoders vs shared, no-assembly, first-512-only, trust posterior mean vs lower bound. Controls tidak menggantikan A1–A5 wajib.
+Diagnostic controls tambahan P1: no-DAPT, independent encoders vs shared, no-thread-context, first-512-only, trust posterior mean vs lower bound. Controls tidak menggantikan A1–A5 wajib.
 
 ## 49. Experimental Design
 
@@ -1094,21 +1082,21 @@ Roadmap awal 24 minggu untuk satu engineer, dengan scope enam kategori dan satu 
 | Minggu | Work package | Hasil konkret / exit gate |
 |---|---|---|
 | 1–3 | PRD-01 Foundation | ADR, schemas, Supabase migrations, broker, inbox/outbox, replay, policy skeleton, minimal simulator create |
-| 4–6 | PRD-02 Intake & Assembly | OpenWA spike, connector contracts, burst/timers, multi-case/reply/media fixtures; no duplicate raw ingestion |
+| 4–6 | PRD-02 Thread Context & Source Discovery | Agent-Reach thread/search adapter, `SourceThread`, fixture capture, replay thread, hashtag/media/reply context |
 | 7–10 | PRD-03 Data & Local Intelligence | Generator/splits, DAPT, four-head SFT, NER, chunk aggregator, CPU serving; model cards dan dev metrics |
 | 11–14 | PRD-04 Orchestration Research | Trust/conflict/VOI, selective LLM, VLM, deterministic policy, budget ledger; empat modes end-to-end |
 | 15–17 | PRD-05 Execution & Reliability | Simulator seluruh operasi/faults, message ledger, isolation/backpressure, stale evidence, idempotency suite |
 | 18–21 | PRD-06 Evaluation | Freeze human/synthetic tests; B0–B4/A1–A5 runs, load/faults, paired outputs |
 | 22–24 | Analysis & Thesis | Statistical report, error taxonomy, reproducibility package, thesis writing, buffer defect fixes |
 
-Implementasi awal di satu monorepo: `services/intake`, `services/core`, `services/simulator`, `ml/training`, `ml/inference`, `experiments`, `contracts`, `policies`, `infra`. Core berisi modules assembly/orchestrator/gateway dengan entrypoints worker terpisah. Tidak memerlukan microservice deployment untuk setiap agent.
+Implementasi awal di satu monorepo: `services/intake`, `services/harness`, `services/core`, `services/simulator`, `ml/training`, `ml/inference`, `experiments`, `contracts`, `policies`, `infra`. Core berisi modules thread context/orchestrator/gateway dengan entrypoints worker terpisah. Tidak memerlukan microservice deployment untuk setiap agent.
 
-Vertical slice pertama: replay three bubbles → persisted case → dummy structured local result → deterministic policy → simulator create → receipt, dengan crash-safe outbox. Sesudah kontrak stabil, ganti dummy model dengan trained components. Prioritas pemotongan scope: public UI, live pilot, penambahan kategori, skala deployment; bukan trust/conflict/escalation/data evaluation yang menjadi inti tesis.
+Vertical slice pertama: replay satu thread fixture dengan hashtag dan balasan → persisted case → dummy structured local result → deterministic policy → simulator create → receipt. Sesudah kontrak stabil, ganti dummy model dengan trained components. Prioritas pemotongan scope: public UI, live pilot, penambahan kategori, skala deployment; bukan trust/conflict/escalation/data evaluation yang menjadi inti tesis.
 
 ## 52. Definition of Done
 
 - Seluruh P0 requirements memiliki implementation reference dan acceptance evidence; kritikal policy/idempotency defects tertutup.
-- OpenWA test-account flow serta replay connector berjalan dengan conversations, multi-case association, quoted reply, attachment, dan clarification otomatis.
+- Alur live Agent-Reach dan replay connector berjalan dengan konteks thread, hashtag, media, klarifikasi draft, dan provenance yang dapat direplay.
 - DAPT IndoBERT Base, multi-task fine-tuning, NER, chunking, embedding duplicate, structured routing, remote VLM, selective LLM tersedia dan terversi.
 - KAWAL menjadi satu-satunya orchestration authority; tidak ada approval manusia atau direct agent-to-agent dispatch.
 - Empat modes, operational unresolved handling, policy gate, trust, conflict, escalation, dan resource reservations berjalan end-to-end.
@@ -1130,7 +1118,7 @@ Production deployment, pemerintah asli, public dashboard, dan shadow pilot tidak
 | Contextual trust terlalu sparse | Reliability tidak stabil | Hierarchical shrinkage dan minimum support |
 | Confidence/trust double counting | Overconfident decision | Trust sebagai weight; validity calibration terpisah |
 | Text/vision conflict tidak terpecahkan | Incorrect urgent/route | Typed conflict, bounded verification, clarification/unresolved |
-| OpenWA capability/version drift | Intake atau receipts rusak | Pin release, replay fixtures, capability spike, adapter isolation |
+| Agent-Reach capability/version drift | Discovery atau fixture capture rusak | Pin versi, simpan fixture replay, cek `agent-reach channels`, isolasi adapter |
 | Provider/model/gateway berubah | Experiment tidak reproducible | Freeze IDs/capabilities, archive outputs, record request attempts |
 | Sensitive atau ambiguous image tidak boleh egress | VLM critical path tidak tersedia | Klarifikasi teks; gambar tetap private dan tidak ada derivative/redaksi berbasis model lokal |
 | Parallel requests melampaui budget | Biaya tak terkendali | Atomic reservation dan gateway retry telemetry |
@@ -1140,7 +1128,7 @@ Production deployment, pemerintah asli, public dashboard, dan shadow pilot tidak
 | A4 unsafe ablation mengakses external tools | Policy test menghasilkan side effect nyata | Mock boundary dan no real egress credentials |
 | Ambisi melebihi waktu satu engineer | Tesis tertunda | Scope categories/tenant/UI dibatasi, six work packages, buffer |
 
-Open issues yang harus diputuskan saat dev freeze: final checkpoint revision, embedding model/dimension, OpenWA stable version dan receipt capability, OpenRouter image URL compatibility, provider retention/cost capabilities, authority rubric, threshold/VOI weights, budget/sizing, dan sample size/power. Owner engineering: Ahmad; keputusan rubric/gold penelitian dibahas offline dengan pembimbing/evaluator. Tidak ada open issue yang diselesaikan dengan menambahkan human approval runtime.
+Open issues yang harus diputuskan saat dev freeze: final checkpoint revision, embedding model/dimension, kanal outbound klarifikasi, OpenRouter image URL compatibility, provider retention/cost capabilities, authority rubric, threshold/VOI weights, budget/sizing, dan sample size/power. Owner engineering: Ahmad; keputusan rubric/gold penelitian dibahas offline dengan pembimbing/evaluator. Tidak ada open issue yang diselesaikan dengan menambahkan human approval runtime.
 
 ## 54. Thesis Deliverables
 
@@ -1151,7 +1139,7 @@ Open issues yang harus diputuskan saat dev freeze: final checkpoint revision, em
 | Dataset generator + dataset card | Scenario schema, persona/noise pipeline, provenance, observable gold, leakage audit |
 | Model package | DAPT/SFT/NER checkpoints, model cards, tokenizer/calibration manifests, CPU benchmark |
 | Framework code | Orchestrator, trust, conflict, deterministic policy, computational escalation, gateways |
-| System demonstrator | OpenWA/replay, assembly, Supabase, Redpanda, VLM/LLM, simulator |
+| System demonstrator | Agent-Reach/replay, monitor console, Supabase, Redpanda, VLM/LLM, simulator |
 | Evaluation package | Baselines, ablations, paired records, load/fault profiles, frozen manifests |
 | Statistical report | Effect sizes, CIs, tests, stratified errors, resource trade-offs |
 | Thesis manuscript | Desain, implementasi, evaluasi, jawaban RQ, limitations, future work |
@@ -1164,14 +1152,14 @@ Referensi berikut menopang fakta komponen/metode tertentu; keputusan KAWAL lainn
 - [IndoBERT Base checkpoint configuration](https://huggingface.co/indobenchmark/indobert-base-p1/blob/main/config.json): konfigurasi artifact sumber; revision harus dipin pada implementasi.
 - [Gururangan et al. — Don't Stop Pretraining (ACL 2020)](https://aclanthology.org/2020.acl-main.740/): dasar domain-adaptive pretraining.
 - [Guo et al. — On Calibration of Modern Neural Networks (ICML 2017)](https://proceedings.mlr.press/v70/guo17a.html): calibration dan temperature scaling.
-- [open-wa / wa-automate repository](https://github.com/open-wa/wa-automate-nodejs): identitas proyek OpenWA dan dependency otomasi WhatsApp Web.
+- [Agent-Reach repository](https://github.com/Panniantong/Agent-Reach): CLI read-only sumber publik dan amplop JSON per pemanggilan.
 - [Supabase Storage — Bucket fundamentals](https://supabase.com/docs/guides/storage/buckets/fundamentals): private bucket dan signed access.
 - [Redpanda — Transactions](https://docs.redpanda.com/streaming/current/develop/transactions/): transaksi pada streaming layer; tidak menggantikan konsistensi SQL/API KAWAL.
 
 ## 55. Future Work
 
-P1/P2 mencakup authorized shadow pilot, WhatsApp Business API resmi, real government adapter, public tracking dengan privacy projection, multi-tenant deployment, bahasa daerah, audio/video processing, improved active learning, prequential trust adaptation, learned VOI, serta evaluasi lintas domain untuk menguji sifat model-agnostic.
+P1/P2 mencakup authorized shadow pilot, kanal outbound klarifikasi resmi, real government adapter, public tracking dengan privacy projection, multi-tenant deployment, bahasa daerah, audio/video processing, improved active learning, prequential trust adaptation, learned VOI, serta evaluasi lintas domain untuk menguji sifat model-agnostic.
 
 ONNX, quantization, dan alternatif serving dapat diuji sebagai optimasi lanjutan setelah baseline kualitas FP32 selesai. Penelitian lanjutan dapat membandingkan metode tersebut dengan biaya infra sebenarnya; tidak memasukkannya diam-diam ke baseline tesis ini.
 
-Framework dinilai dari kemampuan memilih tindakan yang tepat dengan evidence, policy, dan resource yang tersedia. Pengaduan WhatsApp adalah domain pembuktian awal, sedangkan kontribusi yang diteliti tetap **model-agnostic trust- and policy-aware intelligent orchestration with adaptive computational escalation**.
+Framework dinilai dari kemampuan memilih tindakan yang tepat dengan evidence, policy, dan resource yang tersedia. Aduan publik media sosial melalui Agent-Reach adalah domain pembuktian awal, sedangkan kontribusi yang diteliti tetap **model-agnostic trust- and policy-aware intelligent orchestration with adaptive computational escalation**.

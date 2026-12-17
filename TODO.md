@@ -1,66 +1,50 @@
 # TODO
 
-- [x] Finalize design decisions and write the implementation plan <!-- id=1 priority=high done=2026-11-25 created=2026-11-25 -->
-- [x] Implement harness contracts, ports, and canonical models <!-- id=2 priority=high done=2026-11-25 created=2026-11-25 -->
-- [x] Implement ReplayXSource and AgentReachXSource adapters <!-- id=3 priority=high done=2026-11-25 created=2026-11-25 -->
-- [x] Implement rule-based Triage, Extraction, Verifier, and Arbiter agents <!-- id=4 priority=high done=2026-11-25 created=2026-11-25 -->
-- [x] Implement orchestrator, budget accounting, trace, and FileRunSink <!-- id=5 priority=high done=2026-11-25 created=2026-11-25 -->
-- [x] Add CLI, synthetic test fixture, and E2E tests for main/conflict/budget paths <!-- id=6 priority=high done=2026-11-25 created=2026-11-25 -->
-- [x] Capture one real X post through Agent-Reach as the milestone fixture <!-- id=7 priority=high done=2026-11-25 created=2026-11-25 -->
-- [x] Run full validation and prepare branch for review <!-- id=8 priority=high done=2026-11-25 created=2026-11-25 -->
-- [x] M1.5: normalize X status IDs and support replay directories <!-- id=9 priority=high done=2026-11-25 created=2026-11-25 -->
-- [x] M1.5: implement batch runner and evaluation summary <!-- id=10 priority=high done=2026-11-25 created=2026-11-25 -->
-- [x] M1.5: add batch CLI and fixture capture <!-- id=11 priority=high done=2026-11-25 created=2026-11-25 -->
-- [x] M1.5: add tests, docs, and run local CI <!-- id=12 priority=high done=2026-11-25 created=2026-11-25 -->
-- [x] M2: implement LLM chat client and agent-agnostic LLM agents <!-- id=13 priority=high done=2026-11-25 created=2026-11-25 -->
-- [x] M2: add PII fail-closed guard and structured output validation <!-- id=14 priority=high done=2026-11-25 created=2026-11-25 -->
-- [x] M2: add rule-vs-LLM comparison runner and CLI <!-- id=15 priority=high done=2026-11-25 created=2026-11-25 -->
-- [x] M2: add tests, docs, and run local CI <!-- id=16 priority=high done=2026-11-25 created=2026-11-25 -->
-- [x] M2: run live OpenRouter comparison if credentials become available <!-- id=17 priority=medium done=2026-11-25 created=2026-11-25 -->
-- [x] M3.1: persist the live M2 comparison as a repo evaluation table <!-- id=18 priority=high done=2026-11-25 created=2026-11-25 -->
-- [x] M3.2: add LLM Extraction and LLM Arbiter agents with tests <!-- id=19 priority=high done=2026-11-25 created=2026-11-25 -->
-- [x] M3.3: expand real X fixtures and run aggregate comparison <!-- id=20 priority=high done=2026-11-25 created=2026-11-25 -->
-- [x] M3.4: update docs and run local CI before pushing <!-- id=21 priority=high done=2026-11-25 created=2026-11-25 -->
-- [x] M4.1: add location specificity guardrail to the harness <!-- id=22 priority=high done=2026-11-25 created=2026-11-25 -->
-- [x] M4.2: add ground-truth labels and evaluation metrics <!-- id=23 priority=high done=2026-11-25 created=2026-11-25 -->
-- [x] M4.3: rerun Tencent comparison, persist metrics, and run local CI <!-- id=24 priority=high done=2026-11-25 created=2026-11-25 -->
-- [x] M4.4: expand real X dataset to 18 posts and labels <!-- id=25 priority=high done=2026-11-25 created=2026-11-25 -->
-- [x] M4.5: run aggregated comparison and persist dataset metrics <!-- id=26 priority=high done=2026-11-25 created=2026-11-25 -->
-- [x] M5.1: add actionable-complaint source-intent guardrail <!-- id=27 priority=high done=2026-11-25 created=2026-11-25 -->
-- [x] M5.1: propagate source intent through cases, batches, and comparisons <!-- id=28 priority=high done=2026-11-25 created=2026-11-25 -->
-- [x] M5.1: add tests, rerun 18-post evaluation, and run local CI <!-- id=29 priority=high done=2026-11-25 created=2026-11-25 -->
-- [x] M5.2: add LLM retry/reliability for empty and invalid outputs <!-- id=30 priority=high done=2026-11-25 created=2026-11-25 -->
-- [x] M5.3: harden prompt injection and PII handling <!-- id=31 priority=high done=2026-11-25 created=2026-11-25 -->
-- [x] M5.4: add cassette recording and replay <!-- id=32 priority=high done=2026-11-25 created=2026-11-25 -->
-- [x] M5.5: quarantine and document the research test suite <!-- id=33 priority=high done=2026-11-25 created=2026-11-25 -->
-- [x] M5.6: run tests and local CI before pushing <!-- id=34 priority=high done=2026-11-25 created=2026-11-25 -->
-- [x] M6.1: add pgvector migration and compose image <!-- id=35 priority=high done=2026-11-26 created=2026-11-26 -->
-- [x] M6.2: add embedder identity and fallback detection <!-- id=36 priority=high done=2026-11-26 created=2026-11-26 -->
-- [x] M6.3: add cache models and in-memory store <!-- id=37 priority=high done=2026-11-26 created=2026-11-26 -->
-- [x] M6.4: add cache engine record gates <!-- id=38 priority=high done=2026-11-26 created=2026-11-26 -->
-- [x] M6.5: add pgvector cache store <!-- id=39 priority=high done=2026-11-26 created=2026-11-26 -->
-- [x] M6.6: expose cache provenance in runs <!-- id=40 priority=high done=2026-11-26 created=2026-11-26 -->
-- [x] M6.7: add cache-first runner and guards <!-- id=41 priority=high done=2026-11-26 created=2026-11-26 -->
-- [x] M6.8: add cache metrics and evaluation CLI <!-- id=42 priority=high done=2026-11-26 created=2026-11-26 -->
-- [x] M6.9: evaluate, document, and run CI <!-- id=43 priority=high done=2026-11-26 created=2026-11-26 -->
-- [x] M6.1a: require explicit analysis version for cache CLI <!-- id=44 priority=high done=2026-11-26 created=2026-11-26 -->
-- [x] M6.1b: add accepted precision to cache metrics and report <!-- id=45 priority=high done=2026-11-26 created=2026-11-26 -->
-- [x] M6.1c: strengthen PII, isolation, and batch protocol tests <!-- id=46 priority=high done=2026-11-26 created=2026-11-26 -->
-- [x] M6.1d: run pgvector integration against compose and document <!-- id=47 priority=high done=2026-11-26 created=2026-11-26 -->
-- [x] M6.2: calibrate semantic cache with real IndoBERT and near-duplicates <!-- id=48 priority=medium done=2026-11-26 created=2026-11-26 -->
-- [x] M7: add source-type labels and document X expansion blocker <!-- id=49 priority=medium done=2026-11-26 created=2026-11-26 -->
-- [x] Research: reduce quarantine and add prerequisite skips <!-- id=50 priority=low done=2026-11-26 created=2026-11-26 -->
-- [x] M7b: capture more real X posts when X search/tweets is healthy <!-- id=51 priority=medium done=2026-11-26 created=2026-11-26 -->
-- [x] M8a: extend holdout coverage to all 12 categories <!-- id=52 priority=medium done=2026-11-26 created=2026-11-26 -->
-- [x] M8c: evaluate a domain-adapted sentence encoder for legacy semantic cache <!-- id=53 priority=medium done=2026-11-26 created=2026-11-26 -->
-- [x] M8b: add nine curated families per extended category <!-- id=54 priority=medium done=2026-11-26 created=2026-11-26 -->
-- [x] UI: finalize monitor console design and get approval <!-- id=55 priority=high done=2026-11-26 created=2026-11-26 -->
-- [x] UI: implement monitor models, SQLite store, and audit log <!-- id=56 priority=high done=2026-11-26 created=2026-11-26 -->
-- [x] UI: implement live/replay scan service with dedupe and error states <!-- id=57 priority=high done=2026-11-26 created=2026-11-26 -->
-- [x] UI: implement viral scoring, department routing, status workflow, and forwarding packet <!-- id=58 priority=high done=2026-11-26 created=2026-11-26 -->
-- [x] UI: implement FastAPI monitor API and replace legacy dashboard backend <!-- id=59 priority=high done=2026-11-26 created=2026-11-26 -->
-- [x] UI: build ChatGPT-style console shell, feed, detail panel, and composer <!-- id=60 priority=high done=2026-11-26 created=2026-11-26 -->
-- [x] UI: add monitor tests, remove legacy dashboard tests, and update docs <!-- id=61 priority=high done=2026-11-26 created=2026-11-26 -->
-- [x] UI: run core/research CI and open PR <!-- id=62 priority=high done=2026-11-26 created=2026-11-26 -->
-- [ ] M7c: second-review new labels and add category-balanced complaints <!-- id=63 priority=medium created=2026-11-26 -->
-- [x] Harness: extend rule triage, extraction, and verifier to all 12 complaint categories <!-- id=64 priority=high done=2026-11-26 created=2026-11-26 -->
+Active plan: [2026-12-17 KAWAL Thesis Alignment Plan](docs/superpowers/plans/2026-12-17-kawal-thesis-alignment.md)
+
+Only this list is active. Historical completed work remains in git history.
+
+## Baseline done
+
+- [x] Remove WhatsApp/OpenWA and timed message-arrival assembly <!-- done 2026-12-17 -->
+- [x] Add SourceThread context model, Agent-Reach thread reader, and replay fixtures <!-- done 2026-12-17 -->
+- [x] Install Agent-Reach, verify live X search and thread reading <!-- done 2026-12-17 -->
+- [x] Core tests: 741 passed, 14 skipped, 83 deselected <!-- done 2026-12-17 -->
+- [x] Research tests: 51 passed, 32 skipped, 755 deselected <!-- done 2026-12-17 -->
+
+## Phase 0 — Freeze direction and baseline
+
+- [x] P0.1 Write `docs/DIRECTION.md` and link it from README <!-- priority=critical done=2026-12-17 -->
+- [ ] P0.2 Commit current Agent-Reach and thread-context reset as clean baseline <!-- priority=critical -->
+
+## Phase 1 — Thread dataset and evaluation contracts
+
+- [ ] P1.1 Separate `EvalThreadInput` from `GoldLabel` in evaluation contracts <!-- priority=critical -->
+- [ ] P1.2 Align decision model to five modes including `ESCALATE_TO_HUMAN` <!-- priority=critical -->
+- [ ] P1.3 Write annotation rubric and label validation tests <!-- priority=critical -->
+- [ ] P1.4 Build Agent-Reach thread collection script, snapshot fixtures, and manifest <!-- priority=critical -->
+- [ ] P1.5 Annotate 30-thread pilot set and freeze pilot split <!-- priority=critical -->
+
+## Phase 2 — Decision layer in the active path
+
+- [ ] P2.1 Build thread-to-decision signal extraction without gold fields <!-- priority=critical -->
+- [ ] P2.2 Wire contextual trust, conflict diagnosis, VOI, and policy into active decision <!-- priority=critical -->
+- [ ] P2.3 Build execution bridge for all five modes and audit artifacts <!-- priority=critical -->
+- [ ] P2.4 Build `run_kawal_thread` end-to-end runner with measured cost and latency <!-- priority=critical -->
+
+## Phase 3 — Real evaluation
+
+- [ ] P3.1 Replace simulated systems with real B0–B4, P, and A1–A5 runners <!-- priority=critical -->
+- [ ] P3.2 Replace fake thesis tables with real evaluation runner and report artifacts <!-- priority=critical -->
+- [ ] P3.3 Run pilot evaluation on 30 threads and review failures <!-- priority=high -->
+- [ ] P3.4 Expand to 120-thread frozen evaluation set and run final evaluation <!-- priority=high -->
+
+## Phase 4 — Robustness and thesis
+
+- [ ] P4.1 Wire robustness invariants to active runtime <!-- priority=high -->
+- [ ] P4.2 Synchronize docs and thesis Bab III–V with measured evidence <!-- priority=high -->
+- [ ] P4.3 Run final reproducibility audit and full CI gate <!-- priority=high -->
+
+## Explicitly deferred
+
+Do not expand monitor UI, cache features, model training, live OPA, multi-channel work, or legacy pipeline until P4.3 passes.

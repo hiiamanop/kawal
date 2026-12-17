@@ -14,8 +14,7 @@ from infra.db import TransactionRunner
 from services.core.gateway_worker import ToolGatewayWorker
 from services.core.model_gateway import ModelGateway, OpenRouterAdapter
 from services.core.opa import OpaPolicyClient
-from services.intake.openwa import OpenWAConnector, OpenWAHttpTransport
-from services.intake.send_ledger import SendLedgerStore
+from services.intake.connector import InMemoryMessageConnector
 from services.outbox.broker import RedpandaEventBroker
 from services.outbox.consumer import AtomicInboxConsumer
 from services.reliability.client import ReliableTicketClient
@@ -122,20 +121,8 @@ def main() -> int:
     )
 
     ticket_client = ReliableTicketClient(simulator=TicketSimulator())
-    if (
-        os.getenv("KAWAL_OPENWA_BASE_URL")
-        and os.getenv("KAWAL_OPENWA_API_KEY")
-        and os.getenv("KAWAL_OPENWA_SESSION_ID")
-    ):
-        logger.info("Initializing live OpenWAConnector with HTTP transport...")
-        messaging_connector = OpenWAConnector(
-            account_id=os.getenv("KAWAL_OPENWA_ACCOUNT_ID", "research"),
-            send_ledger=SendLedgerStore(),
-            transport=OpenWAHttpTransport.from_environment().send_text,
-        )
-    else:
-        logger.info("Initializing mock OpenWAConnector...")
-        messaging_connector = OpenWAConnector()
+    logger.info("Using in-memory outbound connector; no external channel sends occur")
+    messaging_connector = InMemoryMessageConnector()
 
     model_gateway = None
     openrouter_model_id = args.openrouter_model or args.omniroute_model

@@ -215,7 +215,7 @@ class CaseReadyWorker:
                     INSERT INTO outbox (
                         tenant_id, aggregate_type, aggregate_id, revision,
                         event_type, partition_key, payload
-                    ) VALUES (%s, 'case', %s, %s, 'whatsapp.send.requested.v1', %s, %s)
+                    ) VALUES (%s, 'case', %s, %s, 'message.send.requested.v1', %s, %s)
                     """,
                     (
                         snapshot.tenant_id,

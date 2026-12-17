@@ -100,7 +100,7 @@ def test_topic_routing_map_matches_prd_section_32() -> None:
     assert EVENT_TYPE_TO_TOPIC["message.received.v1"] == "intake.messages.v1"
     assert EVENT_TYPE_TO_TOPIC["case.ready.v1"] == "cases.ready.v1"
     assert EVENT_TYPE_TO_TOPIC["ticket.create.requested"] == "commands.ticket.v1"
-    assert EVENT_TYPE_TO_TOPIC["whatsapp.send.requested.v1"] == "commands.message.v1"
+    assert EVENT_TYPE_TO_TOPIC["message.send.requested.v1"] == "commands.message.v1"
     assert EVENT_TYPE_TO_TOPIC["model.escalation.requested.v1"] == "commands.escalation.v1"
     assert EVENT_TYPE_TO_TOPIC["ticket.status.updated.v1"] == "tickets.status.v1"
     assert EVENT_TYPE_TO_TOPIC["failure.quarantined.v1"] == "failures.dlq.v1"
@@ -267,61 +267,3 @@ def test_outbox_relay_daemon_and_atomic_inbox_consumer() -> None:
     # Invariant: Duplicate event skipped via inbox table deduplication!
     assert duplicate_processed is False
     assert handler_calls == 1  # Handler was NOT called a second time!
-
-
-@pytest.mark.integration
-def test_assembly_to_case_ready_outbox_integration() -> None:
-    if DATABASE_URL is None:
-        pytest.skip("set KAWAL_TEST_DATABASE_URL to run PostgreSQL integration tests")
-
-    from datetime import datetime, timezone, timedelta
-    from contracts.models import RawMessage
-    from services.intake.service import IntakeService
-    from services.intake.assembly import ConversationAssembler
-    from services.intake.worker import IntakeAssemblyWorker
-
-    runner = TransactionRunner(DATABASE_URL)
-    assembler = ConversationAssembler()
-    intake = IntakeService(runner, assembler)
-
-    tenant_id = f"tenant-test-{uuid4().hex[:6]}"
-    conv_id = f"{uuid4().hex[:8]}@c.us"
-
-    with psycopg.connect(DATABASE_URL) as conn:
-        with conn.cursor() as cur:
-            cur.execute("INSERT INTO tenants (tenant_id, name) VALUES (%s, %s)", (tenant_id, "Test Tenant"))
-
-    now = datetime.now(timezone.utc)
-    msg = RawMessage(
-        message_id=f"test-msg-{uuid4().hex[:8]}",
-        tenant_id=tenant_id,
-        conversation_id=conv_id,
-        source_message_id=f"src-{uuid4().hex[:8]}",
-        text="Lapor jalan rusak di Jl. Merdeka",
-        received_at=now,
-    )
-    assert intake.accept(msg, connector_id="openwa", account_id="bot") is True
-
-    # Assemble using IntakeAssemblyWorker
-    worker = IntakeAssemblyWorker(transaction_runner=runner, assembler=assembler)
-    assembled = worker.process_due_timers(now=now + timedelta(seconds=10))
-    assert conv_id in assembled
-
-    # Verify that case_snapshots and outbox event case.ready.v1 exist
-    with psycopg.connect(DATABASE_URL) as conn:
-        with conn.cursor() as cur:
-            cur.execute("SELECT case_id, processing_state FROM cases WHERE tenant_id = %s", (tenant_id,))
-            case_row = cur.fetchone()
-            assert case_row is not None
-            assert case_row[1] == "READY"
-            case_id = case_row[0]
-
-            cur.execute("SELECT state, evidence_hash FROM case_snapshots WHERE case_id = %s", (case_id,))
-            snap_row = cur.fetchone()
-            assert snap_row is not None
-            assert snap_row[0] == "READY"
-
-            cur.execute("SELECT event_type FROM outbox WHERE tenant_id = %s AND aggregate_id = %s", (tenant_id, case_id))
-            outbox_row = cur.fetchone()
-            assert outbox_row is not None
-            assert outbox_row[0] == "case.ready.v1"

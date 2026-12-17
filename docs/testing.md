@@ -15,10 +15,10 @@ artifacts, or generated thesis reports. The script also unsets
 lane into an integration or live-model run. GitHub Actions uses the same script
 for the `test` job.
 
-Last local result after the monitor console:
+Last local result after replacing timed message assembly with thread context:
 
 ```text
-766 passed, 41 skipped, 85 deselected
+741 passed, 14 skipped, 83 deselected
 ```
 
 ### Monitor console
@@ -52,11 +52,13 @@ listed in [`tests/quarantine.txt`](../tests/quarantine.txt). It unsets the
 OpenRouter key because these tests must stay offline. Last local result:
 
 ```text
-78 passed, 7 skipped, 0 quarantined
+51 passed, 32 skipped, 755 deselected, 0 quarantined
 ```
 
-The skips are missing prerequisites: PostgreSQL, generated M3 artifacts,
-thesis artifacts, and the pgvector integration database. The generator covers
+The skips are missing prerequisites: trained IndoBERT artifacts, PostgreSQL,
+generated M3 artifacts, thesis artifacts, and the pgvector integration database.
+Tests that need a real IndoBERT model skip when the embedder falls back to the
+deterministic implementation. The generator covers
 all 12 categories with 12 families each (144 families; 96/24/24 across
 train/dev/test) and passes the split and corpus anti-leak audits.
 

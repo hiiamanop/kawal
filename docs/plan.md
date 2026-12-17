@@ -2,19 +2,19 @@
 
 ## Tujuan P0
 
-Membangun dan mengevaluasi orkestrator model-agnostik untuk memproses aduan publik berbahasa Indonesia dari WhatsApp. Sistem mengutamakan inferensi lokal, menaikkan komputasi secara adaptif bila diperlukan, menerapkan policy gate deterministik, dan membuat tiket pada simulator secara idempoten serta dapat diaudit.
+Membangun dan mengevaluasi orkestrator model-agnostik untuk memproses aduan publik berbahasa Indonesia yang ditemukan melalui Agent-Reach dari kanal media sosial. Sistem mengutamakan inferensi lokal, menaikkan komputasi secara adaptif bila diperlukan, menerapkan policy gate deterministik, dan membuat tiket pada simulator secara idempoten serta dapat diaudit.
 
 ## Batasan P0
 
-- Satu tenant penelitian, satu akun WhatsApp uji, dan replay connector deterministik.
+- Satu tenant penelitian, penemuan sumber publik read-only melalui Agent-Reach, dan replay connector deterministik dari fixture.
 - Enam kategori: jalan, drainase/banjir, sampah, air bersih, adminduk, dan kesehatan/BPJS.
-- Teks multibubble serta gambar JPEG, PNG, atau WebP hingga 10 MB; maksimal tiga gambar per siklus.
+- Thread utuh berisi post utama, balasan, kutipan, hashtag, dan media JPEG/PNG/WebP hingga 10 MB; maksimal tiga gambar per siklus.
 - Inferensi lokal CPU FP32: IndoBERT, NER, embedding retrieval, dan aturan deterministik.
 - Tidak ada model visi lokal maupun redaksi gambar berbasis model lokal.
 - Eskalasi remote untuk LLM/VLM hanya melalui `ModelGateway` dan setelah policy gate deterministik non-visi mengizinkan; gambar sensitif atau ambigu tetap privat dan beralih ke klarifikasi teks.
 - Empat mode keputusan: `EXECUTE`, `RE_EVALUATE`, `REQUEST_CLARIFICATION`, dan `REJECT_IGNORE`.
 - Ticket Simulator HTTP dengan fault injection dan rekonsiliasi idempotensi.
-- Tidak termasuk integrasi pemerintah nyata, WhatsApp Business API resmi, dashboard publik, audio/video, atau human approval runtime.
+- Tidak termasuk integrasi pemerintah nyata, pengiriman balasan otomatis ke pelapor, dashboard publik, audio/video, atau human approval runtime.
 
 ## Prinsip Implementasi
 
@@ -33,7 +33,7 @@ Membangun dan mengevaluasi orkestrator model-agnostik untuk memproses aduan publ
 
 - Bekukan batas P0, taksonomi kategori, direktori yurisdiksi fiktif, dan kontrak keberhasilan eksperimen.
 - Ganti atau arsipkan `docs/DESIGN.md` yang saat ini tidak relevan dengan KAWAL.
-- Putuskan klien `ModelGateway`, strategi idempotensi WhatsApp, serta model/parameter yang dipin.
+- Putuskan klien `ModelGateway`, strategi idempotensi eksekusi, serta model/parameter yang dipin.
 - Bekukan kebijakan gambar: tanpa visi lokal; gate deterministik non-visi menahan gambar sensitif atau ambigu di private storage dan menggunakan klarifikasi teks.
 
 **Kriteria penerimaan**
@@ -52,22 +52,21 @@ Membangun dan mengevaluasi orkestrator model-agnostik untuk memproses aduan publ
 
 **Kriteria penerimaan**
 
-- Replay tiga bubble menghasilkan satu tiket simulator melalui alur ingest → analisis dummy → policy → command.
+- Replay satu thread fixture menghasilkan konteks aduan dan satu tiket simulator melalui alur ingest → analisis dummy → policy → command.
 - Crash pada batas commit tidak menghilangkan event yang telah diterima.
 
-### M2 — Intake dan conversation assembly
+### M2 — Thread context dan penemuan sumber
 
 **Keluaran**
 
-- OpenWA connector terisolasi dan replay connector offline.
-- Fast-ack intake dengan persist non-blocking.
-- Debounce lima detik, batas burst 20 detik, dan timer database yang durable.
-- Asosiasi multi-kasus, prioritas quoted reply, serta attachment bukti terlambat dalam horizon 48 jam.
+- Adapter Agent-Reach untuk penemuan sumber publik, pembacaan thread, dan replay connector offline.
+- Model `SourceThread` dengan post utama, balasan, kutipan, hashtag, dan media.
+- Ekstraksi `context_text()` yang menyatukan seluruh thread dan hashtag sebagai satu konteks analisis.
 
 **Kriteria penerimaan**
 
-- p95 persist intake ≤500 ms tanpa inferensi pada callback.
-- Dua kasus berselang-seling dan reply terlambat terasosiasi benar tanpa tiket ganda.
+- Satu thread fixture dengan hashtag, balasan, dan media terbaca sebagai satu konteks utuh.
+- Informasi pada post utama dan balasan digabung ke dalam satu input analisis tanpa saling menimpa.
 
 ### M3 — Dataset dan intelligence lokal
 

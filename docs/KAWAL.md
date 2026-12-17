@@ -2,7 +2,7 @@
 
 ## Ringkasan
 
-**KAWAL** adalah singkatan dari **Kerangka Agen untuk Wadah Aduan Layanan**. KAWAL merupakan sistem riset untuk mengubah rangkaian aduan publik berbahasa Indonesia—terutama dari WhatsApp—menjadi tiket terstruktur yang dapat diteruskan ke simulator layanan publik.
+**KAWAL** adalah singkatan dari **Kerangka Agen untuk Wadah Aduan Layanan**. KAWAL merupakan sistem riset untuk mengubah aduan publik berbahasa Indonesia yang ditemukan melalui Agent-Reach dari kanal media sosial menjadi tiket terstruktur yang dapat diteruskan ke simulator layanan publik.
 
 Fokus riset KAWAL adalah *model-agnostic trust- and policy-aware intelligent orchestration with adaptive computational escalation*. Artinya, KAWAL tidak mengandalkan satu model tunggal sebagai pengambil keputusan. Ia menggabungkan aturan deterministik, model NLP lokal, retrieval, dan model remote secara selektif; lalu memilih tindakan dengan mempertimbangkan kelengkapan bukti, kewenangan, policy, kepercayaan kontekstual, konflik, anggaran, dan latensi.
 
@@ -10,9 +10,10 @@ KAWAL memproses **klaim aduan pelapor**, bukan membuktikan kebenaran peristiwa d
 
 ## Masalah yang Ditangani
 
-Aduan melalui WhatsApp jarang datang sebagai formulir yang lengkap. Pelapor dapat mengirim beberapa bubble pesan, lokasi pada pesan terakhir, foto, balasan terlambat, atau informasi yang saling bertentangan. Sistem otomatis harus mampu:
+Aduan publik di media sosial jarang tertulis sebagai laporan yang lengkap. Sebuah thread dapat memuat post utama, balasan, kutipan, hashtag, tautan, dan media yang saling melengkapi atau saling bertentangan. Sistem otomatis harus mampu:
 
-- menyatukan beberapa bubble menjadi konteks kasus tanpa membuat tiket terpisah;
+- membaca dan menyatukan satu thread utuh sebagai konteks aduan yang dapat dianalisis;
+- menandai konteks penting seperti hashtag, lokasi, objek, waktu, dan media yang melekat pada thread;
 - mengenali aduan, kategori, risiko, lokasi, objek, serta informasi yang masih kurang;
 - menemukan unit penerima yang berwenang tanpa mengarang rute;
 - meminta klarifikasi singkat bila hanya pelapor yang dapat melengkapi fakta;
@@ -28,7 +29,7 @@ P0 adalah lingkup penelitian/tesis yang realistis untuk satu tenant dan satu eng
 
 | Area | Batas P0 |
 |---|---|
-| Kanal | Satu akun WhatsApp uji melalui OpenWA pada fase berikutnya, serta replay connector deterministik. |
+| Kanal | Penemuan sumber publik read-only melalui Agent-Reach (X/Twitter, Facebook, Instagram, Reddit, web) serta fixture replay deterministik. |
 | Bahasa | Bahasa Indonesia. |
 | Kategori | Jalan, drainase/banjir, sampah, air bersih, administrasi kependudukan, serta kesehatan/BPJS. |
 | Wilayah | Direktori uji dengan sedikitnya tiga yurisdiksi fiktif. |
@@ -36,7 +37,7 @@ P0 adalah lingkup penelitian/tesis yang realistis untuk satu tenant dan satu eng
 | Eksekusi | Ticket Simulator HTTP, bukan API pemerintah sebenarnya. |
 | Inspeksi | CLI/API untuk trace dan simulator; dashboard publik tidak wajib pada P0. |
 
-P0 **tidak** mencakup pembuktian kejadian nyata, sanksi administratif, dispatch darurat, integrasi pemerintah nyata, WhatsApp Business API resmi, audio/video, dokumen multipage, dashboard publik wajib, atau kapasitas produksi nasional.
+P0 **tidak** mencakup pembuktian kejadian nyata, sanksi administratif, dispatch darurat, integrasi pemerintah nyata, pengiriman balasan otomatis ke pelapor, audio/video, dokumen multipage, dashboard publik wajib, atau kapasitas produksi nasional.
 
 Tidak ada *human approval gate* pada runtime. KAWAL memutuskan secara otomatis; petugas simulator menangani tiket **setelah** tiket dibuat. Peneliti, evaluator, dan policy maintainer bekerja secara offline melalui dataset, evaluasi, serta konfigurasi yang terversi—bukan dengan menyetujui setiap kasus.
 
@@ -53,30 +54,27 @@ Tidak ada *human approval gate* pada runtime. KAWAL memutuskan secara otomatis; 
 ## Komponen Target P0
 
 ```text
-WhatsApp / Replay
+Agent-Reach discovery / Replay fixtures
         |
         v
-Intake -> Supabase PostgreSQL + bucket Supabase Storage privat -> Outbox -> Redpanda
+Thread Context -> Supabase PostgreSQL + bucket Supabase Storage privat -> Outbox -> Redpanda
         |                                                    |
         v                                                    v
-Conversation Assembly                                  Worker pools
-        |                                       (text, NER, retrieval, LLM, VLM)
-        v                                                    |
-Case Snapshot <--------------------------------------- AgentResult terstruktur
+Case Snapshot                                        Worker pools
+        |                                          (text, NER, retrieval, LLM, VLM)
         |
         v
 KAWAL Orchestrator -> Policy Gate -> Tool Gateway -> Ticket Simulator
-        |                              |
-        |                              +-> Messaging Gateway
+        |
         v
 Decision trace, command receipt, audit lineage
 ```
 
-### Intake dan Assembly
+### Thread Context
 
-Intake menyimpan setiap pesan sebagai rekaman immutable lalu memberi respons cepat ke konektor. Conversation Assembly mengelompokkan burst pesan dengan quiet window lima detik dan batas burst 20 detik. Quoted reply mendapat prioritas untuk menghubungkan pesan ke kasus lama; kandidat kasus lain dievaluasi dalam horizon 48 jam.
+Satu thread adalah unit analisis. Adapter Agent-Reach mengambil thread melalui `agent-reach twitter thread <url-atau-id>` dan membangun `SourceThread` yang memuat post utama, balasan, rujukan kutipan, hashtag, tautan, dan media. Untuk evaluasi deterministik, `ReplayXThreadSource` memuat snapshot thread yang sudah direkam dari fixture.
 
-Setelah konteks cukup dibentuk, sistem membuat snapshot kasus dengan revisi, provenance bubble, hash bukti, dan status `READY`. Pesan atau bukti yang terlambat membuat revisi baru; mereka tidak boleh menciptakan tiket kedua untuk kasus yang sama.
+`SourceThread.context_text()` menyusun post utama terlebih dahulu, lalu seluruh balasan, dan menambahkan istilah hashtag yang sudah dipisah menjadi kata agar dapat dianalisis oleh agen aturan maupun LLM. Thread yang sama juga dapat disimpan sebagai satu `SocialPost` untuk menjalankan harness yang sudah ada. Semua yang dibutuhkan untuk memahami konteks harus sudah ada di dalam thread yang dibaca.
 
 ### Intelligence Lokal
 
@@ -211,42 +209,35 @@ Metrik meliputi kualitas aksi, safety/prohibited-action rate, coverage, latency,
 
 ## Status Implementasi Saat Ini
 
-KAWAL saat ini berada pada tahap **fondasi M3 terverifikasi (M3 DALAM_PROGRES)**, bukan implementasi P0 lengkap.
+KAWAL berada pada tahap prototipe riset. Fokus evaluasi saat ini adalah harness X dengan penemuan sumber melalui Agent-Reach, konteks thread, dan fixture replay. Komponen decision layer, simulator, reliability, dan policy tetap tersedia untuk penelitian M1-M5.
 
 | Komponen | Status saat ini |
 |---|---|
-| Replay intake | Tersedia: replay offline dan adapter OpenWA terisolasi mempersistenkan pesan secara atomik tanpa inferensi pada callback. |
-| Conversation assembly | Timer durable menerapkan debounce 5 detik, batas burst 20 detik, lease recovery, dan asosiasi multi-kasus dengan prioritas quoted reply. |
-| Attachment | Metadata bukti JPEG/PNG/WebP privat hingga 10 MB tersimpan idempoten dan dapat terasosiasi hingga 48 jam. |
+| Penemuan sumber | Tersedia: adapter Agent-Reach untuk kolektor multi-kanal (`services/intake/social_reach.py`), pencarian X, dan pembacaan satu thread (`services/harness/sources.py`). Agent-Reach bersifat read-only. |
+| Thread context | Tersedia: model `SourceThread` di `contracts/harness.py` dengan post utama, balasan, kutipan, hashtag, dan media; adapter live `AgentReachXThreadSource` serta replay `ReplayXThreadSource`. |
+| Harness X | Tersedia: agen aturan dan agen LLM dengan guard source-intent, lokasi, PII, prompt injection, budget, trace, cassette, cache semantik, dan monitor console. |
 | Kontrak data | Tersedia: model Pydantic untuk snapshot, analysis, policy, command, receipt, metadata attachment, dan skema M3 (BIO span, chunk coordinate, artifact manifest, benchmark metric). |
-| Dataset & audit kebocoran | Generator trajektori sintetis multi-persona, partisi family terstratifikasi 6 kategori, dan mesin audit zero-leakage ($n$-gram, identifier, label) selesai & tervalidasi. Pengumpulan held-out human data masih menjadi blocker. |
+| Dataset & audit kebocoran | Generator trajektori sintetis multi-persona, partisi family terstratifikasi, dan mesin audit zero-leakage selesai. Pengumpulan held-out human-written masih menjadi blocker. |
 | Chunking & agregasi teks | Engine sliding window 448/64 token dengan proyeksi dua arah global-lokal offset dan pelestarian source message ID teruji penuh. |
 | Intelligence & kalibrasi lokal | Parser urutan BIO & span merger, TemperatureCalibrator & ECE metric, serta perangkuman densitas leksikal & BM25 reranker selesai. Bobot IndoBERT DAPT, four-head classifier, dan token classification NER head masih pending pelatihan eksternal. |
-| Runtime & registry model | Registry metadata artifak, verifikasi SHA-256 streaming, enforcement zero-network (`allow_network=False`), unavailable-safe fallback downstream, dan harness CPU benchmark selesai. Benchmark CPU FP32 riil menunggu tersedianya checkpoint bobot. |
-| Policy | Stub Python fail-closed untuk `POL-02`, `POL-03`, dan `POL-06` dengan tiga yurisdiksi fiktif. |
-| Orchestrator | Fast path `EXECUTE` untuk skenario valid. Empat mode penuh belum tersedia. |
+| Runtime & registry model | Registry metadata artifak, verifikasi SHA-256 streaming, enforcement zero-network, unavailable-safe fallback downstream, dan harness CPU benchmark selesai. Benchmark CPU FP32 riil menunggu tersedianya checkpoint bobot. |
+| Policy | Stub Python fail-closed untuk `POL-02`, `POL-03`, dan `POL-06` dengan tiga yurisdiksi fiktif. Klien OPA fail-closed tersedia untuk pengujian. |
+| Decision layer | Fast path `EXECUTE` dan empat mode di `services/core/decision.py` tersedia dengan trust estimator, diagnosis konflik, VOI, dan egress gate. Mode `ESCALATE_TO_HUMAN` dari rancangan tesis belum diimplementasikan. |
 | State dan outbox | Supabase PostgreSQL menyimpan inbox, state, snapshot, decision, command, audit trace, outbox atomik, dan tabel model artifact; relay ber-lease memulihkan event setelah crash. |
 | Ticket Simulator | FastAPI in-memory: create, lookup operation, idempotent replay, conflict 409, dan operasi thread-safe. |
-| Tes | Rangkaian pengujian unit & integrasi mencakup slice M1, intake/assembly M2, serta 114 test M3 (kontrak, dataset anti-leak, intelligence/chunking, dan runtime/manifest). |
+| Monitor console | FastAPI + SQLite lokal untuk scan X replay/live, inspeksi trust decision, dan draft forwarding. |
 
 Berkas utama implementasi saat ini:
 
 - [`contracts/models.py`](../contracts/models.py): kontrak domain Pydantic;
-- [`services/intake/replay.py`](../services/intake/replay.py): replay fixture menjadi receipt tiket;
-- [`services/intake/assembly.py`](../services/intake/assembly.py): durable debounce dan multi-case assembly;
-- [`services/ml/runtime.py`](../services/ml/runtime.py): runtime ML offline, manifest validator, dan benchmark harness;
-- [`services/intelligence/chunking.py`](../services/intelligence/chunking.py): engine chunking 448/64 dan proyeksi koordinat;
-- [`services/intelligence/ner.py`](../services/intelligence/ner.py): BIO tag parser dan span merger;
-- [`services/intelligence/retrieval.py`](../services/intelligence/retrieval.py): leksikal hashing dan BM25 reranking;
-- [`services/intelligence/calibration.py`](../services/intelligence/calibration.py): kalibrasi temperatur dan ECE;
-- [`services/dataset/`](../services/dataset/): generator trajektori sintetis dan audit kebocoran;
-- [`services/core/policy.py`](../services/core/policy.py): policy gate prototype;
-- [`services/core/orchestrator.py`](../services/core/orchestrator.py): pembentukan command tiket;
+- [`services/harness/`](../services/harness/): agen, orchestrator, sumber Agent-Reach, pembaca thread, cache, dan sink;
+- [`services/intake/social_reach.py`](../services/intake/social_reach.py): klien kolektor Agent-Reach;
+- [`services/monitor/`](../services/monitor/): monitor console;
+- [`services/core/decision.py`](../services/core/decision.py): trust, konflik, VOI, dan decision plan;
 - [`services/simulator/app.py`](../services/simulator/app.py): API FastAPI simulator;
-- [`services/simulator/store.py`](../services/simulator/store.py): store idempoten in-memory;
-- [`docs/M3.md`](M3.md): arsitektur intelijen lokal, batasan offline CI, dan manifest artifak terpin.
+- [`docs/sources.md`](sources.md): panduan instalasi dan penggunaan Agent-Reach.
 
-Prototype belum memvalidasi Supabase Local live, Redpanda live, OPA/Rego live, OpenWA live, bobot IndoBERT DAPT/four-head/NER terlatih, held-out human-written dataset, benchmark CPU FP32 riil dengan model penuh, ModelGateway, VLM/LLM remote, trust calculation, conflict engine, klarifikasi interaktif, fault injection lengkap, maupun evaluasi tesis. Status terperinci dicatat pada [milestone.md](milestone.md).
+Prototype belum memvalidasi sesi Agent-Reach live di CI, Supabase Local live, Redpanda live, OPA/Rego live, bobot IndoBERT DAPT/four-head/NER terlatih, held-out human-written dataset, benchmark CPU FP32 riil dengan model penuh, ModelGateway live, VLM/LLM remote, trust calculation dengan data lapangan, conflict engine pada data berlabel, klarifikasi interaktif live, fault injection lengkap, maupun evaluasi tesis. Status terperinci dicatat pada [milestone.md](milestone.md).
 
 ## Roadmap
 
@@ -254,7 +245,7 @@ Prototype belum memvalidasi Supabase Local live, Redpanda live, OPA/Rego live, O
 |---|---|
 | M0 | Spesifikasi, desain, dan keputusan arsitektur. |
 | M1 | Fondasi data dan vertical slice replay-to-ticket. |
-| M2 | OpenWA intake dan conversation assembly durable. |
+| M2 | Thread context, Agent-Reach source discovery, dan replay fixture. |
 | M3 | Dataset sintetis, IndoBERT, NER, retrieval, dan kalibrasi. |
 | M4 | Orchestrator lengkap, trust, conflict, VOI, serta OPA policy. |
 | M5 | Klarifikasi, simulator lengkap, reliability, DLQ, dan fault injection. |

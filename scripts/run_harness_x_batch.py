@@ -21,7 +21,9 @@ from services.harness.orchestrator import HarnessOrchestrator
 from services.harness.sources import (
     AgentReachSourceError,
     AgentReachXSource,
+    AgentReachXThreadSource,
     ReplayXSource,
+    ReplayXThreadSource,
     SourceError,
 )
 
@@ -29,6 +31,8 @@ from services.harness.sources import (
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="KAWAL X harness batch runner")
     parser.add_argument("--fixture", help="Fixture file or directory")
+    parser.add_argument("--thread-fixture", help="Replay a recorded SourceThread JSON file")
+    parser.add_argument("--thread-target", help="Read one live X thread via Agent-Reach")
     parser.add_argument("--live-source", action="store_true", help="Use Agent-Reach")
     parser.add_argument(
         "--query", default="jalan rusak bandung", help="Live X search query"
@@ -53,17 +57,33 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
 
     try:
-        if args.live_source:
+        if args.thread_fixture and args.thread_target:
+            print("Use only one of --thread-fixture or --thread-target", file=sys.stderr)
+            return 2
+        if args.thread_fixture:
+            thread = ReplayXThreadSource(args.thread_fixture).fetch()
+            posts = [thread.to_social_post()]
+            source = "thread-replay"
+            query = args.thread_fixture
+        elif args.thread_target:
+            thread = AgentReachXThreadSource().fetch(args.thread_target)
+            posts = [thread.to_social_post()]
+            source = "thread-live"
+            query = args.thread_target
+        elif args.live_source:
             posts = AgentReachXSource().fetch(args.query, limit=args.limit)
             source = "live"
+            query = args.query
         else:
             if not args.fixture:
                 print(
-                    "--fixture is required unless --live-source is set", file=sys.stderr
+                    "--fixture is required unless --live-source, --thread-fixture, or --thread-target is set",
+                    file=sys.stderr,
                 )
                 return 2
             posts = ReplayXSource(args.fixture).fetch(limit=args.limit)
             source = "replay"
+            query = None
     except (SourceError, AgentReachSourceError) as exc:
         print(f"Source error [{exc.code}]: {exc}", file=sys.stderr)
         return 2
@@ -87,7 +107,7 @@ def main(argv: list[str] | None = None) -> int:
         posts,
         batch_id=args.batch_id,
         source=source,
-        query=args.query if args.live_source else None,
+        query=query,
     )
 
     summary = {

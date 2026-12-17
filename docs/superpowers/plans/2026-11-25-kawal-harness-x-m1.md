@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - Code and documentation are written in English.
-- X only. No WhatsApp, Threads, Facebook, Instagram, government ticket system, or citizen replies.
+- X only. No other channels, government ticket system, or citizen replies.
 - One initial category (`ROAD`) and one initial city (`Bandung`).
 - `ACCEPTED` requires TriageAgent and VerifierAgent to agree. The Arbiter never authorizes `ACCEPTED`; disagreement becomes `NEEDS_REVIEW`.
 - Every agent call records model, provider, cost, cost source, latency, and prompt version.

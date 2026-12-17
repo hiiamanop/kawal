@@ -12,23 +12,11 @@ def test_build_worker_commands_defaults() -> None:
         python_bin=sys.executable,
         database_url="postgresql://localhost/test",
         redpanda_bootstrap="127.0.0.1:19092",
-        include_intake=False,
     )
     assert "outbox-relay" in cmds
-    assert "intake-assembly" in cmds
     assert "case-ready" in cmds
     assert "tool-gateway" in cmds
-    assert "openwa-intake" not in cmds
-
-
-def test_build_worker_commands_with_intake() -> None:
-    cmds = build_worker_commands(
-        python_bin=sys.executable,
-        database_url="postgresql://localhost/test",
-        redpanda_bootstrap="127.0.0.1:19092",
-        include_intake=True,
-    )
-    assert "openwa-intake" in cmds
+    assert set(cmds) == {"outbox-relay", "case-ready", "tool-gateway"}
 
 
 def test_supervisor_start_and_graceful_stop() -> None:

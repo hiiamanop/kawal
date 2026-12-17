@@ -166,6 +166,8 @@ def test_tenant_isolation(memory_engine: SemanticCacheEngine) -> None:
 @pytest.mark.research
 def test_indobert_semantic_similarity_real_model() -> None:
     embedder = IndoBertEmbedder.get_instance()
+    if embedder.is_fallback:
+        pytest.skip("requires a trained IndoBERT artifact")
     store = InMemoryCacheStore()
     engine = SemanticCacheEngine(
         store=store,

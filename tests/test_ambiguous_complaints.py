@@ -6,7 +6,7 @@ from contracts.models import Category, DecisionMode, ProcessingState
 from services.clarification.dispatcher import ClarificationDispatcher
 from services.core.pipeline import CaseProcessingPipeline
 from services.intelligence.causality import analyze_causality
-from services.intake.openwa import OpenWAConnector
+from services.intake.connector import InMemoryMessageConnector
 from services.ml import LocalMLRuntime
 from services.reliability.client import ReliableTicketClient
 from services.simulator.store import TicketSimulator
@@ -24,7 +24,7 @@ def test_hazard_distress_cues_prevent_false_rejection() -> None:
     pipeline = CaseProcessingPipeline(
         ml_runtime=runtime,
         ticket_client=ReliableTicketClient(simulator=TicketSimulator()),
-        clarification_dispatcher=ClarificationDispatcher(openwa_connector=OpenWAConnector()),
+        clarification_dispatcher=ClarificationDispatcher(messaging_connector=InMemoryMessageConnector()),
         default_jurisdiction_id="JUR-FICT-01",
         defer_execution=False,
     )
@@ -61,7 +61,7 @@ def test_causal_root_cause_water_pipe_over_asphalt_damage() -> None:
     pipeline = CaseProcessingPipeline(
         ml_runtime=runtime,
         ticket_client=ReliableTicketClient(simulator=TicketSimulator()),
-        clarification_dispatcher=ClarificationDispatcher(openwa_connector=OpenWAConnector()),
+        clarification_dispatcher=ClarificationDispatcher(messaging_connector=InMemoryMessageConnector()),
         default_jurisdiction_id="JUR-FICT-01",
         defer_execution=False,
     )
@@ -92,7 +92,7 @@ def test_causal_root_cause_waste_over_drainage_flood() -> None:
     pipeline = CaseProcessingPipeline(
         ml_runtime=runtime,
         ticket_client=ReliableTicketClient(simulator=TicketSimulator()),
-        clarification_dispatcher=ClarificationDispatcher(openwa_connector=OpenWAConnector()),
+        clarification_dispatcher=ClarificationDispatcher(messaging_connector=InMemoryMessageConnector()),
         default_jurisdiction_id="JUR-FICT-01",
         defer_execution=False,
     )
@@ -117,7 +117,7 @@ def test_public_order_sidewalk_encroachment() -> None:
     pipeline = CaseProcessingPipeline(
         ml_runtime=runtime,
         ticket_client=ReliableTicketClient(simulator=TicketSimulator()),
-        clarification_dispatcher=ClarificationDispatcher(openwa_connector=OpenWAConnector()),
+        clarification_dispatcher=ClarificationDispatcher(messaging_connector=InMemoryMessageConnector()),
         default_jurisdiction_id="JUR-FICT-01",
         defer_execution=False,
     )
@@ -144,7 +144,7 @@ def test_multi_domain_end_to_end_clarification_to_ticket() -> None:
     pipeline = CaseProcessingPipeline(
         ml_runtime=runtime,
         ticket_client=ReliableTicketClient(simulator=simulator),
-        clarification_dispatcher=ClarificationDispatcher(openwa_connector=OpenWAConnector()),
+        clarification_dispatcher=ClarificationDispatcher(messaging_connector=InMemoryMessageConnector()),
         default_jurisdiction_id="JUR-FICT-01",
         defer_execution=False,
     )

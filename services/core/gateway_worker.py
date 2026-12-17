@@ -11,7 +11,7 @@ from services.core.escalation import EscalationCommand
 from services.core.model_gateway import ModelGateway
 from services.core.opa import OpaPolicyClient
 from services.core.policy import evaluate_ticket_creation, resolve_department_name
-from services.intake.openwa import OpenWAConnector
+from services.intake.connector import MessageConnector
 from services.outbox.broker import BrokerMessage
 from services.observability import metrics
 from services.outbox.consumer import AtomicInboxConsumer
@@ -29,7 +29,7 @@ class ToolGatewayWorker:
         self,
         consumer: AtomicInboxConsumer,
         ticket_client: ReliableTicketClient,
-        messaging_connector: OpenWAConnector,
+        messaging_connector: MessageConnector,
         policy_client: OpaPolicyClient | None = None,
         model_gateway: ModelGateway | None = None,
         batcher: DynamicBatcher | None = None,
@@ -67,13 +67,9 @@ class ToolGatewayWorker:
 
     @staticmethod
     def _handle_unprocessable_command(event: BrokerMessage, error: Exception) -> bool:
-        # If the case/tenant was deleted from DB or an idempotency conflict occurs, consume without crashing.
+        # If the case/tenant was deleted from DB, consume without crashing.
         import psycopg
-        from services.intake.send_ledger import IdempotencyConflictError
         if isinstance(error, psycopg.errors.ForeignKeyViolation):
-            return True
-        if isinstance(error, IdempotencyConflictError):
-            logger.warning("Unprocessable idempotency conflict on message command: %s", error)
             return True
         return isinstance(error, UnprocessableCommandError)
 
@@ -230,27 +226,9 @@ class ToolGatewayWorker:
 
     def _handle_message_command(self, connection: Connection, event: BrokerMessage) -> None:
         command = OutboundMessageCommand.model_validate(event.payload)
-        from services.intake.send_ledger import IdempotencyConflictError
-        try:
-            receipt = self._messaging_connector.send_text(command, connection=connection)
-        except IdempotencyConflictError:
-            # Suffix with payload hash to safely deliver distinct outbound message
-            fallback_cmd = command.model_copy(update={
-                "idempotency_key": f"{command.idempotency_key}:{command.payload_hash[:8]}"
-            })
-            receipt = self._messaging_connector.send_text(fallback_cmd, connection=connection)
+        receipt = self._messaging_connector.send_text(command, connection=connection)
         metrics.increment("kawal_message_commands_total", labels={"status": receipt.status.value})
         with connection.cursor() as cursor:
-            # Delete any duplicate outbox item produced by record_pending_send to prevent loop
-            cursor.execute(
-                """
-                DELETE FROM outbox
-                WHERE aggregate_type = 'whatsapp_send'
-                  AND aggregate_id = %s
-                  AND published_at IS NULL
-                """,
-                (receipt.send_id,),
-            )
             cursor.execute(
                 """
                 INSERT INTO audit_traces (tenant_id, case_id, event_type, payload)

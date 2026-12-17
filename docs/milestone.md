@@ -33,7 +33,7 @@ Dokumen ini adalah catatan progres resmi KAWAL. Item hanya berstatus **SELESAI**
 | DOC-AGT | Protokol kolaborasi agen | `SELESAI` | [`AGENTS.md`](AGENTS.md) | Mengatur delegasi, progres, validasi, dan pelaporan. |
 | DOC-PLAN | Rencana implementasi P0 | `SELESAI` | [`plan.md`](plan.md) | Roadmap M0–M6 serta kriteria penerimaan. |
 | DOC-DSN | Desain arsitektur KAWAL | `SELESAI` | [DESIGN.md](DESIGN.md) | Menetapkan desain produk, batas UX, dan inspeksi/trace untuk KAWAL. |
-| DEC-OPEN | Keputusan desain terbuka PRD | `DALAM_PROGRES` | [PRD §23](PRD.md#23-multimodal--vlm-architecture), [plan.md](plan.md) | Egress gambar telah dibekukan: tanpa visi lokal; gate deterministik non-visi menahan gambar sensitif/ambigu dan beralih ke klarifikasi teks. ModelGateway, idempotensi WhatsApp, dan artifact pinning tersisa. |
+| DEC-OPEN | Keputusan desain terbuka PRD | `DALAM_PROGRES` | [PRD §23](PRD.md#23-multimodal--vlm-architecture), [plan.md](plan.md) | Egress gambar telah dibekukan: tanpa visi lokal; gate deterministik non-visi menahan gambar sensitif/ambigu dan beralih ke klarifikasi teks. ModelGateway dan artifact pinning tersisa. |
 
 ## M1 — Fondasi data dan vertical slice
 
@@ -42,16 +42,14 @@ Dokumen ini adalah catatan progres resmi KAWAL. Item hanya berstatus **SELESAI**
 | FND-01 | Infrastruktur lokal, migrasi, dan kontrak bertipe | `SELESAI` | [`supabase/config.toml`](../supabase/config.toml), [`supabase/migrations`](../supabase/migrations), [`contracts/models.py`](../contracts/models.py) | Supabase Local menyediakan PostgreSQL/pgvector dan bucket `attachments` privat; Compose menjalankan Redpanda, OPA, dan simulator. |
 | FND-02 | Transaksi state, inbox, dan outbox | `SELESAI` | [`infra/db.py`](../infra/db.py), [`services/core/persistence.py`](../services/core/persistence.py), [`services/outbox/relay.py`](../services/outbox/relay.py) | Persistensi atomik dan relay ber-lease tersedia; uji crash setelah commit membuktikan event dapat dipulihkan. |
 | FND-03 | Registry model/policy dan manifest | `SELESAI` | [`supabase/migrations/20260911000001_m1_audit_and_registry.sql`](../supabase/migrations/20260911000001_m1_audit_and_registry.sql), [`policies/.manifest`](../policies/.manifest) | Registry policy/model serta audit trace tersedia; bundle policy M1 berversi. |
-| TKT-01 | Ticket Simulator minimal | `SELESAI` | [`services/simulator/app.py`](../services/simulator/app.py), [`services/simulator/Dockerfile`](../services/simulator/Dockerfile), [`tests/test_m1_durable_slice.py`](../tests/test_m1_durable_slice.py) | API idempoten, simulator thread-safe, persistence, outbox relay, dan recovery setelah crash tervalidasi. |
+| TKT-01 | Ticket Simulator minimal | `SELESAI` | [`services/simulator/app.py`](../services/simulator/app.py), [`services/simulator/Dockerfile`](../services/simulator/Dockerfile), [`tests/test_m5_simulator.py`](../tests/test_m5_simulator.py) | API idempoten, simulator thread-safe, dan operasi tiket terverifikasi. |
 
-## M2 — Intake dan conversation assembly
+## M2 — Thread context dan penemuan sumber
 
 | ID | Pekerjaan | Status | Bukti | Catatan |
 |---|---|---|---|---|
-| INT-01 | OpenWA dan replay connector | `SELESAI` | [`services/intake/connector.py`](../services/intake/connector.py), [`services/intake/openwa.py`](../services/intake/openwa.py) | Replay offline dan adapter OpenWA terisolasi memfilter pesan self-sent, receipt-only, dan group chat. |
-| INT-02 | Persist intake non-blocking | `SELESAI` | [`services/intake/service.py`](../services/intake/service.py), [`services/intake/assembly.py`](../services/intake/assembly.py), [`tests/test_m2_intake_service.py`](../tests/test_m2_intake_service.py) | Callback hanya melakukan persistensi atomik tanpa inferensi; p95 persist tervalidasi di bawah 500 ms. |
-| ASM-01 | Debounce dan timer durable | `SELESAI` | [`services/intake/assembly.py`](../services/intake/assembly.py), [`tests/test_m2_timer_recovery.py`](../tests/test_m2_timer_recovery.py) | Quiet window 5 detik, batas 20 detik, dan pemulihan lease worker tervalidasi. |
-| ASM-02 | Asosiasi multi-kasus dan quoted reply | `SELESAI` | [`services/intake/assembly.py`](../services/intake/assembly.py), [`services/intake/attachments.py`](../services/intake/attachments.py), [`tests/test_m2_intake.py`](../tests/test_m2_intake.py) | Dua kasus berselang-seling, quoted reply, dan attachment terlambat dalam horizon 48 jam terasosiasi tanpa duplikasi. |
+| INT-01 | Sumber Agent-Reach dan replay connector | `SELESAI` | [`services/intake/social_reach.py`](../services/intake/social_reach.py), [`services/harness/sources.py`](../services/harness/sources.py), [`services/intake/connector.py`](../services/intake/connector.py) | Kolektor multi-kanal, pencarian X read-only, pembacaan thread, replay fixture, serta connector pesan in-memory netral kanal. |
+| THR-01 | Model thread context | `SELESAI` | [`contracts/harness.py`](../contracts/harness.py), [`tests/test_harness_sources.py`](../tests/test_harness_sources.py), [`tests/test_harness_batch_cli.py`](../tests/test_harness_batch_cli.py) | `SourceThread` menyatukan post utama, balasan, kutipan, hashtag, dan media menjadi satu konteks analisis; adapter live dan replay tersedia. |
 
 ## M3 — Dataset dan intelligence lokal
 
@@ -98,7 +96,7 @@ Status: `DALAM_PROGRES` (Fondasi logika & arsitektur offline selesai; menunggu b
 |---|---|---|
 | 2026-09-11 | Baseline progres dan roadmap proyek dicatat. | [`plan.md`](plan.md), [`milestone.md`](milestone.md) |
 | 2026-09-11 | Desain KAWAL diverifikasi; kebijakan egress gambar tanpa visi lokal dibekukan. | [PRD.md](PRD.md), [DESIGN.md](DESIGN.md), [SECURITY.md](SECURITY.md) |
-| 2026-09-11 | Prototype M1 replay tiga bubble hingga receipt tiket idempoten dibuat. | [`../contracts/models.py`](../contracts/models.py), [`../services/`](../services/), [`../tests/test_m1_slice.py`](../tests/test_m1_slice.py) |
+| 2026-09-11 | Prototype M1 replay satu thread hingga receipt tiket idempoten dibuat. | [`../contracts/models.py`](../contracts/models.py), [`../services/`](../services/) |
 | 2026-09-11 | Fondasi Compose, skema PostgreSQL, dan bundle OPA M1 ditambahkan. | [`../docker-compose.yml`](../docker-compose.yml), [`../infra/migrations/001_m1_core_schema.sql`](../infra/migrations/001_m1_core_schema.sql), [`../policies/`](../policies/) |
 | 2026-09-11 | Image Ticket Simulator dan CI Docker Hub disiapkan; Git lokal diinisialisasi pada branch `main`. | [`../services/simulator/Dockerfile`](../services/simulator/Dockerfile), [`../.github/workflows/simulator-ci.yml`](../.github/workflows/simulator-ci.yml) |
 | 2026-09-11 | Fondasi M3 (synthetic dataset generator, zero-leak audit, chunking 448/64, BIO parser/retrieval/kalibrasi, registry & offline runtime) terverifikasi. M3 berstatus DALAM_PROGRES menunggu bobot terlatih, benchmark CPU riil, dan data held-out. | [`docs/M3.md`](M3.md), [`services/ml/runtime.py`](../services/ml/runtime.py), [`services/intelligence/`](../services/intelligence/), [`services/dataset/`](../services/dataset/), [`tests/test_m3_*.py`](../tests/) |

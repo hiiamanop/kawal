@@ -1443,7 +1443,7 @@ def test_city12_load_trajectories_with_world_truth_metadata() -> None:
         "duration": "OBSERVED",
         "claim_certainty": "FIRST_HAND",
         "persona": "CITIZEN",
-        "noise": {"style": "informal_whatsapp"},
+        "noise": {"style": "informal_social_media"},
         "attachment_role": "NONE",
         "turns": [
             {

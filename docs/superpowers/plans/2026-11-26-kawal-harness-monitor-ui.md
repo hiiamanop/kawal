@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Replace the legacy WhatsApp dashboard with a ChatGPT-style local console for monitoring live X complaints, inspecting trust decisions, and preparing department forwarding packets.
+**Goal:** Replace the legacy dashboard with a ChatGPT-style local console for monitoring live X complaints, inspecting trust decisions, and preparing department forwarding packets.
 
 **Architecture:** FastAPI serves a local HTML/CSS/JS console backed by SQLite. A scan service reads live X or replay fixtures, runs the existing harness, scores cases by engagement/recency/risk/trust, maps categories to departments, and stores operator workflow state. No automatic sending.
 
@@ -16,13 +16,13 @@
 
 - Default bind: `127.0.0.1:8088`.
 - No PostgreSQL for the monitor console.
-- No automatic tickets, emails, WhatsApp messages, or citizen replies.
+- No automatic tickets, emails, outbound messages, or citizen replies.
 - Forwarding packets are local drafts marked `DRAFT — NOT SENT`.
 - No CDN or frontend build step.
 - UI copy is Indonesian; code, tests, and documentation are English.
 - Only one scan may run at a time.
 - Core tests must not call live X.
-- Do not modify legacy WhatsApp pipeline internals; only remove its dashboard.
+- Do not modify the earlier conversation pipeline internals; only remove its dashboard.
 - `runs/` and `runs/monitor/` stay out of git.
 
 ## Review Focus

@@ -20,7 +20,7 @@ X fixture or Agent-Reach search
   -> run.json + case.json + trace.jsonl + cost.json
 ```
 
-The milestone intentionally excludes WhatsApp, Threads, real government ticket
+The milestone intentionally excludes other channels, real government ticket
 systems, citizen replies, multiple categories, and multiple cities.
 
 ## Trust rules

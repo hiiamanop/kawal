@@ -15,7 +15,7 @@ from contracts.models import (
 from services.core.escalation import build_anonymized_escalation_command
 from services.core.gateway_worker import ToolGatewayWorker
 from services.core.model_gateway import EscalationResult, ModelGateway
-from services.intake.openwa import OpenWAConnector
+from services.intake.connector import InMemoryMessageConnector
 from services.outbox.broker import InMemoryEventBroker
 from services.outbox.consumer import AtomicInboxConsumer
 from services.reliability.client import ReliableTicketClient
@@ -65,7 +65,7 @@ def _worker(broker: InMemoryEventBroker, conn: FakeConnection, **kwargs: Any) ->
     return ToolGatewayWorker(
         consumer=AtomicInboxConsumer("test-gateway", FakeRunner(conn), broker),  # type: ignore[arg-type]
         ticket_client=ReliableTicketClient(simulator=kwargs.pop("simulator", TicketSimulator())),
-        messaging_connector=OpenWAConnector(),
+        messaging_connector=InMemoryMessageConnector(),
         **kwargs,
     )
 

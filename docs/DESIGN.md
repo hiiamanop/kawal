@@ -1,6 +1,6 @@
 # KAWAL — Product Design System & UX Guidelines
 
-KAWAL adalah **Kerangka Agen untuk Wadah Aduan Layanan**: sistem *trust- and policy-aware intelligent orchestration* untuk mengubah rangkaian aduan WhatsApp menjadi tiket terstruktur. Desain ini mendukung *research sandbox* hingga pilot yang diotorisasi.
+**KAWAL** adalah **Kerangka Agen untuk Wadah Aduan Layanan**: sistem *trust- and policy-aware intelligent orchestration* untuk mengubah aduan publik dari sumber media sosial yang ditemukan melalui Agent-Reach menjadi tiket terstruktur. Desain ini mendukung *research sandbox* hingga pilot yang diotorisasi.
 
 Arahan visual: **Stripe-inspired, bukan menyalin Stripe**—tenang, presisi, modern, berlapis rapi, dan kuat untuk produk teknis. Jangan memakai logo, aset, ilustrasi, atau komposisi layar khas Stripe secara langsung.
 
@@ -30,7 +30,7 @@ KAWAL bukan marketplace, portal pemerintah generik, atau aplikasi yang meminta m
 
 | Peran | Tujuan UI | Batas akses |
 |---|---|---|
-| Pelapor | Mengirim WhatsApp, menjawab klarifikasi, menerima tracking setelah receipt | Tidak melihat kasus/pelapor lain atau internal reasoning |
+| Pelapor | Menulis aduan publik di media sosial, menjawab klarifikasi, menerima tracking setelah receipt | Tidak melihat kasus/pelapor lain atau internal reasoning |
 | Petugas ticket | Menangani ticket yang sudah dibuat | Tidak meng-approve/meng-override keputusan KAWAL sebelum create |
 | Researcher/operator | Memeriksa replay, trace, eksperimen, queue health, dan simulator | Raw evidence hanya bila role/policy mengizinkan |
 | Policy/authority maintainer | Melihat bundle/directory versi dan hasil evaluasi | Perubahan adalah konfigurasi terversi, bukan approval per kasus |
@@ -107,7 +107,7 @@ flowchart TD
 
 | Area | P0 content | P1/P2 extension |
 |---|---|---|
-| Case Inspector | Case list, bubble timeline, attachments, extracted fields, conflicts, processing state | Filter presets dan scoped staff workspace |
+| Case Inspector | Case list, thread timeline of root post, replies, quotes, hashtags and media, extracted fields, conflicts, processing state | Filter presets dan scoped staff workspace |
 | Decision Trace | Candidate actions, reason codes, trust inputs, policy trace, budget/cost/latency | Comparative experiment inspection |
 | Ticket Simulator | Create/update/transfer/close receipt, idempotency key, fault profile, lifecycle | Authorized real adapter through same interface |
 | System Health | Queue lag, worker pool, provider health, DLQ, retries | Alerts and operational dashboard |
@@ -118,22 +118,20 @@ Do not include an approval queue, “Approve AI decision” CTA, human escalatio
 
 ## 5. Core Workflows
 
-### 5.1 WhatsApp complaint intake
+### 5.1 Public complaint thread intake
 
-1. Pelapor mengirim beberapa bubbles dan optional photo.
-2. UI internal menunjukkan raw-message provenance dan assembly state; jangan menganggap setiap bubble sebagai case terpisah.
-3. Setelah debounce, Case Inspector menampilkan snapshot, message count, attachment count, dan coverage status.
-4. Processing state memakai label seperti `ASSEMBLING`, `ANALYZING`, `WAITING_RESULTS`, atau `WAITING_DEPENDENCY` dengan penjelasan singkat.
+1. Sistem menemukan satu thread melalui Agent-Reach dan membaca post utama beserta balasan, kutipan, hashtag, tautan, dan media.
+2. UI internal menampilkan thread sebagai satu konteks analisis dengan provenance per post. Semua post dalam thread melekat pada kasus yang sama.
+3. Case Inspector menampilkan root post, seluruh balasan yang relevan, jumlah media, hashtag, dan coverage status.
+4. Processing state memakai label seperti `COLLECTING`, `ANALYZING`, `WAITING_RESULTS`, atau `WAITING_DEPENDENCY` dengan penjelasan singkat.
 
 ### 5.2 Clarification
 
-Jika informasi wajib belum cukup, tampilkan `REQUEST CLARIFICATION` sebagai keputusan KAWAL, fields yang diminta, nomor round, waktu jatuh tempo, dan send receipt. Jika gambar decision-critical tertahan oleh policy privasi, tampilkan bahwa fakta visual diminta melalui teks tanpa meminta foto sensitif dikirim ulang. Pesan maksimal dua pertanyaan singkat per round. Jangan menampilkan tombol approval untuk mengirimnya.
-
-Reply yang di-quote atau terkait harus tampak sebagai bubble baru yang di-link ke case/revision; jika korelasi ambigu, tampilkan reason dan `association confidence`, bukan asumsi diam-diam.
+Jika informasi wajib belum cukup, tampilkan `REQUEST CLARIFICATION` sebagai keputusan KAWAL, fields yang diminta, nomor round, dan waktu jatuh tempo. Karena Agent-Reach bersifat read-only, klarifikasi ditampilkan sebagai draft command. Jika gambar decision-critical tertahan oleh policy privasi, tampilkan bahwa fakta visual diminta melalui teks tanpa meminta foto sensitif dikirim ulang. Pesan maksimal dua pertanyaan singkat per round. Jangan menampilkan tombol approval untuk mengirimnya.
 
 ### 5.3 Automatic ticket creation
 
-`EXECUTE` hanya ditampilkan confirmed ketika policy `ALLOW` dan ticket gateway memberi receipt. Sebelum itu gunakan `EXECUTING`, bukan “ticket created”. Tracking ID hanya tampil/sent sesudah receipt. Attachment terlambat memperbarui case atau ticket yang sama; jangan membuat ticket kedua.
+`EXECUTE` hanya ditampilkan confirmed ketika policy `ALLOW` dan ticket gateway memberi receipt. Sebelum itu gunakan `EXECUTING`, bukan “ticket created”. Tracking ID hanya tampil/sent sesudah receipt. Semua media dan balasan yang sudah menjadi bagian dari thread dianalisis dalam konteks kasus yang sama; jangan membuat ticket kedua untuk thread tersebut.
 
 ### 5.4 Re-evaluation, reject, and unresolved
 
@@ -152,7 +150,7 @@ Tidak ada PII dalam row preview. `Urgent` memakai label/icon tambahan; `Sensitiv
 Susunan utama:
 
 1. Header: internal reference, processing/ticket status, risk, restricted indicator, last update.
-2. Timeline bubbles: message, attachment, clarification, model result, decision, ticket event; masing-masing punya timestamp dan provenance.
+2. Timeline thread: post utama, balasan, kutipan, hashtag, media, klarifikasi, model result, decision, ticket event; masing-masing punya timestamp dan provenance.
 3. Evidence panel: text spans, attachment relevance, entity/field source, coverage, confidence, dan status egress yang aman. Raw sensitive evidence dimasking bila role tidak berhak; tampilkan `Private only` atau `Remote VLM analyzed` beserta reason code kebijakan yang aman.
 4. Fields panel: category, location, required/missing fields, authority candidate, duplicate candidate, dan conflict.
 5. Decision summary: selected mode, execution strategy bila `EXECUTE`, reason codes, policy result, and receipt.

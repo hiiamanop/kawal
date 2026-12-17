@@ -5,7 +5,7 @@ import pytest
 from contracts.models import DecisionMode, OutboundPurpose
 from services.clarification.dispatcher import ClarificationDispatcher
 from services.core.pipeline import CaseProcessingPipeline
-from services.intake.openwa import OpenWAConnector
+from services.intake.connector import InMemoryMessageConnector
 from services.intelligence.semantic_cache import InMemoryCacheStore, SemanticCacheEngine
 from services.reliability.client import ReliableTicketClient
 from services.simulator.store import TicketSimulator
@@ -13,13 +13,13 @@ from services.simulator.store import TicketSimulator
 
 def test_status_inquiry_returns_active_ticket_info_and_tracking_link() -> None:
     simulator = TicketSimulator()
-    connector = OpenWAConnector()
+    connector = InMemoryMessageConnector()
     cache_store = InMemoryCacheStore()
     semantic_cache = SemanticCacheEngine(store=cache_store)
 
     pipeline = CaseProcessingPipeline(
         ticket_client=ReliableTicketClient(simulator=simulator),
-        clarification_dispatcher=ClarificationDispatcher(openwa_connector=connector),
+        clarification_dispatcher=ClarificationDispatcher(messaging_connector=connector),
         semantic_cache=semantic_cache,
     )
 
@@ -36,7 +36,7 @@ def test_status_inquiry_returns_active_ticket_info_and_tracking_link() -> None:
     assert res_ticket.ticket_receipt is not None
     issued_ticket_id = res_ticket.ticket_receipt.ticket_id
 
-    # 2. Citizen asks for status via WhatsApp
+    # 2. Citizen asks for status
     msg_inquiry = ["min mau cek status laporan saya kemarin"]
     res_inquiry = pipeline.process_messages(
         tenant_id="tenant-bdg",

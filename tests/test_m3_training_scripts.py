@@ -779,7 +779,7 @@ def test_huggingface_dapt_execution_flow(monkeypatch: pytest.MonkeyPatch) -> Non
         training_args_call = mock_transformers.TrainingArguments.call_args
         assert training_args_call is not None
         args_kwargs = training_args_call.kwargs
-        assert args_kwargs["output_dir"] == str(out_dir)
+        assert args_kwargs["output_dir"] == str(out_dir.resolve())
         assert args_kwargs["per_device_train_batch_size"] == 8
         assert args_kwargs["gradient_accumulation_steps"] == 4
         assert args_kwargs["fp16"] is True
@@ -789,8 +789,8 @@ def test_huggingface_dapt_execution_flow(monkeypatch: pytest.MonkeyPatch) -> Non
 
         # Verify Trainer was trained and saved
         mock_trainer_instance.train.assert_called_once()
-        mock_trainer_instance.save_model.assert_called_once_with(str(out_dir))
-        mock_tokenizer_instance.save_pretrained.assert_called_once_with(str(out_dir))
+        mock_trainer_instance.save_model.assert_called_once_with(str(out_dir.resolve()))
+        mock_tokenizer_instance.save_pretrained.assert_called_once_with(str(out_dir.resolve()))
 
 
 # ---------------------------------------------------------------------------
@@ -1122,7 +1122,7 @@ def test_huggingface_ner_execution_flow(monkeypatch: pytest.MonkeyPatch) -> None
         training_args_call = mock_transformers.TrainingArguments.call_args
         assert training_args_call is not None
         args_kwargs = training_args_call.kwargs
-        assert args_kwargs["output_dir"] == str(out_dir)
+        assert args_kwargs["output_dir"] == str(out_dir.resolve())
         assert args_kwargs["per_device_train_batch_size"] == 16
         assert args_kwargs["gradient_accumulation_steps"] == 2
         assert args_kwargs["fp16"] is True
@@ -1132,8 +1132,8 @@ def test_huggingface_ner_execution_flow(monkeypatch: pytest.MonkeyPatch) -> None
 
         # Verify Trainer was trained and saved
         mock_trainer_instance.train.assert_called_once()
-        mock_trainer_instance.save_model.assert_called_once_with(str(out_dir))
-        mock_tokenizer_instance.save_pretrained.assert_called_once_with(str(out_dir))
+        mock_trainer_instance.save_model.assert_called_once_with(str(out_dir.resolve()))
+        mock_tokenizer_instance.save_pretrained.assert_called_once_with(str(out_dir.resolve()))
 
 
 # ---------------------------------------------------------------------------
@@ -1449,7 +1449,7 @@ def test_huggingface_multitask_execution_flow(monkeypatch: pytest.MonkeyPatch) -
         training_args_call = mock_transformers.TrainingArguments.call_args
         assert training_args_call is not None
         args_kwargs = training_args_call.kwargs
-        assert args_kwargs["output_dir"] == str(out_dir)
+        assert args_kwargs["output_dir"] == str(out_dir.resolve())
         assert args_kwargs["per_device_train_batch_size"] == 16
         assert args_kwargs["gradient_accumulation_steps"] == 2
         assert args_kwargs["fp16"] is True
@@ -2173,7 +2173,7 @@ def test_onnx_load_model_for_export_multitask_simulation(monkeypatch: pytest.Mon
         assert hasattr(loaded_model, "category_head")
         assert hasattr(loaded_model, "risk_head")
         assert hasattr(loaded_model, "completeness_head")
-        mock_safetensors.torch.load_file.assert_called_once_with(str(checkpoint_dir / "model.safetensors"))
+        mock_safetensors.torch.load_file.assert_called_once_with(str((checkpoint_dir / "model.safetensors").resolve()))
 
 
 def test_onnx_load_model_for_export_strict_state_dict_fails_on_mismatch(monkeypatch: pytest.MonkeyPatch) -> None:

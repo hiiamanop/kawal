@@ -38,7 +38,7 @@ def test_opa_client_uses_expected_data_api_path() -> None:
 
 def test_gateway_ticket_denies_when_hard_gate_rejects() -> None:
     from services.core.gateway_worker import ToolGatewayWorker
-    from services.intake.openwa import OpenWAConnector
+    from services.intake.connector import InMemoryMessageConnector
     from services.outbox.broker import InMemoryEventBroker
     from services.outbox.consumer import AtomicInboxConsumer
     from services.reliability.client import ReliableTicketClient
@@ -60,7 +60,7 @@ def test_gateway_ticket_denies_when_hard_gate_rejects() -> None:
     worker = ToolGatewayWorker(
         consumer=consumer,
         ticket_client=ReliableTicketClient(simulator=simulator),
-        messaging_connector=OpenWAConnector(),
+        messaging_connector=InMemoryMessageConnector(),
         policy_client=DenyPolicyClient(),  # type: ignore[arg-type]
     )
 

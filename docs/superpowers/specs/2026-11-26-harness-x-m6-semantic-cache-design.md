@@ -29,7 +29,7 @@ The research question is:
   source intent, or location mismatch.
 - Record cache provenance in the run, trace, batch summary, and evaluation.
 - Measure hit rate, LLM calls saved, cost saved, and false reuse.
-- Keep the legacy WhatsApp `case_knowledge_bank` cache untouched.
+- Keep the earlier conversation `case_knowledge_bank` cache untouched.
 
 ## 3. Non-goals
 
@@ -54,17 +54,17 @@ M6 fails if any of these happen:
 
 ## 5. Current State
 
-The repository already has a semantic cache for the legacy WhatsApp pipeline:
+The repository already has a semantic cache for the earlier conversation pipeline:
 
 - `services/intelligence/semantic_cache.py`
 - `case_knowledge_bank`
 - `FLOAT8[]` embeddings plus a PL/pgSQL cosine function
 - duplicate-ticket and causal-reuse semantics
 
-That cache is tied to WhatsApp `cases` and `tenants`, and its table has no
+That cache is tied to conversation `cases` and `tenants`, and its table has no
 pgvector index. Harness X has different needs: versioned multi-agent analysis,
 no ticket side effects, and evaluation provenance. Reusing the legacy table
-would couple two different lifecycles and risks breaking the WhatsApp pipeline.
+would couple two different lifecycles and risks breaking the conversation pipeline.
 
 ## 6. Approaches Considered
 
@@ -81,7 +81,7 @@ no foreign-key coupling, and straightforward versioning.
 
 Add pgvector and analysis columns to the existing table.
 
-Trade-off: fewer tables, but couples harness evaluation to WhatsApp cases,
+Trade-off: fewer tables, but couples harness evaluation to conversation cases,
 tenants, and duplicate-ticket semantics. Migration risk is high for little gain.
 
 ### 6.3 Local-only vector index
