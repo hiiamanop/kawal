@@ -76,4 +76,5 @@ Wait until the X session quota recovers, then retry the same command manually:
 ```
 
 If rate limiting happens again, stop and keep partial results. No labels have
-been drafted for these threads yet.
+been drafted for these threads yet. The pending annotation worksheet for the 3
+active threads is `docs/evaluations/2026-12-17-thesis-annotation-worksheet.md`.
