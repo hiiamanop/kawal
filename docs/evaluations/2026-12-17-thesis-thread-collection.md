@@ -1,8 +1,8 @@
 # KAWAL Thesis Thread Collection (2026-12-17)
 
-Status: paused for X cooldown. Active new collection is empty after owner review
-rejected the first 3 threads as non-complaints. Existing 30 pilot threads and 30
-candidate threads are unchanged.
+Status: paused again for X rate limit. Active new collection is empty after owner
+review rejected the first 3 threads as non-complaints. Existing 30 pilot threads
+and 30 candidate threads are unchanged.
 
 ## Active outputs
 
@@ -51,12 +51,25 @@ manifest was reset to empty.
 
 The initial `RATE_LIMITED` at `2026-12-17T06:50:43Z` was followed by another
 `HTTP 429: SearchTimeline fetch failed` on retry at
-`2026-12-17T07:55:48Z`. Agent-Reach local cooldown runs for 3600 seconds from
-the latest failure, until 15:55:48 WIB. No automatic retry is scheduled.
+`2026-12-17T07:55:48Z`.
+
+A third manual attempt ran at `2026-12-17T11:42:05Z` (18:42 WIB) after the
+local cooldown expired. The first query,
+`lapor jalan rusak bandung since:2026-11-17 lang:id -filter:retweets`, still
+returned `HTTP 429: SearchTimeline fetch failed — rate-limited by Twitter
+(session quota)`. The collector stopped immediately before collecting any
+thread, with `new_threads: 0`, `rate_limited: true`, and the active manifest
+unchanged and empty.
+
+Agent-Reach recorded the new local cooldown at `2026-12-17T11:42:05Z` for 3600
+seconds, ending at `12:42:05Z` (`19:42:05` WIB). No automatic retry is
+scheduled. The remaining 60-thread target is still blocked because X session
+quota has not recovered.
 
 ## Next attempt
 
-Wait until X session quota recovers, then run the filtered collection manually:
+Wait until after `19:42:05` WIB and run the filtered collection manually only
+after explicit confirmation:
 
 ```bash
 .venv/bin/python scripts/collect_eval_threads.py \
