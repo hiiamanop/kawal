@@ -48,6 +48,17 @@ Only this list is active. Historical completed work remains in git history.
 - [ ] P4.2 Synchronize docs and thesis Bab III–V with measured evidence <!-- priority=high -->
 - [ ] P4.3 Run final reproducibility audit and full CI gate <!-- priority=high -->
 
+## Phase 5 — City Operations Dashboard (Laravel Rust)
+
+Start only after Phase 4 passes unless explicitly reprioritized.
+
+- [ ] P5.1 Install Laravel Rust toolchain and scaffold dashboard on webos <!-- priority=high -->
+- [ ] P5.2 Model cities, agencies, tickets, roles, and audit events <!-- priority=high -->
+- [ ] P5.3 Implement deterministic Rust auto-routing and ticket workflow <!-- priority=high -->
+- [ ] P5.4 Build city dashboard UI from the KAWAL sprint board reference <!-- priority=high -->
+- [ ] P5.5 Deploy live on webos at hiiamanop.my.id <!-- priority=high -->
+- [ ] P5.6 Run live verification and write dashboard runbook <!-- priority=high -->
+
 ## Explicitly deferred
 
-Do not expand monitor UI, cache features, model training, live OPA, multi-channel work, or legacy pipeline until P4.3 passes.
+Do not start Phase 5 or expand legacy monitor UI, cache features, model training, live OPA, production cloud multi-tenant work, multi-channel work, or the legacy pipeline until P4.3 passes unless explicitly reprioritized.

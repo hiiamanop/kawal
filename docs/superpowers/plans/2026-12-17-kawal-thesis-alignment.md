@@ -376,13 +376,109 @@ Known defects that this plan must fix:
 
 ---
 
+## Phase 5 — City Operations Dashboard (Laravel Rust)
+
+Start only after the Phase 4 final gate passes unless the owner explicitly reprioritizes.
+
+### Task 5.1: Install Laravel Rust toolchain and scaffold on webos
+
+**Files:**
+- Create: `/home/ahmad/workspace/kawal-dashboard/` on `webos`
+- Create: deployment notes under `docs/dashboard/`
+
+**Steps:**
+- [ ] Install the official Laravel CLI and prerequisites for Laravel Rust on `webos`.
+- [ ] Confirm Rust toolchain satisfies Laravel Rust requirements and install frontend dependencies needed by the scaffold.
+- [ ] Scaffold a new Laravel Rust application with the Rust option and verify it boots locally on the server.
+- [ ] Add database configuration for the dashboard and run initial migrations in development.
+- [ ] Record exact versions, commands, and rollback notes.
+
+**Acceptance:** A fresh Laravel Rust application builds, migrates, and serves its default page on `webos`.
+
+### Task 5.2: Model cities, agencies, tickets, and audit events
+
+**Files:**
+- Create: migrations, models, seeders, and tests in `kawal-dashboard`
+
+**Steps:**
+- [ ] Create jurisdiction/city scoping so one dashboard belongs to one city or regency.
+- [ ] Create agency and unit tables with routing keys per jurisdiction.
+- [ ] Create ticket, assignment, ticket event, comment, attachment, and SLA tables.
+- [ ] Seed a configurable demo city with municipal agencies mapped to KAWAL categories.
+- [ ] Add role and permission boundaries for city admins, agency operators, and viewers.
+- [ ] Test that every query and report is isolated by jurisdiction.
+
+**Acceptance:** One city dashboard can list its own agencies and tickets with no cross-city data leakage.
+
+### Task 5.3: Implement deterministic Rust auto-routing and ticket workflow
+
+**Files:**
+- Create routing and decision domain modules in `kawal-dashboard/src`
+- Create tests in `kawal-dashboard/tests`
+
+**Steps:**
+- [ ] Port the KAWAL decision contract and authority-directory routing semantics into a deterministic Rust domain module.
+- [ ] Map `EXECUTE` to ticket creation assigned to the resolved agency unit, with idempotency keys.
+- [ ] Map `REQUEST_CLARIFICATION`, `ESCALATE_TO_HUMAN`, `RE_EVALUATE`, and `REJECT_IGNORE` to auditable records without external dispatch.
+- [ ] Record routing reason codes, policy gate outcome, and decision trace on every ticket.
+- [ ] Support manual reassignment with mandatory reason and audit event.
+- [ ] Add contract tests using frozen thread/decision fixtures and duplicate-submit tests.
+
+**Acceptance:** An incoming complaint produces a traceable ticket automatically routed to one agency, and duplicate submissions produce one ticket.
+
+### Task 5.4: Build the city operations dashboard interface
+
+**Files:**
+- Create pages, components, styles, and tests in `kawal-dashboard`
+- Reference: `/Users/ahmad/Downloads/kawal-sprint-board.html` visual and interaction pattern
+
+**Steps:**
+- [ ] Adapt the reference board layout to a city ticket board with status lanes and grouping by agency, priority, category, or assignee.
+- [ ] Add filters, search, saved views, backlog view, and reports view.
+- [ ] Build ticket detail drawer with source thread, evidence, routing trace, status timeline, comments, attachments, and reassignment.
+- [ ] Adapt the Pulse panel to city operations metrics: agency workload, overdue tickets, blocked tickets, and completion trend.
+- [ ] Add ticket intake form and clarify/escalation queues.
+- [ ] Verify keyboard navigation, responsive layout, empty states, and loading/error states.
+
+**Acceptance:** City operators can filter, open, assign, follow up, and close tickets entirely from one dashboard.
+
+### Task 5.5: Deploy live on webos with the target domain
+
+**Files:**
+- Create service unit, reverse proxy or tunnel configuration, and deployment runbook on `webos`
+
+**Steps:**
+- [ ] Configure the application database and persistent storage on `webos`.
+- [ ] Build release binary and frontend assets and run as a managed service with restart policy.
+- [ ] Configure TLS and route the live application to the target domain under `hiiamanop.my.id` without disrupting existing Telaah services.
+- [ ] Verify DNS and TLS, authentication, city isolation, ticket creation, manual status update, and backup/restore.
+- [ ] Record a smoke-test script and rollback procedure.
+
+**Acceptance:** The dashboard is reachable over HTTPS at the agreed domain on `hiiamanop.my.id`, survives restart, and back up/restore is verified.
+
+### Task 5.6: Live verification and dashboard runbook
+
+**Files:**
+- Create: `docs/evaluations/2026-12-17-dashboard-deployment.md`
+
+**Steps:**
+- [ ] Run production build, application tests, and health checks.
+- [ ] Verify one end-to-end scenario from complaint intake through agency assignment, follow-up, and resolution.
+- [ ] Verify secrets are stored outside the repository and not exposed in logs or pages.
+- [ ] Document architecture, deployment commands, backup, monitoring, and known limitations.
+- [ ] Confirm no real government integration or outbound citizen messages were enabled.
+
+**Acceptance:** The live dashboard has a verified end-to-end city workflow and a concise operational runbook.
+
+---
+
 ## Deferred Until the Final Gate Passes
 
-Do not work on these during Phases 0–4:
+Do not start Phase 5 or work on these during Phases 0–4 unless explicitly reprioritized:
 
-- Monitor console UI expansion.
+- Legacy monitor console UI expansion outside the Phase 5 city dashboard track.
 - pgvector cache tuning or new semantic-cache features.
 - Training or fine-tuning IndoBERT and NER models.
-- Live OPA deployment, Kafka/Redpanda expansion, or multi-tenant deployment.
+- Live OPA deployment, Kafka/Redpanda expansion, or production cloud multi-tenant deployment.
 - Additional social channels beyond the evaluated X thread path.
 - Revival of the earlier message-arrival and outbox pipeline.
