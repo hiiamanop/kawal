@@ -135,20 +135,24 @@ The React interface follows the reference layout and interaction grammar:
 - View tabs Papan, Backlog, and Laporan with arrow-key tab navigation.
 - Board toolbar with grouping select (Dinas, Prioritas, Kategori) and Atur
   papan settings.
-- Papan combines a routed-work Kanban board with a backlog table. The Kanban
-  columns are Diproses and Selesai, grouped into collapsible lanes by dinas,
-  priority, or category, with card selection, add buttons, and empty states.
-- Tickets without an assigned dinas, tickets awaiting clarification or
-  escalation, and rejected non-complaints are not Kanban cards and have no
-  Perlu tindakan, Ditolak, or Backlog column. They appear below the board in a
-  full-width backlog table titled Perlu tindakan, using the same row layout as
-  the Backlog tab, with status chips and a Tindak lanjuti action opening the
-  ticket drawer. The label Belum ditugaskan is not shown on the board.
+- Papan combines a three-column routed-work Kanban board with two row tables
+  below it. Kanban columns are Backlog (status assigned, already routed and
+  assigned to a dinas but not started), Diproses (status in_progress, moved by
+  the dinas when work begins), and Selesai (resolved or closed, moved by the
+  dinas when finished). Lanes group by dinas, priority, or category and can
+  collapse. Dragging across columns performs the corresponding status update.
+- Below the board, two full-width tables use the Backlog tab row layout with
+  status chips. Perlu tindakan holds ambiguous or unassigned tickets that need
+  human escalation to decide which dinas handles them (currently 4 waiting
+  clarification or escalated tickets) with a Tindak lanjuti action opening the
+  drawer. Ditolak holds rejected non-complaints (22) with a Lihat detail
+  action. Neither group appears as a Kanban column or card, and the label
+  Belum ditugaskan is not shown on the board.
 - Rejected records are kept out of Selesai, completion metrics, workload, and
   attention queues. Completion counts valid tickets only.
 - Kanban lane cells retain a five-card display limit with internal vertical
   scrolling for larger cells; current routed cells hold at most two cards. The
-  backlog table lists every matching row like the Backlog tab.
+  row tables list every matching row like the Backlog tab.
 - Cards showing category mark and label, public code, title, priority, SLA
   countdown bar, attention flags, agency avatar, and SLA pill. Card visibility
   of label, priority, progress, agency, and SLA info is configurable.

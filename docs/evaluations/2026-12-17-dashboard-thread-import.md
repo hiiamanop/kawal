@@ -57,18 +57,22 @@ resolved example for the workflow test.
 
 ## Board adjustments made for this test
 
-- Papan separates routed Kanban work from backlog-style rows. The Kanban
-  columns are Diproses and Selesai only; there is no Perlu tindakan, Ditolak,
-  or Backlog Kanban column. Tickets without an assigned dinas (including
-  waiting clarification and escalated tickets) and rejected non-complaints
-  appear below the board in a full-width backlog table titled Perlu tindakan,
-  using the Backlog tab row layout with status chips and a Tindak lanjuti
-  action. The label Belum ditugaskan is not displayed on the board.
+- Papan uses a three-column routed-work Kanban board. Routed tickets assigned
+  to a dinas start in Backlog; dragging a card to Diproses sets in_progress,
+  and dragging to Selesai sets resolved. Lanes group assigned work by dinas,
+  priority, or category.
+- Two full-width backlog-style tables sit below the board. Perlu tindakan
+  contains only ambiguous or unassigned tickets that need human escalation to
+  decide the handling dinas (currently 4 waiting clarification or escalated
+  tickets), with status chips and a Tindak lanjuti action opening the drawer.
+  Ditolak contains the 22 rejected non-complaints with a Lihat detail action.
+  Neither group is a Kanban column, and the label Belum ditugaskan is not
+  shown on the board.
 - Rejected non-complaints remain excluded from completion metrics, workload,
   and attention queues. Resolved and closed tickets remain in Selesai.
 - Kanban lane cells retain the five-card display limit with internal vertical
   scrolling when a cell has more cards. Current Kanban cells hold at most two
-  cards; the backlog table lists all 26 rows like the Backlog tab.
+  cards; the row tables list all matching rows like the Backlog tab.
 - Made the workspace footer fixed to the bottom of the viewport across content
   heights, with content, bulk bar, and toast spacing adjusted so nothing stays
   hidden behind it.
@@ -77,14 +81,15 @@ resolved example for the workflow test.
 
 Headless Chrome at 1440x1100 on the public URL reported:
 
-- Kanban columns and counts: Diproses 4, Selesai 1. Lanes DSDABM (2 in
-  Diproses), DLH (1 in Selesai), and DINSOS (2 in Diproses).
-- Backlog table: eyebrow `Tabel backlog`, title and badge `Perlu tindakan`, 26
-  rows, meta `26 tiket · 4 belum ditangani · 22 ditolak`, first row status chip
-  `Eskalasi`, row action `Tindak lanjuti`. No `Belum ditugaskan` text remains
-  in the board body.
+- Kanban columns and counts: Backlog 4, Diproses 0, Selesai 1. Lanes DSDABM
+  (2 in Backlog), DLH (1 in Selesai), and DINSOS (2 in Backlog).
+- Perlu tindakan table: 4 rows, meta `4 tiket · ambigu atau perlu diputuskan
+  dinasnya`, statuses `Eskalasi` and `Menunggu Klarifikasi`, action `Tindak
+  lanjuti`. Ditolak table: 22 rows, meta `22 tiket · 22 non-aduan`, status
+  `Ditolak`, action `Lihat detail`. No `Belum ditugaskan` text remains in the
+  board body.
 - Pulse: `1 / 9 tiket`, 11% completion, 8 active, 22 rejected, with mini groups
-  Perlu tindakan 26, Diproses 4, Selesai 1.
+  Backlog 4, Diproses 0, Perlu tindakan 4, Selesai 1.
 - Footer: `position: fixed`, bottom edge equals the 1100px viewport both at
   top and after scrolling to the bottom of the page.
 - Zero console errors or runtime exceptions.
@@ -94,7 +99,6 @@ Headless Chrome at 1440x1100 on the public URL reported:
 - This is a controlled demo import of reviewed threads. The Python thesis
   evidence dataset and frozen manifests are unchanged.
 - Users can still add, follow up, reassign, or close these demo tickets through
-  the dashboard. The table below the Kanban board holds the 26 unassigned,
-  clarification, escalation, and rejected records; Diproses and Selesai show
-  the routed work. The quick view Perlu tindakan and status filter Ditolak
-  still narrow the table when needed.
+  the dashboard. Routed assigned tickets start in the Backlog column and move
+  to Diproses then Selesai as the dinas updates them. The quick view Perlu
+  tindakan and status filter Ditolak narrow the backlog tables when needed.
