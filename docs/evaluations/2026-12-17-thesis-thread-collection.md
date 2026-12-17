@@ -46,14 +46,21 @@ were kept:
 
 ## Rate limit state
 
-Agent-Reach records `RATE_LIMITED` at `2026-12-17T06:50:43Z` and enforces a
-3600-second local cooldown, so the channel is blocked until
+Agent-Reach recorded the first `RATE_LIMITED` at `2026-12-17T06:50:43Z` and
+enforces a 3600-second local cooldown, so the channel was blocked until
 `2026-12-17T07:50:43Z` or 14:50:43 WIB. A single manual check at 14:33 WIB was
 rejected by that cooldown. No bypass was attempted.
 
+A retry at 14:55 WIB with the recency-filtered query bank failed immediately on
+the first search with `HTTP 429: SearchTimeline fetch failed — rate-limited by
+Twitter (session quota)`. It collected 0 new threads, refreshed the cooldown
+timestamp to `2026-12-17T07:55:48Z`, and left the 3 active threads unchanged.
+Agent-Reach local cooldown now runs until 15:55:48 WIB. No automatic retry was
+scheduled.
+
 ## Next attempt
 
-Retry once after 14:55 WIB with:
+Wait until the X session quota recovers, then retry the same command manually:
 
 ```bash
 .venv/bin/python scripts/collect_eval_threads.py \
