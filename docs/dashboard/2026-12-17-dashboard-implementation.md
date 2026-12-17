@@ -135,9 +135,12 @@ The React interface follows the reference layout and interaction grammar:
 - View tabs Papan, Backlog, and Laporan with arrow-key tab navigation.
 - Board toolbar with grouping select (Dinas, Prioritas, Kategori) and Atur
   papan settings.
-- Board with four status columns (Backlog, Diproses, Perlu tindakan, Selesai),
-  colored column headers and cells, collapsible swimlanes, card selection,
-  per-column add buttons, and empty states.
+- Board with five status columns (Backlog, Diproses, Perlu tindakan, Selesai,
+  Ditolak), colored column headers and cells, collapsible swimlanes, card
+  selection, per-column add buttons, and empty states. Rejected non-complaints
+  are kept out of Selesai and out of completion metrics.
+- Each lane/status cell shows at most five cards and scrolls vertically inside
+  the cell when more tickets are present, using measured card heights.
 - Cards showing category mark and label, public code, title, priority, SLA
   countdown bar, attention flags, agency avatar, and SLA pill. Card visibility
   of label, priority, progress, agency, and SLA info is configurable.
@@ -162,8 +165,12 @@ The React interface follows the reference layout and interaction grammar:
   to another dinas with a shared reason.
 - City pulse sidebar with completion meter, column counts, workload per dinas,
   attention queue, live state, collapse rail, and mobile overlay scrim.
-- Matching footer with keyboard hints, page title footer, toast notifications,
-  and confirm dialogs for destructive checklist and reference deletes.
+- Fixed footer pinned to the bottom of the workspace viewport with keyboard
+  hints, page date, toast notifications, and confirm dialogs for destructive
+  checklist and reference deletes.
+- Optional `source_channel` intake field for imported source threads; default
+  remains `web`. The 30-thread dashboard rehearsal is recorded in
+  `docs/evaluations/2026-12-17-dashboard-thread-import.md`.
 
 ## Verification
 
@@ -171,7 +178,8 @@ From `/home/ahmad/workspace/kawal-dashboard` on `webos`:
 
 - `cargo test` passed 15 tests: 7 ticketing domain tests, 3 dashboard/HTTP
   tests, 3 collaboration tests (checklist, references, bulk actions, props), 1
-  API test, and 1 root redirect test.
+  API test, and 1 root redirect test. The Python dashboard import script has 3
+  additional passing unit tests.
 - `npm run types:check` passed with no TypeScript errors.
 - `npm run build` produced `public/build/manifest.json` with entries for app,
   CityBoard, Login, Error, and KawalIcons chunks.
