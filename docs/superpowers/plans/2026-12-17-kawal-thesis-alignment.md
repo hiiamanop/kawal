@@ -208,11 +208,11 @@ Known defects that this plan must fix:
 - Test: `tests/test_thread_decision.py`
 
 **Steps:**
-- [ ] Load trust observations from an explicit versioned fixture or prior configuration, not from hardcoded numbers inside the runner.
-- [ ] Call `estimate_contextual_trust`, `diagnose_conflict`, `expected_value_of_information`, and `evaluate_egress` from the active path.
-- [ ] Add tests proving `P` reaches each decision mode and records trust, conflict, VOI, and policy reason codes in the trace.
-- [ ] Add an ablation switch configuration for disabling contextual trust, conflict diagnosis, VOI, or the hard gate.
-- [ ] Ensure no gold field is read by the active path.
+- [x] Load trust observations from an explicit versioned fixture or prior configuration, not from hardcoded numbers inside the runner.
+- [x] Call `estimate_contextual_trust`, `diagnose_conflict`, `expected_value_of_information`, and `evaluate_egress` from the active path.
+- [x] Add tests proving `P` reaches each decision mode and records trust, conflict, VOI, and policy reason codes in the trace.
+- [x] Add an ablation switch configuration for disabling contextual trust, conflict diagnosis, VOI, or the hard gate.
+- [x] Ensure no gold field is read by the active path.
 
 **Acceptance:** The active runtime uses the thesis components and every decision trace shows why the mode was selected.
 

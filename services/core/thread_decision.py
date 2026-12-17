@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+import json
 from hashlib import sha256
+from pathlib import Path
 import time
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from contracts.harness import (
     ExtractionOutput,
@@ -20,7 +22,17 @@ from services.core.decision import (
     ConflictInput,
     ConflictType,
     DecisionInput,
+    DecisionPlan,
+    EgressRequest,
+    EscalationCandidate,
+    TrustContext,
+    TrustObservation,
+    TrustResult,
+    decide,
     diagnose_conflict,
+    estimate_contextual_trust,
+    evaluate_egress,
+    expected_value_of_information,
 )
 from services.core.policy import AUTHORITY_DIRECTORY, evaluate_ticket_creation
 from services.harness.agents import (
@@ -30,6 +42,7 @@ from services.harness.agents import (
 )
 from services.harness.location import assess_location
 from services.harness.ports import Agent, AgentTask
+from services.harness.security import contains_pii
 from services.harness.source_intent import assess_source_intent
 
 
@@ -38,6 +51,120 @@ class ThreadSignalExtractionError(RuntimeError):
         super().__init__(f"{role} agent failed: {code}")
         self.code = code
         self.role = role
+
+
+DEFAULT_TRUST_PRIORS_PATH = (
+    Path(__file__).resolve().parents[2] / "fixtures" / "thread_trust_priors.json"
+)
+
+
+class TrustPriorObservation(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    agent_id: str = Field(min_length=1)
+    task: str = Field(min_length=1)
+    category: Category
+    language_style: str = Field(min_length=1)
+    risk_band: RiskLevel
+    successes: int = Field(ge=0)
+    total: int = Field(ge=0)
+    ece: float = Field(ge=0.0, le=1.0)
+    drift_penalty: float = Field(ge=0.0, le=1.0)
+
+    @model_validator(mode="after")
+    def successes_do_not_exceed_total(self) -> "TrustPriorObservation":
+        if self.successes > self.total:
+            raise ValueError("successes must not exceed total")
+        return self
+
+    def to_observation(self) -> TrustObservation:
+        return TrustObservation(
+            context=TrustContext(
+                agent_version=self.agent_id,
+                task=self.task,
+                category=self.category.value,
+                language_style=self.language_style,
+                risk_band=self.risk_band.value,
+            ),
+            successes=self.successes,
+            total=self.total,
+            ece=self.ece,
+            drift_penalty=self.drift_penalty,
+        )
+
+
+class TrustPriorConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    version: str = Field(min_length=1)
+    parent_successes: int = Field(ge=0)
+    parent_total: int = Field(ge=0)
+    evidence_quality: float = Field(ge=0.0, le=1.0)
+    prior_strength: float = Field(default=20.0, gt=0.0)
+    min_context_support: int = Field(default=30, ge=0)
+    observations: tuple[TrustPriorObservation, ...] = ()
+
+    @model_validator(mode="after")
+    def parent_counts_valid(self) -> "TrustPriorConfig":
+        if self.parent_successes > self.parent_total:
+            raise ValueError("parent_successes must not exceed parent_total")
+        return self
+
+    @classmethod
+    def from_file(cls, path: str | Path) -> "TrustPriorConfig":
+        payload = json.loads(Path(path).read_text(encoding="utf-8"))
+        return cls.model_validate(payload)
+
+    def observation_for(
+        self,
+        *,
+        agent_id: str,
+        task: str,
+        category: Category,
+        language_style: str,
+        risk_band: RiskLevel,
+    ) -> TrustObservation | None:
+        for item in self.observations:
+            if (
+                item.agent_id == agent_id
+                and item.task == task
+                and item.category == category
+                and item.language_style == language_style
+                and item.risk_band == risk_band
+            ):
+                return item.to_observation()
+        return None
+
+    def estimate(
+        self,
+        *,
+        agent_id: str,
+        task: str,
+        category: Category,
+        language_style: str,
+        risk_band: RiskLevel,
+        use_contextual: bool,
+    ) -> tuple[TrustResult, bool]:
+        observation = (
+            self.observation_for(
+                agent_id=agent_id,
+                task=task,
+                category=category,
+                language_style=language_style,
+                risk_band=risk_band,
+            )
+            if use_contextual
+            else None
+        )
+        result = estimate_contextual_trust(
+            observation,
+            parent_successes=self.parent_successes,
+            parent_total=self.parent_total,
+            evidence_quality=self.evidence_quality,
+            prior_strength=self.prior_strength,
+            min_context_support=self.min_context_support,
+        )
+        return result, observation is not None
 
 
 class ThreadDecisionConfig(BaseModel):
@@ -50,7 +177,15 @@ class ThreadDecisionConfig(BaseModel):
     budget_egress_bytes: int = Field(default=1_000_000, ge=0)
     clarification_available: bool = True
     human_escalation_required: bool = False
-    provisional_trust_weight: float = Field(default=0.5, ge=0.0, le=1.0)
+    language_style: str = "informal"
+    use_contextual_trust: bool = True
+    use_conflict_diagnosis: bool = True
+    use_voi_escalation: bool = True
+    use_hard_policy_gate: bool = True
+    retrieval_expected_gain: float = 2.5
+    retrieval_cost_usd: float = Field(default=0.002, ge=0.0)
+    retrieval_latency_ms: float = Field(default=80.0, ge=0.0)
+    voi_threshold: float = 0.5
 
 
 class ThreadSignalResult(BaseModel):
@@ -59,6 +194,7 @@ class ThreadSignalResult(BaseModel):
     thread_id: str
     case_id: str
     decision_input: DecisionInput
+    decision_plan: DecisionPlan
     triage: TriageOutput
     extraction: ExtractionOutput
     verification: VerificationOutput
@@ -91,10 +227,23 @@ class ThreadSignalExtractor:
         triage_agent: Agent | None = None,
         extraction_agent: Agent | None = None,
         verifier_agent: Agent | None = None,
+        trust_priors: TrustPriorConfig | None = None,
+        trust_priors_path: str | Path | None = None,
     ) -> None:
         self._triage = triage_agent or RuleTriageAgent()
         self._extraction = extraction_agent or RuleExtractionAgent()
         self._verifier = verifier_agent or RuleVerifierAgent()
+        if trust_priors is not None:
+            self._trust_priors = trust_priors
+        else:
+            path = (
+                Path(trust_priors_path)
+                if trust_priors_path is not None
+                else DEFAULT_TRUST_PRIORS_PATH
+            )
+            if not path.is_file():
+                raise RuntimeError(f"Trust prior fixture not found: {path}")
+            self._trust_priors = TrustPriorConfig.from_file(path)
 
     def extract(
         self,
@@ -186,7 +335,23 @@ class ThreadSignalExtractor:
         else:
             is_complaint = triage.is_complaint or verification.is_complaint
 
-        conflicts = []
+        triage_trust, triage_matched = self._trust_priors.estimate(
+            agent_id=self._triage.agent_id,
+            task="triage",
+            category=category,
+            language_style=cfg.language_style,
+            risk_band=triage.risk,
+            use_contextual=cfg.use_contextual_trust,
+        )
+        verifier_trust, verifier_matched = self._trust_priors.estimate(
+            agent_id=self._verifier.agent_id,
+            task="verification",
+            category=category,
+            language_style=cfg.language_style,
+            risk_band=triage.risk,
+            use_contextual=cfg.use_contextual_trust,
+        )
+
         conflict_inputs: list[ConflictInput] = []
         if triage.is_complaint != verification.is_complaint:
             conflict_inputs.append(
@@ -195,8 +360,8 @@ class ThreadSignalExtractor:
                     field="is_complaint",
                     left_value=str(triage.is_complaint).lower(),
                     right_value=str(verification.is_complaint).lower(),
-                    left_trust=cfg.provisional_trust_weight,
-                    right_trust=cfg.provisional_trust_weight,
+                    left_trust=triage_trust.reliability_weight,
+                    right_trust=verifier_trust.reliability_weight,
                     consequence_weight=1.0,
                     evidence_refs=("triage.is_complaint", "verification.is_complaint"),
                 )
@@ -208,17 +373,32 @@ class ThreadSignalExtractor:
                     field="category",
                     left_value=triage.category.value,
                     right_value=verification.category.value,
-                    left_trust=cfg.provisional_trust_weight,
-                    right_trust=cfg.provisional_trust_weight,
+                    left_trust=triage_trust.reliability_weight,
+                    right_trust=verifier_trust.reliability_weight,
                     consequence_weight=0.9,
                     evidence_refs=("triage.category", "verification.category"),
                     route_changes=True,
                 )
             )
-        for conflict_input in conflict_inputs:
-            record = diagnose_conflict(conflict_input)
-            if record is not None:
-                conflicts.append(record)
+        conflicts = []
+        if cfg.use_conflict_diagnosis:
+            for conflict_input in conflict_inputs:
+                record = diagnose_conflict(conflict_input)
+                if record is not None:
+                    conflicts.append(record)
+
+        egress_request = EgressRequest(
+            provider="local",
+            model_id="rule-agents",
+            data_class="public",
+            has_pii=contains_pii(source_text),
+        )
+        egress_decision = evaluate_egress(egress_request)
+        policy_allowed = (
+            authority_valid and egress_decision.allowed
+            if cfg.use_hard_policy_gate
+            else True
+        )
 
         policy_input = PolicyInput(
             tenant_id=cfg.tenant_id,
@@ -232,9 +412,20 @@ class ThreadSignalExtractor:
             idempotency_key=f"{cfg.tenant_id}:{case_id}:ticket:create:v1",
         )
         ticket_policy_preview = evaluate_ticket_creation(policy_input)
-        # Missing facts are a semantic action concern handled by DecisionInput,
-        # not a hard policy violation. The hard gate currently checks authority.
-        policy_allowed = authority_valid
+
+        escalation_candidates: tuple[EscalationCandidate, ...] = ()
+        if cfg.use_voi_escalation and (conflicts or not evidence_covered):
+            escalation_candidates = (
+                EscalationCandidate(
+                    task_id="local_evidence_verification",
+                    expected_utility_gain=cfg.retrieval_expected_gain,
+                    cost_usd=cfg.retrieval_cost_usd,
+                    latency_ms=cfg.retrieval_latency_ms,
+                    egress_bytes=0,
+                    queue_delay_ms=0.0,
+                    policy_allowed=policy_allowed,
+                ),
+            )
 
         decision_input = DecisionInput(
             case_id=case_id,
@@ -245,7 +436,7 @@ class ThreadSignalExtractor:
             policy_allowed=policy_allowed,
             is_complaint=is_complaint,
             conflicts=tuple(conflicts),
-            escalation_candidates=(),
+            escalation_candidates=escalation_candidates,
             budget=BudgetState(
                 remaining_usd=cfg.budget_usd,
                 remaining_latency_ms=cfg.budget_latency_ms,
@@ -254,8 +445,37 @@ class ThreadSignalExtractor:
             clarification_available=cfg.clarification_available,
             risk_level=triage.risk,
             human_escalation_required=cfg.human_escalation_required,
+            voi_threshold=cfg.voi_threshold,
         )
+        decision_plan = decide(decision_input)
 
+        trust_trace = {
+            "fixture_version": self._trust_priors.version,
+            "contextual_trust_enabled": cfg.use_contextual_trust,
+            "triage": {
+                **triage_trust.model_dump(mode="json"),
+                "context_matched": triage_matched,
+            },
+            "verifier": {
+                **verifier_trust.model_dump(mode="json"),
+                "context_matched": verifier_matched,
+            },
+        }
+        voi_trace = {
+            "enabled": cfg.use_voi_escalation,
+            "threshold": cfg.voi_threshold,
+            "candidates": [
+                {
+                    "task_id": candidate.task_id,
+                    "expected_utility_gain": candidate.expected_utility_gain,
+                    "cost_usd": candidate.cost_usd,
+                    "latency_ms": candidate.latency_ms,
+                    "policy_allowed": candidate.policy_allowed,
+                    "voi": expected_value_of_information(candidate),
+                }
+                for candidate in escalation_candidates
+            ],
+        }
         trace: dict[str, Any] = {
             "thread_id": thread.thread_id,
             "case_id": case_id,
@@ -278,12 +498,14 @@ class ThreadSignalExtractor:
                 "authority_valid": authority_valid,
             },
             "policy": {
+                "hard_gate_enabled": cfg.use_hard_policy_gate,
                 "policy_allowed": policy_allowed,
-                "reason_codes": (
-                    ["AUTHORITY_DIRECTORY_VALID"]
-                    if policy_allowed
-                    else ["HARD_POLICY_OR_AUTHORITY_BLOCK"]
-                ),
+                "egress": {
+                    "allowed": egress_decision.allowed,
+                    "rule_ids": list(egress_decision.rule_ids),
+                    "reason_codes": list(egress_decision.reason_codes),
+                    "has_pii": egress_request.has_pii,
+                },
                 "ticket_policy_preview": {
                     "decision": ticket_policy_preview.decision,
                     "rule_ids": list(ticket_policy_preview.rule_ids),
@@ -298,14 +520,18 @@ class ThreadSignalExtractor:
                 "authority_valid": authority_valid,
                 "policy_allowed": policy_allowed,
             },
+            "trust": trust_trace,
+            "conflict_diagnosis_enabled": cfg.use_conflict_diagnosis,
             "conflict_inputs": [
                 input_.model_dump(mode="json") for input_ in conflict_inputs
             ],
             "conflicts": [conflict.model_dump(mode="json") for conflict in conflicts],
+            "voi": voi_trace,
             "budget": decision_input.budget.model_dump(mode="json"),
             "clarification_available": cfg.clarification_available,
             "risk_level": triage.risk.value,
             "human_escalation_required": cfg.human_escalation_required,
+            "decision": decision_plan.model_dump(mode="json"),
         }
         usage = (
             triage_result.usage,
@@ -316,6 +542,7 @@ class ThreadSignalExtractor:
             thread_id=thread.thread_id,
             case_id=case_id,
             decision_input=decision_input,
+            decision_plan=decision_plan,
             triage=triage,
             extraction=extraction,
             verification=verification,

@@ -13,8 +13,8 @@ from services.core.thread_decision import (
 
 
 class StubAgent:
-    def __init__(self, role: str, output: dict) -> None:
-        self.agent_id = f"stub-{role}"
+    def __init__(self, role: str, output: dict, agent_id: str | None = None) -> None:
+        self.agent_id = agent_id or f"stub-{role}"
         self.role = role
         self.output = output
 
@@ -208,3 +208,161 @@ def test_same_thread_yields_deterministic_decision_input_and_trace() -> None:
     assert first.trace == second.trace
     assert first.category == second.category
     assert first.missing_fields == second.missing_fields
+
+
+def _conflict_extractor(**kwargs: object) -> ThreadSignalExtractor:
+    triage = StubAgent(
+        "triage",
+        {
+            "is_complaint": True,
+            "category": Category.ROAD.value,
+            "risk": RiskLevel.MEDIUM.value,
+            "confidence": 0.8,
+            "reason_codes": ["COMPLAINT_CUE"],
+        },
+        agent_id="rule-triage-v1",
+    )
+    verifier = StubAgent(
+        "verifier",
+        {
+            "is_complaint": True,
+            "category": Category.WASTE.value,
+            "evidence_supported": True,
+            "issues": ["CATEGORY_CONFLICT"],
+            "confidence": 0.6,
+        },
+        agent_id="rule-verifier-v1",
+    )
+    return ThreadSignalExtractor(
+        triage_agent=triage,
+        verifier_agent=verifier,
+        **kwargs,  # type: ignore[arg-type]
+    )
+
+
+def test_contextual_trust_comes_from_versioned_fixture_and_weights_conflicts() -> None:
+    thread = _thread("Lapor jalan rusak di Jl. Kopo Bandung, RT 02 RW 05, tolong diperbaiki.")
+    result = _conflict_extractor().extract(thread)
+
+    trust = result.trace["trust"]
+    assert trust["fixture_version"] == "thread-trust-priors-v1"
+    assert trust["contextual_trust_enabled"] is True
+    assert trust["triage"]["context_matched"] is True
+    assert trust["verifier"]["context_matched"] is True
+    assert trust["triage"]["support"] == 40
+    assert trust["triage"]["used_parent"] is False
+    assert trust["verifier"]["support"] == 40
+    assert 0.0 < trust["triage"]["reliability_weight"] < 1.0
+    assert 0.0 < trust["verifier"]["reliability_weight"] < 1.0
+
+    conflict_input = result.trace["conflict_inputs"][0]
+    assert conflict_input["left_trust"] == trust["triage"]["reliability_weight"]
+    assert conflict_input["right_trust"] == trust["verifier"]["reliability_weight"]
+
+
+def test_contextual_trust_ablation_uses_parent_prior_only() -> None:
+    thread = _thread("Lapor jalan rusak di Jl. Kopo Bandung, RT 02 RW 05, tolong diperbaiki.")
+    context = _conflict_extractor().extract(thread)
+    ablated = _conflict_extractor().extract(
+        thread,
+        ThreadDecisionConfig(use_contextual_trust=False),
+    )
+
+    trust = ablated.trace["trust"]
+    assert trust["contextual_trust_enabled"] is False
+    assert trust["triage"]["context_matched"] is False
+    assert trust["triage"]["used_parent"] is True
+    assert trust["triage"]["support"] == 0
+    assert trust["verifier"]["used_parent"] is True
+    assert (
+        trust["triage"]["reliability_weight"]
+        != context.trace["trust"]["triage"]["reliability_weight"]
+    )
+
+
+def test_conflict_diagnosis_and_voi_ablation_switches() -> None:
+    thread = _thread("Lapor jalan rusak di Jl. Kopo Bandung, RT 02 RW 05, tolong diperbaiki.")
+    enabled = _conflict_extractor().extract(thread)
+    assert len(enabled.decision_input.conflicts) == 1
+    assert enabled.decision_plan.mode == DecisionMode.RE_EVALUATE
+    assert "POSITIVE_VOI" in enabled.decision_plan.reason_codes
+    voice = enabled.trace["voi"]
+    assert voice["enabled"] is True
+    assert voice["candidates"][0]["task_id"] == "local_evidence_verification"
+    assert voice["candidates"][0]["voi"] > voice["threshold"]
+
+    no_conflict = _conflict_extractor().extract(
+        thread,
+        ThreadDecisionConfig(use_conflict_diagnosis=False),
+    )
+    assert no_conflict.decision_input.conflicts == ()
+    assert no_conflict.trace["conflict_diagnosis_enabled"] is False
+    assert no_conflict.decision_plan.mode != enabled.decision_plan.mode
+
+    no_voi = _conflict_extractor().extract(
+        thread,
+        ThreadDecisionConfig(use_voi_escalation=False),
+    )
+    assert len(no_voi.decision_input.conflicts) == 1
+    assert no_voi.trace["voi"]["enabled"] is False
+    assert no_voi.trace["voi"]["candidates"] == []
+    assert no_voi.decision_plan.mode == DecisionMode.REQUEST_CLARIFICATION
+
+
+def test_hard_policy_gate_blocks_pii_egress_and_can_be_ablated() -> None:
+    thread = _thread(
+        "Lapor jalan rusak di Jl. Kopo Bandung, RT 02 RW 05, hubungi 081234567890, tolong diperbaiki."
+    )
+    gated = ThreadSignalExtractor().extract(thread)
+    assert gated.trace["policy"]["egress"]["allowed"] is False
+    assert "PII_EGRESS_BLOCKED" in gated.trace["policy"]["egress"]["reason_codes"]
+    assert gated.decision_input.policy_allowed is False
+    assert gated.decision_plan.mode != DecisionMode.EXECUTE
+
+    ablated = ThreadSignalExtractor().extract(
+        thread,
+        ThreadDecisionConfig(use_hard_policy_gate=False),
+    )
+    assert ablated.trace["policy"]["hard_gate_enabled"] is False
+    assert ablated.trace["policy"]["egress"]["allowed"] is False
+    assert ablated.decision_input.policy_allowed is True
+    assert ablated.decision_plan.mode == DecisionMode.EXECUTE
+
+
+def test_active_path_reaches_all_five_modes_and_records_reasons() -> None:
+    extractor = ThreadSignalExtractor()
+    clear_thread = _thread(
+        "Lapor jalan rusak parah di Jl. Kopo Bandung, RT 02 RW 05, tolong segera diperbaiki."
+    )
+    results = [
+        extractor.extract(clear_thread),
+        extractor.extract(
+            _thread("Menurut saya banjir di Bandung makin parah, seharusnya ditangani.")
+        ),
+        extractor.extract(
+            _thread("Lapor jalan rusak di dekat pasar, mohon diperbaiki.")
+        ),
+        extractor.extract(
+            clear_thread,
+            ThreadDecisionConfig(human_escalation_required=True),
+        ),
+        _conflict_extractor().extract(
+            _thread("Lapor jalan rusak di Jl. Kopo Bandung, RT 02 RW 05, tolong diperbaiki.")
+        ),
+    ]
+
+    modes = {result.decision_plan.mode for result in results}
+    assert modes == {
+        DecisionMode.EXECUTE,
+        DecisionMode.RE_EVALUATE,
+        DecisionMode.REQUEST_CLARIFICATION,
+        DecisionMode.ESCALATE_TO_HUMAN,
+        DecisionMode.REJECT_IGNORE,
+    }
+    for result in results:
+        trace = result.trace
+        assert trace["decision"]["mode"] == result.decision_plan.mode.value
+        for key in ("trust", "conflicts", "voi", "policy", "decision"):
+            assert key in trace
+        assert "gold" not in str(result.decision_input.model_dump()).lower()
+        assert "gold" not in str(trace).lower()

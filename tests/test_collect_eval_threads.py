@@ -175,3 +175,13 @@ def test_replay_thread_source_rejects_missing_fixture(tmp_path: Path) -> None:
         assert exc.code == "FIXTURE_NOT_FOUND"
     else:
         raise AssertionError("expected SourceError")
+
+
+def test_default_queries_cover_all_categories_and_include_citizen_queries() -> None:
+    from contracts.models import Category
+    from scripts.collect_eval_threads import DEFAULT_QUERIES
+
+    assert {spec.category_hint for spec in DEFAULT_QUERIES} == set(Category)
+    assert len({spec.query for spec in DEFAULT_QUERIES}) == len(DEFAULT_QUERIES)
+    assert all(spec.category_hint is not None for spec in DEFAULT_QUERIES)
+    assert sum("lapor" in spec.query for spec in DEFAULT_QUERIES) >= 12

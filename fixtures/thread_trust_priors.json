@@ -1,0 +1,54 @@
+{
+  "version": "thread-trust-priors-v1",
+  "parent_successes": 90,
+  "parent_total": 100,
+  "evidence_quality": 0.9,
+  "prior_strength": 20.0,
+  "min_context_support": 30,
+  "observations": [
+    {
+      "agent_id": "rule-triage-v1",
+      "task": "triage",
+      "category": "ROAD",
+      "language_style": "informal",
+      "risk_band": "HIGH",
+      "successes": 34,
+      "total": 40,
+      "ece": 0.04,
+      "drift_penalty": 0.02
+    },
+    {
+      "agent_id": "rule-verifier-v1",
+      "task": "verification",
+      "category": "ROAD",
+      "language_style": "informal",
+      "risk_band": "HIGH",
+      "successes": 32,
+      "total": 40,
+      "ece": 0.05,
+      "drift_penalty": 0.03
+    },
+    {
+      "agent_id": "rule-triage-v1",
+      "task": "triage",
+      "category": "ROAD",
+      "language_style": "informal",
+      "risk_band": "MEDIUM",
+      "successes": 35,
+      "total": 40,
+      "ece": 0.04,
+      "drift_penalty": 0.02
+    },
+    {
+      "agent_id": "rule-verifier-v1",
+      "task": "verification",
+      "category": "ROAD",
+      "language_style": "informal",
+      "risk_band": "MEDIUM",
+      "successes": 33,
+      "total": 40,
+      "ece": 0.05,
+      "drift_penalty": 0.03
+    }
+  ]
+}

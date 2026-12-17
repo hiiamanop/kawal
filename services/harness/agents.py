@@ -184,13 +184,17 @@ class RuleExtractionAgent:
 
         street_match = self._STREET_PATTERN.search(text)
         location: str | None = None
-        if street_match is not None:
-            words = street_match.group(1).split()
-            while words and words[-1].lower() in self._STREET_STOPWORDS:
-                words.pop()
+        for candidate in self._STREET_PATTERN.finditer(text):
+            words = [
+                word
+                for word in candidate.group(1).split()
+                if word.lower() not in self._STREET_STOPWORDS
+            ]
             if words:
+                street_match = candidate
                 location = " ".join(words)
-                evidence.append(street_match.group(0))
+                evidence.append(candidate.group(0))
+                break
 
         if location is None:
             label_match = self._LOCATION_LABEL_PATTERN.search(text)
