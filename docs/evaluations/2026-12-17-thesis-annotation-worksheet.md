@@ -2,7 +2,7 @@
 
 Read the full frozen snapshot before choosing labels. Use `docs/annotation-rubric.md`. Do not inspect system predictions before finishing the annotation.
 
-Status: pending annotation. Manifests: `fixtures/x_threads_thesis_manifest.json`.
+Status: reviewed and approved by owner. Labels are stored in `fixtures/x_threads_thesis_labels.json`. Manifests: `fixtures/x_threads_thesis_manifest.json`.
 
 | Thread ID | Category hint | Posts | Hashtags | Snapshot file | Root excerpt |
 |:---|---|---:|---|---|---|
