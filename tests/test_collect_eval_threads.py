@@ -187,6 +187,20 @@ def test_default_queries_cover_all_categories_and_include_citizen_queries() -> N
     assert sum("lapor" in spec.query for spec in DEFAULT_QUERIES) >= 12
 
 
+def test_thesis_query_bank_is_expanded_balanced_and_unique() -> None:
+    from collections import Counter
+    from contracts.models import Category
+    from scripts.collect_eval_threads import THESIS_QUERIES
+
+    assert len(THESIS_QUERIES) == 72
+    counts = Counter(spec.category_hint for spec in THESIS_QUERIES)
+    assert set(counts) == set(Category)
+    assert all(count == 6 for count in counts.values())
+    assert len({spec.query for spec in THESIS_QUERIES}) == len(THESIS_QUERIES)
+    # Round-robin ordering keeps category coverage if collection stops early.
+    assert [spec.category_hint for spec in THESIS_QUERIES[:12]] == list(Category)
+
+
 def test_collector_excludes_thread_ids_from_existing_manifest(tmp_path: Path) -> None:
     post = FakePost("t1", "https://x.com/warga/status/t1")
     thread = _thread("t1")

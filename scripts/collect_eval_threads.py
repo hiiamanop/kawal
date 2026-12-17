@@ -66,6 +66,150 @@ DEFAULT_QUERIES: tuple[QuerySpec, ...] = (
 )
 
 
+_THESIS_QUERY_SEEDS: tuple[tuple[Category, tuple[str, ...]], ...] = (
+    (
+        Category.ROAD,
+        (
+            "lapor jalan rusak bandung",
+            "jalan berlubang parah bandung",
+            "aspal jalan rusak bandung",
+            "jalan amblas bandung",
+            "trotoar rusak bandung",
+            "jalan rusak kabupaten bandung",
+        ),
+    ),
+    (
+        Category.DRAINAGE_FLOOD,
+        (
+            "lapor banjir bandung",
+            "banjir bandung selatan",
+            "got tersumbat bandung",
+            "selokan mampet bandung",
+            "drainase tersumbat bandung",
+            "banjir cimahi",
+        ),
+    ),
+    (
+        Category.WASTE,
+        (
+            "lapor sampah menumpuk bandung",
+            "sampah berserakan bandung",
+            "sampah liar bandung",
+            "tps liar bandung",
+            "tumpukan sampah bandung",
+            "buang sampah sembarangan bandung",
+        ),
+    ),
+    (
+        Category.CLEAN_WATER,
+        (
+            "lapor pdam bocor bandung",
+            "air pdam mati bandung",
+            "pdam gangguan bandung",
+            "air keruh bandung",
+            "pdam bandung keluhan",
+            "air bersih kampung bandung",
+        ),
+    ),
+    (
+        Category.CIVIL_ADMIN,
+        (
+            "lapor ktp dukcapil bandung",
+            "ktp belum jadi bandung",
+            "dukcapil bandung keluhan",
+            "akta lahir belum jadi bandung",
+            "kk belum jadi bandung",
+            "ktp salah data bandung",
+        ),
+    ),
+    (
+        Category.HEALTH_SERVICE,
+        (
+            "lapor puskesmas bandung",
+            "puskesmas tutup bandung",
+            "puskesmas bandung keluhan",
+            "antrean puskesmas bandung",
+            "bpjs bandung susah",
+            "rumah sakit bandung keluhan",
+        ),
+    ),
+    (
+        Category.PUBLIC_ORDER,
+        (
+            "lapor parkir liar bandung",
+            "pungli parkir bandung",
+            "pkl liar bandung",
+            "pedagang kaki lima bandung",
+            "parkir liar cimahi",
+            "preman parkir bandung",
+        ),
+    ),
+    (
+        Category.TRANSPORTATION,
+        (
+            "lapor angkot bandung",
+            "lampu lalu lintas mati bandung",
+            "angkot bandung",
+            "macet bandung",
+            "terminal bandung rusak",
+            "ojek online bandung keluhan",
+        ),
+    ),
+    (
+        Category.FIRE_RESCUE,
+        (
+            "lapor pohon tumbang bandung",
+            "pohon roboh bandung",
+            "kebakaran bandung",
+            "kebakaran lahan bandung",
+            "damkar bandung",
+            "pohon tumbang cimahi",
+        ),
+    ),
+    (
+        Category.SOCIAL_AFFAIRS,
+        (
+            "lapor bansos bandung",
+            "bansos belum cair bandung",
+            "bantuan sosial bandung",
+            "pkh bandung",
+            "blt bandung",
+            "bantuan lansia bandung",
+        ),
+    ),
+    (
+        Category.EDUCATION,
+        (
+            "lapor sekolah rusak bandung",
+            "sekolah ambruk bandung",
+            "atap sekolah bocor bandung",
+            "spp mahal bandung",
+            "guru bandung keluhan",
+            "sekolah negeri bandung",
+        ),
+    ),
+    (
+        Category.PARKS_HOUSING,
+        (
+            "lapor taman rusak bandung",
+            "taman rusak bandung",
+            "taman bandung kotor",
+            "fasilitas taman bandung",
+            "rumah rusak bandung",
+            "taman kota bandung rusak",
+        ),
+    ),
+)
+
+THESIS_QUERIES: tuple[QuerySpec, ...] = tuple(
+    QuerySpec(query, category)
+    for round_index in range(max(len(queries) for _, queries in _THESIS_QUERY_SEEDS))
+    for category, queries in _THESIS_QUERY_SEEDS
+    if round_index < len(queries)
+    for query in (queries[round_index],)
+)
+
+
 def _safe_name(value: str) -> str:
     cleaned = re.sub(r"[^A-Za-z0-9_.-]", "_", value).strip("._")
     return (cleaned or "thread")[:100]
@@ -321,6 +465,12 @@ def main(argv: list[str] | None = None) -> int:
         help="Optional manifest whose thread ids should not be collected again",
     )
     parser.add_argument(
+        "--query-bank",
+        choices=("default", "thesis"),
+        default="default",
+        help="Named query bank to use when --query is not provided.",
+    )
+    parser.add_argument(
         "--query",
         action="append",
         dest="queries",
@@ -329,7 +479,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    queries = parse_queries(args.queries) if args.queries else DEFAULT_QUERIES
+    if args.queries:
+        queries = parse_queries(args.queries)
+    elif args.query_bank == "thesis":
+        queries = THESIS_QUERIES
+    else:
+        queries = DEFAULT_QUERIES
     collector = ThreadCollector(
         args.out,
         args.manifest,
