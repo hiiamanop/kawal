@@ -1,0 +1,32 @@
+{
+  "thread": {
+    "thread_id": "2133094373374189758",
+    "platform": "x",
+    "url": "https://x.com/dashcamindo/status/2133094373374189758",
+    "root_post_id": "2133094373374189758",
+    "posts": [
+      {
+        "post_id": "2133094373374189758",
+        "author_handle": "dashcamindo",
+        "text": "Near miss di daerah Taman holis bandung semua belok anomali lurus langsung motong https://t.co/9Pypr4ffOZ",
+        "url": "https://x.com/dashcamindo/status/2133094373374189758",
+        "posted_at": "2026-12-16T06:58:24Z",
+        "media_urls": [
+          "https://video.twimg.com/amplify_video/2133093166001926146/vid/avc1/720x1280/ioFUb1KPZfpxVzap.mp4?tag=14"
+        ],
+        "in_reply_to_id": null,
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": true
+      }
+    ],
+    "hashtags": [],
+    "collected_at": "2026-12-17T04:19:42.520296Z",
+    "raw": {}
+  },
+  "provenance": {
+    "query": "lapor taman rusak bandung",
+    "category_hint": "PARKS_HOUSING",
+    "collected_at": "2026-12-17T04:19:42.520428+00:00"
+  }
+}

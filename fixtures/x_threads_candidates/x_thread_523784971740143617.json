@@ -1,0 +1,32 @@
+{
+  "thread": {
+    "thread_id": "523784971740143617",
+    "platform": "x",
+    "url": "https://x.com/semblahem/status/523784971740143617",
+    "root_post_id": "523784971740143617",
+    "posts": [
+      {
+        "post_id": "523784971740143617",
+        "author_handle": "semblahem",
+        "text": "@infobdg lapor, sampah menumpuk di sungai di daerah riung bandung setelah hujan besar cc: @PDKEBERSIHAN @ridwankamil http://t.co/AFR4xv9cJg",
+        "url": "https://x.com/semblahem/status/523784971740143617",
+        "posted_at": "2014-10-19T10:37:23Z",
+        "media_urls": [
+          "https://pbs.twimg.com/media/B0TboKxCcAEphSd.jpg"
+        ],
+        "in_reply_to_id": null,
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": true
+      }
+    ],
+    "hashtags": [],
+    "collected_at": "2026-12-17T04:15:03.726976Z",
+    "raw": {}
+  },
+  "provenance": {
+    "query": "lapor sampah menumpuk bandung",
+    "category_hint": "WASTE",
+    "collected_at": "2026-12-17T04:15:03.727138+00:00"
+  }
+}

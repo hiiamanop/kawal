@@ -1,0 +1,54 @@
+{
+  "thread": {
+    "thread_id": "1953267590174015734",
+    "platform": "x",
+    "url": "https://x.com/APardyanto/status/1953267590174015734",
+    "root_post_id": "1953267590174015734",
+    "posts": [
+      {
+        "post_id": "1953267590174015734",
+        "author_handle": "APardyanto",
+        "text": "@tirtawening_bdg Mohon cek saluran  air di jalan Trunojoyo Bandung (sekitar Rumah Buah ke bawah), volume air yang keluar dari gorong-gorong banyak sekali, membawa sampah botol plastik, gelas plastik, ranting dll membuat selokan mampet. Sudah satu minggu lebih …Terima kasih",
+        "url": "https://x.com/APardyanto/status/1953267590174015734",
+        "posted_at": "2025-08-07T01:30:58Z",
+        "media_urls": [],
+        "in_reply_to_id": null,
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": true
+      },
+      {
+        "post_id": "1953270912977084853",
+        "author_handle": "tirtawening_bdg",
+        "text": "@APardyanto mohon maaf pak maksud nya ada pipa bocor atau bagaimana",
+        "url": "https://x.com/tirtawening_bdg/status/1953270912977084853",
+        "posted_at": "2025-08-07T01:44:10Z",
+        "media_urls": [],
+        "in_reply_to_id": "1953267590174015734",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      },
+      {
+        "post_id": "1954379264784269707",
+        "author_handle": "APardyanto",
+        "text": "@tirtawening_bdg coba cek ke jalan Trunojoyo …",
+        "url": "https://x.com/APardyanto/status/1954379264784269707",
+        "posted_at": "2025-08-10T03:08:21Z",
+        "media_urls": [],
+        "in_reply_to_id": "1953270912977084853",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      }
+    ],
+    "hashtags": [],
+    "collected_at": "2026-12-17T04:20:35.962927Z",
+    "raw": {}
+  },
+  "provenance": {
+    "query": "saluran air mampet bandung",
+    "category_hint": "DRAINAGE_FLOOD",
+    "collected_at": "2026-12-17T04:20:35.963058+00:00"
+  }
+}

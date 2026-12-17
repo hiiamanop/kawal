@@ -88,6 +88,7 @@ class ThreadCollector:
         search_delay_seconds: float = 10.0,
         thread_delay_seconds: float = 2.0,
         sleep_fn: Callable[[float], None] = time.sleep,
+        exclude_manifest_path: str | Path | None = None,
     ) -> None:
         self._out_dir = Path(out_dir)
         self._manifest_path = Path(manifest_path)
@@ -98,6 +99,27 @@ class ThreadCollector:
         self._sleep = sleep_fn
         self._calls = 0
         self._search_calls = 0
+        self._excluded_ids = self._load_excluded_ids(exclude_manifest_path)
+
+    @staticmethod
+    def _load_excluded_ids(path: str | Path | None) -> set[str]:
+        if path is None:
+            return set()
+        manifest_path = Path(path)
+        if not manifest_path.is_file():
+            return set()
+        try:
+            payload = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            return set()
+        entries = payload.get("threads") if isinstance(payload, dict) else None
+        if not isinstance(entries, list):
+            return set()
+        return {
+            str(entry["thread_id"])
+            for entry in entries
+            if isinstance(entry, dict) and entry.get("thread_id")
+        }
 
     def _pace(self, *, search: bool) -> None:
         if search:
@@ -201,7 +223,7 @@ class ThreadCollector:
                             }
                         )
                         continue
-                    if thread.thread_id in entries:
+                    if thread.thread_id in entries or thread.thread_id in self._excluded_ids:
                         continue
                     path = self._out_dir / f"x_thread_{_safe_name(thread.thread_id)}.json"
                     payload = {
@@ -294,6 +316,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--search-delay-seconds", type=float, default=10.0)
     parser.add_argument("--thread-delay-seconds", type=float, default=2.0)
     parser.add_argument(
+        "--exclude-manifest",
+        default=None,
+        help="Optional manifest whose thread ids should not be collected again",
+    )
+    parser.add_argument(
         "--query",
         action="append",
         dest="queries",
@@ -308,6 +335,7 @@ def main(argv: list[str] | None = None) -> int:
         args.manifest,
         search_delay_seconds=args.search_delay_seconds,
         thread_delay_seconds=args.thread_delay_seconds,
+        exclude_manifest_path=args.exclude_manifest,
     )
     summary = collector.collect(
         queries,

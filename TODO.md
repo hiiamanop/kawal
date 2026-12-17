@@ -40,7 +40,7 @@ Only this list is active. Historical completed work remains in git history.
 - [ ] P3.1 Replace simulated systems with real B0–B4, P, and A1–A5 runners <!-- priority=critical -->
 - [ ] P3.2 Replace fake thesis tables with real evaluation runner and report artifacts <!-- priority=critical -->
 - [ ] P3.3 Run pilot evaluation on 30 threads and review failures <!-- priority=high -->
-- [ ] P3.4 Expand to 120-thread frozen evaluation set and run final evaluation <!-- priority=high -->
+- [ ] P3.4 Expand to 120-thread frozen evaluation set and run final evaluation <!-- priority=high candidates=30-ready -->
 
 ## Phase 4 — Robustness and thesis
 

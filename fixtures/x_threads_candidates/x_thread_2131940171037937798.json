@@ -1,0 +1,84 @@
+{
+  "thread": {
+    "thread_id": "2131940171037937798",
+    "platform": "x",
+    "url": "https://x.com/Edis152/status/2131940171037937798",
+    "root_post_id": "2131940171037937798",
+    "posts": [
+      {
+        "post_id": "2131940171037937798",
+        "author_handle": "Edis152",
+        "text": "Jalan perlintasan sebidang di jalan Merdeka Bandung sudah rusak Min. Banyak kerikil bikin bahaya pengendara @KAI121 please ini mah 🚆 https://t.co/wMuPBLkAbk",
+        "url": "https://x.com/Edis152/status/2131940171037937798",
+        "posted_at": "2026-12-13T02:32:00Z",
+        "media_urls": [
+          "https://video.twimg.com/amplify_video/2131940117023764480/vid/avc1/720x1280/7JpAzOjdZdUPTDEB.mp4?tag=29",
+          "https://pbs.twimg.com/media/HZYsPgRaIAA5bcR.jpg",
+          "https://pbs.twimg.com/media/HZYsPaobsAANygs.jpg",
+          "https://pbs.twimg.com/media/HZYsPasbEAA6Bv3.jpg",
+          "https://pbs.twimg.com/media/HZYsPa2aoAAiwKw.jpg"
+        ],
+        "in_reply_to_id": null,
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": true
+      },
+      {
+        "post_id": "2131943076222664729",
+        "author_handle": "KAI121",
+        "text": "Selamat pagi Kak. Mohon maaf atas ketidaknyamanannya. Agar dilakukan pengecekan, mohon infokan alamat lengkap dan titik lokasi Jalan Pelintasan Langsung (JPL) berapa Kak?\n\nRailmin imbau untuk selalu hati-hati ya, terhadap akun penipuan yang mengatasnamakan KAI. Saat ini, seluruh akun media sosial KAI121 sudah terverifikasi. Mohon abaikan, jika ada balasan dari akun yang tidak bercentang emas dan meminta kakak untuk menghubungi via WhatsApp. Nomor resmi WhatsApp KAI121 (centang biru): 0811-2223-3121. Trims.",
+        "url": "https://x.com/KAI121/status/2131943076222664729",
+        "posted_at": "2026-12-13T02:43:33Z",
+        "media_urls": [],
+        "in_reply_to_id": "2131940171037937798",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      },
+      {
+        "post_id": "2131945557124165743",
+        "author_handle": "Edis152",
+        "text": "@KAI121 Perlitasam sebidang dekat Gereja Katedral Santo Petrus alamatnya di Jl. Merdeka No. 14, persimpangan Jalan Merdeka dan Jalan Jawa kota Bandung. Mohon segera ditindaklanjuti ya terima kasih.",
+        "url": "https://x.com/Edis152/status/2131945557124165743",
+        "posted_at": "2026-12-13T02:53:25Z",
+        "media_urls": [],
+        "in_reply_to_id": "2131943076222664729",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      },
+      {
+        "post_id": "2132822319567654918",
+        "author_handle": "KAI121",
+        "text": "@Edis152 Selamat malam Kak. Mohon maaf atas ketidaknyamanannya. Mengenai kendala yang dialami Railmin koordinasikan ke unit terkait, mohon menunggu ya. Trims.",
+        "url": "https://x.com/KAI121/status/2132822319567654918",
+        "posted_at": "2026-12-15T12:57:21Z",
+        "media_urls": [],
+        "in_reply_to_id": "2131945557124165743",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      },
+      {
+        "post_id": "2133185914197491726",
+        "author_handle": "KAI121",
+        "text": "Selamat malam Kak. Terima kasih atas kesediaannya untuk menunggu Kak. Sebelumnya, mohon maaf atas ketidaknyamanan yang dialami. Berdasarkan hasil koordinasi dengan unit terkait, diinformasikan bahwa saat ini belum terdapat pekerjaan perbaikan geometri jalur KA pada perlintasan tersebut. PT KAI akan melakukan perbaikan apabila terdapat kerusakan pada jalan di perlintasan sebidang yang disebabkan oleh perbaikan geometri jalur KA. Sehubungan dengan hal ini, terkait kondisi aspal yang rusak di area tersebut, penanganan dan perbaikannya merupakan kewenangan dari Dinas Pekerjaan Umum (PU) Setempat. Sekali lagi, Railmin memohon maaf atas ketidaknyamanan yang dialami dan terima kasih atas perhatiannya Kak. Trims.",
+        "url": "https://x.com/KAI121/status/2133185914197491726",
+        "posted_at": "2026-12-16T13:02:09Z",
+        "media_urls": [],
+        "in_reply_to_id": "2132822319567654918",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      }
+    ],
+    "hashtags": [],
+    "collected_at": "2026-12-17T04:13:59.569183Z",
+    "raw": {}
+  },
+  "provenance": {
+    "query": "lapor jalan rusak bandung",
+    "category_hint": "ROAD",
+    "collected_at": "2026-12-17T04:13:59.569487+00:00"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "thread": {
+    "thread_id": "2104974604620247511",
+    "platform": "x",
+    "url": "https://x.com/Jabarindo858272/status/2104974604620247511",
+    "root_post_id": "2104974604620247511",
+    "posts": [
+      {
+        "post_id": "2104974604620247511",
+        "author_handle": "Jabarindo858272",
+        "text": "DLH Kabupaten Bandung Dicecar di RDP Komisi C, Akui TPS Ilegal Hingga \nCemari Sungai\n\nhttps://t.co/tXcRgVCF5K https://t.co/ixUUSM3rvx",
+        "url": "https://x.com/Jabarindo858272/status/2104974604620247511",
+        "posted_at": "2026-09-29T16:40:28Z",
+        "media_urls": [
+          "https://pbs.twimg.com/media/HTZfPn7bsAI19cB.jpg"
+        ],
+        "in_reply_to_id": null,
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": true
+      }
+    ],
+    "hashtags": [],
+    "collected_at": "2026-12-17T04:21:09.866302Z",
+    "raw": {}
+  },
+  "provenance": {
+    "query": "tps ilegal bandung",
+    "category_hint": "WASTE",
+    "collected_at": "2026-12-17T04:21:09.866419+00:00"
+  }
+}

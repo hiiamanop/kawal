@@ -1,0 +1,32 @@
+{
+  "thread": {
+    "thread_id": "2133416708857835777",
+    "platform": "x",
+    "url": "https://x.com/BPBDJakarta/status/2133416708857835777",
+    "root_post_id": "2133416708857835777",
+    "posts": [
+      {
+        "post_id": "2133416708857835777",
+        "author_handle": "BPBDJakarta",
+        "text": "KRONOLOGIS PENURUNAN PINTU AIR KARET(NORMAL/SIAGA 4)\nKamis, 17 Desember 2026, Pukul 11:00 WIB\n \nSumber: Dinas SDA DKI Jakarta\n\nSelengkapnya dapat diakses pada: https://t.co/M0Lhald0kZ https://t.co/xQlImV0pY1",
+        "url": "https://x.com/BPBDJakarta/status/2133416708857835777",
+        "posted_at": "2026-12-17T04:19:15Z",
+        "media_urls": [
+          "https://pbs.twimg.com/media/HZtrLOrbYAAnYon.jpg"
+        ],
+        "in_reply_to_id": null,
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": true
+      }
+    ],
+    "hashtags": [],
+    "collected_at": "2026-12-17T04:20:42.005568Z",
+    "raw": {}
+  },
+  "provenance": {
+    "query": "saluran air mampet bandung",
+    "category_hint": "DRAINAGE_FLOOD",
+    "collected_at": "2026-12-17T04:20:42.005709+00:00"
+  }
+}

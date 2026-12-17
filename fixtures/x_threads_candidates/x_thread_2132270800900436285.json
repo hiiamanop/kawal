@@ -1,0 +1,36 @@
+{
+  "thread": {
+    "thread_id": "2132270800900436285",
+    "platform": "x",
+    "url": "https://x.com/inilahkoran_id/status/2132270800900436285",
+    "root_post_id": "2132270800900436285",
+    "posts": [
+      {
+        "post_id": "2132270800900436285",
+        "author_handle": "inilahkoran_id",
+        "text": "Gegara Sengketa Lahan, Siswa SMA 13 Bandung Tak Bisa Masuk Sekolah #bandung https://t.co/dbD5D2K9QR",
+        "url": "https://x.com/inilahkoran_id/status/2132270800900436285",
+        "posted_at": "2026-12-14T00:25:49Z",
+        "media_urls": [
+          "https://video.twimg.com/amplify_video/2132270712077582336/vid/avc1/720x1280/0mno5yZq_vuL1eAs.mp4?tag=29"
+        ],
+        "in_reply_to_id": null,
+        "quoted_post_id": null,
+        "hashtags": [
+          "#bandung"
+        ],
+        "is_root": true
+      }
+    ],
+    "hashtags": [
+      "#bandung"
+    ],
+    "collected_at": "2026-12-17T04:19:21.106170Z",
+    "raw": {}
+  },
+  "provenance": {
+    "query": "lapor sekolah rusak bandung",
+    "category_hint": "EDUCATION",
+    "collected_at": "2026-12-17T04:19:21.106304+00:00"
+  }
+}

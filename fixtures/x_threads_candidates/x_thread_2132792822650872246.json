@@ -1,0 +1,72 @@
+{
+  "thread": {
+    "thread_id": "2132792822650872246",
+    "platform": "x",
+    "url": "https://x.com/infobdg/status/2132792822650872246",
+    "root_post_id": "2132792822650872246",
+    "posts": [
+      {
+        "post_id": "2132792822650872246",
+        "author_handle": "infobdg",
+        "text": "Peristiwa tersebut berdampak terhadap sekitar 250 kepala keluarga (KK).\n\n#infobdg https://t.co/aowb49Tn27",
+        "url": "https://x.com/infobdg/status/2132792822650872246",
+        "posted_at": "2026-12-15T11:00:08Z",
+        "media_urls": [
+          "https://pbs.twimg.com/media/HZkzw-EaQAIvez8.jpg"
+        ],
+        "in_reply_to_id": null,
+        "quoted_post_id": null,
+        "hashtags": [
+          "#infobdg"
+        ],
+        "is_root": true
+      },
+      {
+        "post_id": "2133126666025161068",
+        "author_handle": "RFA____",
+        "text": "@infobdg Rumah ditingiin solusi sementara. Langganan ini rumah polisi.",
+        "url": "https://x.com/RFA____/status/2133126666025161068",
+        "posted_at": "2026-12-16T09:06:43Z",
+        "media_urls": [],
+        "in_reply_to_id": "2132792822650872246",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      },
+      {
+        "post_id": "2133063695466950718",
+        "author_handle": "KWanto42884",
+        "text": "@infobdg Curah hujan yang tinggi akhir2 ini menyebabkan saluran air (selokan) tidak mampu menampung debit air yg besar, tetap selalu mengutamakan keselamatan.",
+        "url": "https://x.com/KWanto42884/status/2133063695466950718",
+        "posted_at": "2026-12-16T04:56:30Z",
+        "media_urls": [],
+        "in_reply_to_id": "2132792822650872246",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      },
+      {
+        "post_id": "2132792887968694616",
+        "author_handle": "infobdg",
+        "text": "Bacaan: https://t.co/BDOgddb7XN",
+        "url": "https://x.com/infobdg/status/2132792887968694616",
+        "posted_at": "2026-12-15T11:00:24Z",
+        "media_urls": [],
+        "in_reply_to_id": "2132792822650872246",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      }
+    ],
+    "hashtags": [
+      "#infobdg"
+    ],
+    "collected_at": "2026-12-17T04:15:31.843290Z",
+    "raw": {}
+  },
+  "provenance": {
+    "query": "lapor pdam bocor bandung",
+    "category_hint": "CLEAN_WATER",
+    "collected_at": "2026-12-17T04:15:31.843415+00:00"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "thread": {
+    "thread_id": "616903942199312384",
+    "platform": "x",
+    "url": "https://x.com/detikcom/status/616903942199312384",
+    "root_post_id": "616903942199312384",
+    "posts": [
+      {
+        "post_id": "616903942199312384",
+        "author_handle": "detikcom",
+        "text": "Jalan Rusak atau PNS Judes, Warga Bandung Langsung LAPOR! http://t.co/U98TM7uHnx",
+        "url": "https://x.com/detikcom/status/616903942199312384",
+        "posted_at": "2015-07-03T09:38:55Z",
+        "media_urls": [],
+        "in_reply_to_id": null,
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": true
+      },
+      {
+        "post_id": "617696131858870272",
+        "author_handle": "rizkitopan",
+        "text": "@detikcom lapor nya kemana?",
+        "url": "https://x.com/rizkitopan/status/617696131858870272",
+        "posted_at": "2015-07-05T14:06:48Z",
+        "media_urls": [],
+        "in_reply_to_id": "616903942199312384",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      },
+      {
+        "post_id": "616904196164423680",
+        "author_handle": "gagadrahmadi",
+        "text": "(((PNS judes))) “@detikcom: Jalan Rusak atau PNS Judes, Warga Bandung Langsung LAPOR! http://t.co/RiaITX2b5e”",
+        "url": "https://x.com/gagadrahmadi/status/616904196164423680",
+        "posted_at": "2015-07-03T09:39:56Z",
+        "media_urls": [],
+        "in_reply_to_id": "616903942199312384",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      }
+    ],
+    "hashtags": [],
+    "collected_at": "2026-12-17T04:14:12.202342Z",
+    "raw": {}
+  },
+  "provenance": {
+    "query": "lapor jalan rusak bandung",
+    "category_hint": "ROAD",
+    "collected_at": "2026-12-17T04:14:12.202482+00:00"
+  }
+}

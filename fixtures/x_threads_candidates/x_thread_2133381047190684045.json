@@ -1,0 +1,30 @@
+{
+  "thread": {
+    "thread_id": "2133381047190684045",
+    "platform": "x",
+    "url": "https://x.com/rayzapratamaa/status/2133381047190684045",
+    "root_post_id": "2133381047190684045",
+    "posts": [
+      {
+        "post_id": "2133381047190684045",
+        "author_handle": "rayzapratamaa",
+        "text": "Kalo ada yang nanya kenapa bandung sering banjir\n\nNih liat aja dataran tingginya kaya gini. Itu air hujan langsung turun ngagolosor\n\nGa akan bisa dibenerin banjir bandung mah mau sama walikota, gubernur atau presiden kaya gimana pun wkwkwkwk",
+        "url": "https://x.com/rayzapratamaa/status/2133381047190684045",
+        "posted_at": "2026-12-17T01:57:32Z",
+        "media_urls": [],
+        "in_reply_to_id": null,
+        "quoted_post_id": "2132417761624330478",
+        "hashtags": [],
+        "is_root": true
+      }
+    ],
+    "hashtags": [],
+    "collected_at": "2026-12-17T04:14:34.144308Z",
+    "raw": {}
+  },
+  "provenance": {
+    "query": "lapor banjir bandung",
+    "category_hint": "DRAINAGE_FLOOD",
+    "collected_at": "2026-12-17T04:14:34.144441+00:00"
+  }
+}

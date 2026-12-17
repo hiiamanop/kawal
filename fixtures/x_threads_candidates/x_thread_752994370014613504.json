@@ -1,0 +1,30 @@
+{
+  "thread": {
+    "thread_id": "752994370014613504",
+    "platform": "x",
+    "url": "https://x.com/jessicamirna101/status/752994370014613504",
+    "root_post_id": "752994370014613504",
+    "posts": [
+      {
+        "post_id": "752994370014613504",
+        "author_handle": "jessicamirna101",
+        "text": "Kabupaten sudah lama. Kota Bandung kapan Bpk. @ridwankamil?\nLAPOR! - Pelayanan Kesehatan Program JKN Pada Puskesmas https://t.co/Ia6MI29Mnu",
+        "url": "https://x.com/jessicamirna101/status/752994370014613504",
+        "posted_at": "2016-07-12T22:33:42Z",
+        "media_urls": [],
+        "in_reply_to_id": null,
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": true
+      }
+    ],
+    "hashtags": [],
+    "collected_at": "2026-12-17T04:16:35.637265Z",
+    "raw": {}
+  },
+  "provenance": {
+    "query": "lapor puskesmas bandung",
+    "category_hint": "HEALTH_SERVICE",
+    "collected_at": "2026-12-17T04:16:35.637404+00:00"
+  }
+}

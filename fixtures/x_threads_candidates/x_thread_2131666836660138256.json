@@ -1,0 +1,32 @@
+{
+  "thread": {
+    "thread_id": "2131666836660138256",
+    "platform": "x",
+    "url": "https://x.com/areumdowoonie/status/2131666836660138256",
+    "root_post_id": "2131666836660138256",
+    "posts": [
+      {
+        "post_id": "2131666836660138256",
+        "author_handle": "areumdowoonie",
+        "text": "Pagi ini ada pasien perempuan datang ke Puskesmas karena akan melahirkan. Datang dalam keadaan udah bukaan 4.\n\nPas dicek tekanan darah, sistoliknya 190 mmHg.\n\nMaka dokter memutuskan, pasien harus segera dirujuk. Tapi pas dicek ke parkiran, dua ambulans tidak ditemukan.\n\nTernyata kedua ambulans sama-sama sedang dipakai untuk merujuk ke kota. Tentunya, sepaket sama sopirnya.\n\nAmbulans tidak ada, sopir ambulans tidak ada.\n\nEkspresi dokter saat itu:",
+        "url": "https://x.com/areumdowoonie/status/2131666836660138256",
+        "posted_at": "2026-12-12T08:25:52Z",
+        "media_urls": [
+          "https://video.twimg.com/tweet_video/HZUzrmPa0AEWi-F.mp4"
+        ],
+        "in_reply_to_id": null,
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": true
+      }
+    ],
+    "hashtags": [],
+    "collected_at": "2026-12-17T04:16:29.091854Z",
+    "raw": {}
+  },
+  "provenance": {
+    "query": "lapor puskesmas bandung",
+    "category_hint": "HEALTH_SERVICE",
+    "collected_at": "2026-12-17T04:16:29.091981+00:00"
+  }
+}

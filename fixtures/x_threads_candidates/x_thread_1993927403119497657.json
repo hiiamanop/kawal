@@ -1,0 +1,30 @@
+{
+  "thread": {
+    "thread_id": "1993927403119497657",
+    "platform": "x",
+    "url": "https://x.com/HendraRottens/status/1993927403119497657",
+    "root_post_id": "1993927403119497657",
+    "posts": [
+      {
+        "post_id": "1993927403119497657",
+        "author_handle": "HendraRottens",
+        "text": "Lapor Pak @prabowo , Pak @PurbayaYudhi , telah terjadi pemotongan bansos di Desa Cisomang Barat, Kec. Cikalong Wetan, Kab. Bandung Barat, Jawa Barat. \nBansos yg harusnya diterima Rp. 900rb, hanya menjadi Rp. 200rb + beras 5 pack (@5kg). Mohon diinvestigasi. Terima kasih.",
+        "url": "https://x.com/HendraRottens/status/1993927403119497657",
+        "posted_at": "2025-11-27T06:18:32Z",
+        "media_urls": [],
+        "in_reply_to_id": null,
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": true
+      }
+    ],
+    "hashtags": [],
+    "collected_at": "2026-12-17T04:18:34.358789Z",
+    "raw": {}
+  },
+  "provenance": {
+    "query": "lapor bansos bandung",
+    "category_hint": "SOCIAL_AFFAIRS",
+    "collected_at": "2026-12-17T04:18:34.358925+00:00"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "thread": {
+    "thread_id": "2133413634516869424",
+    "platform": "x",
+    "url": "https://x.com/bpjwilsmg/status/2133413634516869424",
+    "root_post_id": "2133413634516869424",
+    "posts": [
+      {
+        "post_id": "2133413634516869424",
+        "author_handle": "bpjwilsmg",
+        "text": "Pekerjaan Tambal Lubang\nRuas Ungaran - Cangkiran\nRabu, 16 Desember 2026\n#sahabatjalancantik #kemalajateng #ngopeninglakoni #AhmadLuthfi\n@TajYasinMZ\n@dpuprjateng\n@humasjateng\n@KemalaJateng https://t.co/35ym6R03yv",
+        "url": "https://x.com/bpjwilsmg/status/2133413634516869424",
+        "posted_at": "2026-12-17T04:07:02Z",
+        "media_urls": [
+          "https://pbs.twimg.com/media/HZtoR-KacAAMbll.jpg"
+        ],
+        "in_reply_to_id": null,
+        "quoted_post_id": null,
+        "hashtags": [
+          "#sahabatjalancantik",
+          "#kemalajateng",
+          "#ngopeninglakoni",
+          "#AhmadLuthfi"
+        ],
+        "is_root": true
+      }
+    ],
+    "hashtags": [
+      "#sahabatjalancantik",
+      "#kemalajateng",
+      "#ngopeninglakoni",
+      "#AhmadLuthfi"
+    ],
+    "collected_at": "2026-12-17T04:20:09.794872Z",
+    "raw": {}
+  },
+  "provenance": {
+    "query": "lubang jalan bandung",
+    "category_hint": "ROAD",
+    "collected_at": "2026-12-17T04:20:09.794998+00:00"
+  }
+}

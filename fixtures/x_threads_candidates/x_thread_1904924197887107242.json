@@ -1,0 +1,32 @@
+{
+  "thread": {
+    "thread_id": "1904924197887107242",
+    "platform": "x",
+    "url": "https://x.com/PolsekBanjaran/status/1904924197887107242",
+    "root_post_id": "1904924197887107242",
+    "posts": [
+      {
+        "post_id": "1904924197887107242",
+        "author_handle": "PolsekBanjaran",
+        "text": "Polwan Polresta Bandung Bantu Dorong Kendaraan Angkot Yang Mogok\n\nKepada masyarakat jika menemukan gangguan kejahatan dapat menghubungi call center 110 ( bebas pulsa ), atau Lapor Kapolresta Bandung di nomor WA 0822-1115-9110 https://t.co/iidAnUnzHO",
+        "url": "https://x.com/PolsekBanjaran/status/1904924197887107242",
+        "posted_at": "2025-03-26T15:51:35Z",
+        "media_urls": [
+          "https://video.twimg.com/ext_tw_video/1904924161547595776/pu/vid/avc1/720x1280/hwQmCpTT3Eysfx3J.mp4?tag=12"
+        ],
+        "in_reply_to_id": null,
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": true
+      }
+    ],
+    "hashtags": [],
+    "collected_at": "2026-12-17T04:17:32.152933Z",
+    "raw": {}
+  },
+  "provenance": {
+    "query": "lapor angkot bandung",
+    "category_hint": "TRANSPORTATION",
+    "collected_at": "2026-12-17T04:17:32.153078+00:00"
+  }
+}

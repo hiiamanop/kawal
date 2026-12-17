@@ -185,3 +185,24 @@ def test_default_queries_cover_all_categories_and_include_citizen_queries() -> N
     assert len({spec.query for spec in DEFAULT_QUERIES}) == len(DEFAULT_QUERIES)
     assert all(spec.category_hint is not None for spec in DEFAULT_QUERIES)
     assert sum("lapor" in spec.query for spec in DEFAULT_QUERIES) >= 12
+
+
+def test_collector_excludes_thread_ids_from_existing_manifest(tmp_path: Path) -> None:
+    post = FakePost("t1", "https://x.com/warga/status/t1")
+    thread = _thread("t1")
+    existing = tmp_path / "existing.json"
+    existing.write_text(json.dumps({"threads": [{"thread_id": "t1"}]}))
+    collector = ThreadCollector(
+        tmp_path / "threads",
+        tmp_path / "manifest.json",
+        search_source=FakeSearchSource({"jalan rusak": [post]}),
+        thread_source=FakeThreadSource({post.url: thread}),
+        search_delay_seconds=0.0,
+        thread_delay_seconds=0.0,
+        sleep_fn=lambda _: None,
+        exclude_manifest_path=existing,
+    )
+
+    summary = collector.collect((QuerySpec("jalan rusak"),), max_threads=1)
+    assert summary["total_threads"] == 0
+    assert summary["new_threads"] == 0

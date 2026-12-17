@@ -1,0 +1,64 @@
+{
+  "thread": {
+    "thread_id": "2053740130347930069",
+    "platform": "x",
+    "url": "https://x.com/ppidkotabandung/status/2053740130347930069",
+    "root_post_id": "2053740130347930069",
+    "posts": [
+      {
+        "post_id": "2053740130347930069",
+        "author_handle": "ppidkotabandung",
+        "text": "[ KISAH SUKSES LAPOR ]\n\nHalo wargi Bandung...\n\nMimin mau infokan beberapa contoh dari banyaknya kisah sukses LAPOR! yang mendapatkan tindak lanjut hingga permasalahan tuntas.\n\nLaporan ini mengenai Pungutan Liar Parkir di Jl. Tamim, https://t.co/JqaAfMKvpA",
+        "url": "https://x.com/ppidkotabandung/status/2053740130347930069",
+        "posted_at": "2026-05-11T07:32:58Z",
+        "media_urls": [
+          "https://video.twimg.com/amplify_video/2053740068603609089/vid/avc1/720x1280/cdwCDIFYSH2sG-Q2.mp4?tag=14"
+        ],
+        "in_reply_to_id": null,
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": true
+      },
+      {
+        "post_id": "2053740360149729549",
+        "author_handle": "ppidkotabandung",
+        "text": "Bagi wargi Kota Bandung yang melihat fasilitas publik yang memerlukan tindak lanjut bisa langsung laporkan melalui website resmi https://t.co/1lBIqPm66s atau sms ke 1708 atau masuk ke aplikasi Android dan ios \"SP4N LAPOR\"\n\n#Lapor1708\n#LaporKotaBandung\n#BandungUTAMA",
+        "url": "https://x.com/ppidkotabandung/status/2053740360149729549",
+        "posted_at": "2026-05-11T07:33:53Z",
+        "media_urls": [],
+        "in_reply_to_id": "2053740130347930069",
+        "quoted_post_id": null,
+        "hashtags": [
+          "#Lapor1708",
+          "#LaporKotaBandung",
+          "#BandungUTAMA"
+        ],
+        "is_root": false
+      },
+      {
+        "post_id": "2053740291321102811",
+        "author_handle": "ppidkotabandung",
+        "text": "atas laporan tersebut Pemkot Bandung menindaklanjuti aduan hingga permasalahan selesai. Permasalahan tersebut langsung ditindaklanjuti oleh Dinas Perhubungan Kota Bandung.",
+        "url": "https://x.com/ppidkotabandung/status/2053740291321102811",
+        "posted_at": "2026-05-11T07:33:36Z",
+        "media_urls": [],
+        "in_reply_to_id": "2053740130347930069",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      }
+    ],
+    "hashtags": [
+      "#Lapor1708",
+      "#LaporKotaBandung",
+      "#BandungUTAMA"
+    ],
+    "collected_at": "2026-12-17T04:16:56.669345Z",
+    "raw": {}
+  },
+  "provenance": {
+    "query": "lapor parkir liar bandung",
+    "category_hint": "PUBLIC_ORDER",
+    "collected_at": "2026-12-17T04:16:56.669452+00:00"
+  }
+}

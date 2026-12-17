@@ -1,0 +1,32 @@
+{
+  "thread": {
+    "thread_id": "2132054420909412569",
+    "platform": "x",
+    "url": "https://x.com/KelvinMP48/status/2132054420909412569",
+    "root_post_id": "2132054420909412569",
+    "posts": [
+      {
+        "post_id": "2132054420909412569",
+        "author_handle": "KelvinMP48",
+        "text": "Hati-hati buat yang lagi di Bandung dan sekitarnya. Hujan deras disertai angin kencang hari ini memicu sedikitnya 10 pohon tumbang yang menimpa rumah dan kendaraan warga. \n\nSemoga tidak ada korban jiwa dan situasi segera tertangani. https://t.co/TtdTBQyYZ3",
+        "url": "https://x.com/KelvinMP48/status/2132054420909412569",
+        "posted_at": "2026-12-13T10:06:00Z",
+        "media_urls": [
+          "https://pbs.twimg.com/media/HZQfI02bQAALYOs.jpg"
+        ],
+        "in_reply_to_id": null,
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": true
+      }
+    ],
+    "hashtags": [],
+    "collected_at": "2026-12-17T04:18:13.329791Z",
+    "raw": {}
+  },
+  "provenance": {
+    "query": "lapor pohon tumbang bandung",
+    "category_hint": "FIRE_RESCUE",
+    "collected_at": "2026-12-17T04:18:13.329910+00:00"
+  }
+}

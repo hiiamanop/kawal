@@ -1,0 +1,54 @@
+{
+  "thread": {
+    "thread_id": "2130885404958277782",
+    "platform": "x",
+    "url": "https://x.com/oceanwvs93/status/2130885404958277782",
+    "root_post_id": "2130885404958277782",
+    "posts": [
+      {
+        "post_id": "2130885404958277782",
+        "author_handle": "oceanwvs93",
+        "text": "Mana nih blm ada info nobar tps di bandung",
+        "url": "https://x.com/oceanwvs93/status/2130885404958277782",
+        "posted_at": "2026-12-10T04:40:45Z",
+        "media_urls": [],
+        "in_reply_to_id": null,
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": true
+      },
+      {
+        "post_id": "2132498746382635433",
+        "author_handle": "carulavanya",
+        "text": "@oceanwvs93 https://t.co/qFIVNAtaw7",
+        "url": "https://x.com/carulavanya/status/2132498746382635433",
+        "posted_at": "2026-12-14T15:31:35Z",
+        "media_urls": [],
+        "in_reply_to_id": "2130885404958277782",
+        "quoted_post_id": "2131628624663167293",
+        "hashtags": [],
+        "is_root": false
+      },
+      {
+        "post_id": "2132626247264186457",
+        "author_handle": "oceanwvs93",
+        "text": "@carulavanya Thank u kak, ya nih kmrn udh ngisi ini jg hehehe",
+        "url": "https://x.com/oceanwvs93/status/2132626247264186457",
+        "posted_at": "2026-12-14T23:58:14Z",
+        "media_urls": [],
+        "in_reply_to_id": "2132498746382635433",
+        "quoted_post_id": null,
+        "hashtags": [],
+        "is_root": false
+      }
+    ],
+    "hashtags": [],
+    "collected_at": "2026-12-17T04:21:03.680243Z",
+    "raw": {}
+  },
+  "provenance": {
+    "query": "tps ilegal bandung",
+    "category_hint": "WASTE",
+    "collected_at": "2026-12-17T04:21:03.680382+00:00"
+  }
+}
